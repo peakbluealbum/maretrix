@@ -99,6 +99,16 @@ import type { Persona } from '$app/persona';
 
 const MAX_VIEWPORT_FILL_PAGINATIONS = 5;
 const VIRTUA_SCROLL_SETTLE_MS = 200;
+/**
+ * Quiet time before the plain path may insert rows above the reader.
+ *
+ * Inserting a page while a touch or a fling owns the scroller is what the 2026-11-23 device trace
+ * shows undoing the compensation: the layout effect wrote `scrollTop 3518`, the platform put it
+ * back to `152` — the pre-insertion value — 102 ms later, with no app write in between (the
+ * revert is within 30 px of the pre-page offset on all three page landings). Rows may only be
+ * added once the scroll has stopped moving.
+ */
+const PLAIN_SCROLL_SETTLE_MS = 180;
 const FOCUSED_PAGINATION_EDGE_PX = 64;
 const SCROLL_KEYS = new Set(['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown', ' ']);
 
@@ -1739,6 +1749,8 @@ export function RoomTimeline({
   const plainFillLengthRef = useRef(0);
   const plainFillWaitRef = useRef<{ key: string; count: number }>({ key: '', count: 0 });
   const plainPinFrameRef = useRef<number | undefined>(undefined);
+  const plainTouchRef = useRef(false);
+  const plainIntentTimerRef = useRef<number | undefined>(undefined);
   const plainTopRef = useRef<PlainTopSnapshot>({ clientHeight: 0, scrollTop: 0 });
   const plainResizeRef = useRef<{ key: string; count: number }>({ key: '', count: 0 });
   /**
@@ -2061,6 +2073,43 @@ export function RoomTimeline({
     debugCtx,
   ]);
 
+  /**
+   * Backfill and window growth, deferred until the scroller is quiet.
+   *
+   * The decision is taken at fire time, not at scroll time: the reader may have stopped at a
+   * different place than where the gesture was when the request was queued.
+   */
+  const runPlainScrollIntent = useCallback(() => {
+    const el = messageListRef.current?.firstElementChild as HTMLElement | null;
+    if (!el || plainTouchRef.current) return;
+    const total = processedEventsRef.current.length;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    if (el.scrollTop < 500) {
+      if (
+        shouldRequestBackfill(
+          plainWindowRef.current,
+          timelineSyncRef.current.canPaginateBack,
+          timelineSyncRef.current.backwardStatus === 'idle'
+        )
+      ) {
+        void timelineSyncRef.current.handleTimelinePagination(true);
+      } else {
+        setPlainWindow((prev) => growWindow(prev, total, 'back'));
+      }
+    } else if (distanceFromBottom < 500 && timelineSyncRef.current.canPaginateForward) {
+      void timelineSyncRef.current.handleTimelinePagination(false);
+      setPlainWindow((prev) => growWindow(prev, total, 'forward'));
+    }
+  }, []);
+
+  const schedulePlainScrollIntent = useCallback(() => {
+    if (plainIntentTimerRef.current !== undefined) window.clearTimeout(plainIntentTimerRef.current);
+    plainIntentTimerRef.current = window.setTimeout(() => {
+      plainIntentTimerRef.current = undefined;
+      runPlainScrollIntent();
+    }, PLAIN_SCROLL_SETTLE_MS);
+  }, [runPlainScrollIntent]);
+
   const handlePlainScroll = useCallback(
     (event: UIEvent<HTMLDivElement>) => {
       const el = event.currentTarget;
@@ -2077,49 +2126,53 @@ export function RoomTimeline({
       setPlainHold(scrollable && !isNowAtBottom);
 
       const now = Date.now();
-      if (now - plainScrollAtRef.current < 300) return;
-      plainScrollAtRef.current = now;
+      if (now - plainScrollAtRef.current >= 300) {
+        plainScrollAtRef.current = now;
+        timelineDebug.note(
+          'plain-scroll',
+          {
+            scrollTop: Math.round(el.scrollTop),
+            scrollHeight: el.scrollHeight,
+            rows: processedEventsRef.current.length,
+            start: plainWindowRef.current.start,
+            end: plainWindowRef.current.end,
+          },
+          null,
+          messageListRef.current,
+          debugCtx()
+        );
+      }
 
-      timelineDebug.note(
-        'plain-scroll',
-        {
-          scrollTop: Math.round(el.scrollTop),
-          scrollHeight: el.scrollHeight,
-          rows: processedEventsRef.current.length,
-          start: plainWindowRef.current.start,
-          end: plainWindowRef.current.end,
-        },
-        null,
-        messageListRef.current,
-        debugCtx()
-      );
+      // The trigger zone is read at fire time, once the scroller has been quiet long enough that
+      // no gesture owns it — see `PLAIN_SCROLL_SETTLE_MS`.
+      schedulePlainScrollIntent();
+    },
+    [notifyScroll, setAtBottom, debugCtx, schedulePlainScrollIntent]
+  );
 
-      const total = processedEventsRef.current.length;
-      if (el.scrollTop < 500) {
-        // Fetch only at the loaded edge. Inside a long loaded window there are already rows above
-        // the viewport; a page fetched there lands above and below the reader in one commit, and the
-        // measured delta cannot separate them — a ~50-row push per page, with scrollTop still in the
-        // trigger zone, so scrolling down fetched the next page and walked backwards through weeks.
-        if (
-          shouldRequestBackfill(
-            plainWindowRef.current,
-            timelineSyncRef.current.canPaginateBack,
-            timelineSyncRef.current.backwardStatus === 'idle'
-          )
-        ) {
-          void timelineSyncRef.current.handleTimelinePagination(true);
-        } else {
-          const next = growWindow(plainWindowRef.current, total, 'back');
-          if (next.start !== plainWindowRef.current.start || next.end !== plainWindowRef.current.end) {
-            setPlainWindow(next);
-          }
-        }
-      } else if (distanceFromBottom < 500 && timelineSyncRef.current.canPaginateForward) {
-        void timelineSyncRef.current.handleTimelinePagination(false);
-        setPlainWindow((prev) => growWindow(prev, total, 'forward'));
+  // A touch owns the scroller from touchstart until touchend: nothing may be inserted above the
+  // reader in that window, and the settle timer must not fire while the finger is down.
+  const handlePlainTouchStart = useCallback(() => {
+    plainTouchRef.current = true;
+    if (plainIntentTimerRef.current !== undefined) {
+      window.clearTimeout(plainIntentTimerRef.current);
+      plainIntentTimerRef.current = undefined;
+    }
+  }, []);
+
+  const handlePlainTouchEnd = useCallback(() => {
+    plainTouchRef.current = false;
+    schedulePlainScrollIntent();
+  }, [schedulePlainScrollIntent]);
+
+  useEffect(
+    () => () => {
+      if (plainIntentTimerRef.current !== undefined) {
+        window.clearTimeout(plainIntentTimerRef.current);
+        plainIntentTimerRef.current = undefined;
       }
     },
-    [notifyScroll, setAtBottom, debugCtx]
+    []
   );
   const previousProcessedEventIdsRef = useRef<string[] | undefined>(undefined);
   const processedEventIds = useMemo(
@@ -2281,6 +2334,9 @@ export function RoomTimeline({
                 overflowAnchor: 'none',
               }}
               onScroll={handlePlainScroll}
+              onTouchStart={handlePlainTouchStart}
+              onTouchEnd={handlePlainTouchEnd}
+              onTouchCancel={handlePlainTouchEnd}
             >
               {/* Bottom-aligns a short room without putting `justify-content` on the scroller,
                   which WebKit clips. */}
