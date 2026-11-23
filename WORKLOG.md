@@ -104,9 +104,10 @@
    (`anchorTopBefore -963 → anchorTopFinal -962`), `latch-end {settled:3}`, and the switch run
    renders 67/23/22 rows with `latch-end {settled:15}`. Artifact:
    `docs/1.1.1-ios-device-pass/2026-11-23/Matrix TL report 2026-11-23.txt`. **History scroll still
-   jumps** per the tester, but the artifact holds no up-scroll gesture — no `plain-scroll` record,
-   no scrollTop trail — and it does not record the About string (scenario 0). Capture owed before
-   any code change.
+   jumps** (from the 1:05am edge backwards to Nov 21 18:03, room `!aycuKS…`); the capture has 42
+   `plain-scroll`, 20 `plain-window` and 7 `plain-resize` records, but `report()` kept only the last
+   5 windows — the jump is in the 15 that were cut. About string still not recorded. Owed: a
+   filtered `dump()` of the same gesture, not another report.
 
    **2026-11-23 — `7a83ec2` on staging** (`04:53:37Z`, chunk `page-GmnnS4sG.js`, About
    `v1.1.1 (7a83ec2)`): the plain path now reaches the permalink and in-window reply jumps
