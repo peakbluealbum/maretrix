@@ -99,6 +99,15 @@
    `RoomEvent.Timeline` emission with `isRoomTimeline`/`isDisplayedEdit`/`inSnapshot`, capped at twenty,
    to settle whether subscription arrivals reach the renderer. Device pass pending.
 
+   **2026-11-23 — `7a83ec2` owner pass (partial).** Cold open and ten fast switches pass: the
+   sampler's `plain-window` records show 24 → 67 rows with the reader's row fixed
+   (`anchorTopBefore -963 → anchorTopFinal -962`), `latch-end {settled:3}`, and the switch run
+   renders 67/23/22 rows with `latch-end {settled:15}`. Artifact:
+   `docs/1.1.1-ios-device-pass/2026-11-23/Matrix TL report 2026-11-23.txt`. **History scroll still
+   jumps** per the tester, but the artifact holds no up-scroll gesture — no `plain-scroll` record,
+   no scrollTop trail — and it does not record the About string (scenario 0). Capture owed before
+   any code change.
+
    **2026-11-23 — `7a83ec2` on staging** (`04:53:37Z`, chunk `page-GmnnS4sG.js`, About
    `v1.1.1 (7a83ec2)`): the plain path now reaches the permalink and in-window reply jumps
    (`2594c40`), and both width nudges are off it (`7a83ec2`). This is the candidate for the next
