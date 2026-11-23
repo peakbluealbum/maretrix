@@ -1135,7 +1135,8 @@ export function RoomTimeline({
   ]);
 
   useEffect(() => {
-    if (!timelineSync.focusItem?.scrollTo || !vListRef.current) return;
+    if (!timelineSync.focusItem?.scrollTo) return;
+    if (!plainTimeline && !vListRef.current) return;
     const processedIndex = resolveFocusRowIndex(timelineSync.focusItem.eventId);
     if (processedIndex === undefined) return;
 
@@ -1163,7 +1164,13 @@ export function RoomTimeline({
         prev ? { ...prev, eventId: landedId, scrollTo: true } : undefined
       );
     }
-    vListRef.current.scrollToIndex(processedIndex, { align: 'center' });
+    // The plain path has no list handle: the window move plus the reader's row is the whole jump.
+    // `restoreScrollAnchor` is that implementation, and it already clears the anchor when done.
+    if (plainTimeline) {
+      restoreScrollAnchor();
+      return;
+    }
+    vListRef.current?.scrollToIndex(processedIndex, { align: 'center' });
     const replayId = setTimeout(() => {
       if (timelineSyncRef.current.focusItem?.scrollTo) restoreScrollAnchor();
     }, VIRTUA_SCROLL_SETTLE_MS);
@@ -1174,6 +1181,7 @@ export function RoomTimeline({
     timelineSync.liveTimelineLinked,
     eventId,
     navigateRoom,
+    plainTimeline,
     resolveFocusRowIndex,
     room,
     restoreScrollAnchor,
@@ -1310,12 +1318,15 @@ export function RoomTimeline({
       if (processedIndex !== undefined) {
         timelineSync.cancelEventTimelineLoad();
         setAtBottom(false);
-        if (vListRef.current) {
+        if (plainTimeline) {
+          setPlainWindow(anchorWindow(processedEventsRef.current.length, processedIndex));
+        } else if (vListRef.current) {
           vListRef.current.scrollToIndex(processedIndex, { align: 'center' });
         }
         const landedId = processedEventsRef.current[processedIndex]?.id ?? resolvedId;
         scrollAnchorRef.current = landedId;
         timelineSync.setFocusItem({ eventId: landedId, scrollTo: false, highlight: true });
+        if (plainTimeline) restoreScrollAnchor();
       } else {
         jumpToEvent(anchorId);
       }
