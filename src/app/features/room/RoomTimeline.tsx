@@ -109,6 +109,8 @@ const VIRTUA_SCROLL_SETTLE_MS = 200;
  * added once the scroll has stopped moving.
  */
 const PLAIN_SCROLL_SETTLE_MS = 180;
+/** Frames to keep re-asserting the reader's row after a history page lands. */
+const PLAIN_ANCHOR_PIN_FRAMES = 10;
 const FOCUSED_PAGINATION_EDGE_PX = 64;
 const SCROLL_KEYS = new Set(['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown', ' ']);
 
@@ -562,6 +564,11 @@ export function RoomTimeline({
   const initialScrollCancelledRef = useRef(false);
   const pinBottomFrameRef = useRef<number | undefined>(undefined);
   const hasUserScrollIntentRef = useRef(false);
+  /**
+   * `pinPlainBottom` is declared below the scroll helpers; the jump-to-latest path needs it here,
+   * after the single write to the plain scroller.
+   */
+  const pinPlainBottomRef = useRef<((frames?: number) => void) | undefined>(undefined);
   const focusedPaginationIntentRef = useRef<'backward' | 'forward' | undefined>(undefined);
   const touchStartYRef = useRef<number | undefined>(undefined);
   const pendingReadyRef = useRef(false);
@@ -597,21 +604,23 @@ export function RoomTimeline({
 
   const scrollToBottom = useCallback(
     (behavior: 'instant' | 'smooth' = 'instant') => {
-      const v = vListRef.current;
       const lastIndex = processedEventsRef.current.length - 1;
-      if (!v || lastIndex < 0) return;
+      if (lastIndex < 0) return;
 
       const smooth = behavior === 'smooth' && !reducedMotion;
-
       const scrollEl = scrollElRef.current;
-      if (scrollEl) {
+
+      // The plain path has no list handle; the scroller itself is the target, same as virtua's
+      // first choice below. Without this the jump-to-latest chip was a no-op.
+      if (scrollEl && (plainTimeline || vListRef.current)) {
         scrollElementToBottom(scrollEl, smooth ? 'smooth' : 'instant');
+        if (plainTimeline) pinPlainBottomRef.current?.();
         return;
       }
 
-      v.scrollToIndex(lastIndex, { align: 'end', smooth });
+      vListRef.current?.scrollToIndex(lastIndex, { align: 'end', smooth });
     },
-    [reducedMotion]
+    [plainTimeline, reducedMotion]
   );
 
   useLayoutEffect(() => {
@@ -1749,6 +1758,8 @@ export function RoomTimeline({
   const plainFillLengthRef = useRef(0);
   const plainFillWaitRef = useRef<{ key: string; count: number }>({ key: '', count: 0 });
   const plainPinFrameRef = useRef<number | undefined>(undefined);
+  const plainAnchorPinRef = useRef<number | undefined>(undefined);
+  const plainLastScrollAtRef = useRef(0);
   const plainTouchRef = useRef(false);
   const plainIntentTimerRef = useRef<number | undefined>(undefined);
   const plainTopRef = useRef<PlainTopSnapshot>({ clientHeight: 0, scrollTop: 0 });
@@ -1774,6 +1785,35 @@ export function RoomTimeline({
     };
     plainPinFrameRef.current = requestAnimationFrame(step);
   }, []);
+  pinPlainBottomRef.current = pinPlainBottom;
+
+  /**
+   * Keep the reader's row where it was put, for a few frames after a history page lands.
+   *
+   * The platform can re-base the compensated write (the device dump: effect writes `3518`, platform
+   * leaves `152`, 102 ms later) and late layout above the row moves it. Re-measuring the row and
+   * correcting only the drift absorbs both; the loop yields at the first touch so a resumed gesture
+   * always wins.
+   */
+  const pinPlainAnchor = useCallback(
+    (anchorId: string, targetTop: number, frames = PLAIN_ANCHOR_PIN_FRAMES) => {
+      if (plainAnchorPinRef.current !== undefined) cancelAnimationFrame(plainAnchorPinRef.current);
+      let remaining = frames;
+      const step = () => {
+        plainAnchorPinRef.current = undefined;
+        const el = messageListRef.current?.firstElementChild as HTMLElement | null;
+        if (!el || plainTouchRef.current) return;
+        const row = el.querySelector<HTMLElement>(`[data-message-id="${CSS.escape(anchorId)}"]`);
+        if (!row) return;
+        const drift = row.getBoundingClientRect().top - targetTop;
+        if (Math.abs(drift) > 0.5) el.scrollTop += drift;
+        remaining -= 1;
+        if (remaining > 0) plainAnchorPinRef.current = requestAnimationFrame(step);
+      };
+      plainAnchorPinRef.current = requestAnimationFrame(step);
+    },
+    []
+  );
   // The first *rendered* row is the reader's anchor, and it is not the first processed event once
   // the window has slid. Kept as a plain value so the effects depend on an id, not an array.
   const firstRenderedId = plainRows[0]?.id;
@@ -1834,6 +1874,18 @@ export function RoomTimeline({
       el.scrollTop = compensateForPrepend(el.scrollTop, previous.height, height);
     }
 
+    // Rows appeared above the reader: hold the row where the compensation just put it, through a
+    // platform re-base or late layout. Only when the scroller was quiet at insertion — a landing
+    // during a resumed gesture must not be pinned against the finger.
+    if (
+      anchor &&
+      previous.firstId &&
+      contentTop(anchor) - previous.firstTop > 1 &&
+      Date.now() - plainLastScrollAtRef.current >= PLAIN_SCROLL_SETTLE_MS
+    ) {
+      pinPlainAnchor(previous.firstId, anchor.getBoundingClientRect().top);
+    }
+
     const firstRow = el.querySelector<HTMLElement>('[data-message-id]');
     const topAfterCommit = rowAtTop();
 
@@ -1884,6 +1936,7 @@ export function RoomTimeline({
     plainWindow.start,
     plainWindow.end,
     debugCtx,
+    pinPlainAnchor,
   ]);
 
   useLayoutEffect(() => {
@@ -2113,6 +2166,7 @@ export function RoomTimeline({
   const handlePlainScroll = useCallback(
     (event: UIEvent<HTMLDivElement>) => {
       const el = event.currentTarget;
+      plainLastScrollAtRef.current = Date.now();
       notifyScroll();
       // Keep the resize correction's reference fresh: a scroll followed by an image load would
       // otherwise measure against the position the reader had before the gesture.
@@ -2154,6 +2208,10 @@ export function RoomTimeline({
   // reader in that window, and the settle timer must not fire while the finger is down.
   const handlePlainTouchStart = useCallback(() => {
     plainTouchRef.current = true;
+    if (plainAnchorPinRef.current !== undefined) {
+      cancelAnimationFrame(plainAnchorPinRef.current);
+      plainAnchorPinRef.current = undefined;
+    }
     if (plainIntentTimerRef.current !== undefined) {
       window.clearTimeout(plainIntentTimerRef.current);
       plainIntentTimerRef.current = undefined;
@@ -2170,6 +2228,10 @@ export function RoomTimeline({
       if (plainIntentTimerRef.current !== undefined) {
         window.clearTimeout(plainIntentTimerRef.current);
         plainIntentTimerRef.current = undefined;
+      }
+      if (plainAnchorPinRef.current !== undefined) {
+        cancelAnimationFrame(plainAnchorPinRef.current);
+        plainAnchorPinRef.current = undefined;
       }
     },
     []
@@ -2461,6 +2523,10 @@ export function RoomTimeline({
             before={chipIcon(ArrowDown)}
             onClick={() => {
               scrollAnchorRef.current = undefined;
+              // An explicit jump to the bottom outranks the guards a previous gesture set: the
+              // latch must be allowed to pin through the live-timeline re-render.
+              hasUserScrollIntentRef.current = false;
+              initialScrollCancelledRef.current = false;
               if (eventId) navigateRoom(room.roomId, undefined, { replace: true });
               timelineSync.focusLiveTimeline();
               setAtBottom(true);
