@@ -2,6 +2,21 @@
 
 ## Settled
 
+- **Plain-path feature audit (`2594c40`) and the width-nudge guard (`7a83ec2`).** All five `vListRef`
+  sites were driven in Chromium against a throwaway continuwuity at `127.0.0.1:18008`, plain=1 then
+  plain=0. *Jump to latest*: works on plain (scrollTop 1822 → 3360, dist 0; sampler shows
+  `latch-start 1`, `latch-end {settled:1}` — `startBottomLatch`, not `pinPlainBottom`). *Permalink
+  jump*: was dead (target top 662/670, i.e. clipped at the bottom edge) → now 320/670 on both paths.
+  *Reply jump*: was dead (target top -778/670) → now 298 plain / 320 virtual. *Unread boundary*:
+  dead on **both** paths — cold open and SPA navigation both leave `scrollTop` flat at the bottom
+  (1068) with the receipt row at 270; the request is consumed on the first commit before the marker
+  is in the processed window, so it is not a plain-path regression and is not changed here.
+  *Preview prefetch*: dead on plain but harmless — the rendered row's own
+  `/_matrix/client/v1/media/preview_url` request fires on both paths. Width nudges: with the wrapper
+  forced 0→N and the viewport resized, plain=1 records zero `style` mutations and an empty inline
+  width; plain=0 records `calc(100% - 1px)` and its restore. `pnpm lint` exit 0, `pnpm typecheck`
+  exit 0. Staging `7a83ec2`, container started `2026-11-23T04:53:37Z`, image
+  `sha256:51dafefdde0b…`, edge chunk `page-GmnnS4sG.js`, About `v1.1.1 (7a83ec2)`.
 - **Release docs are in the tree** (`e11da16`, HEAD `8e6eb50`): `CHANGELOG.md` carries the 1.1.1 section
   (iOS / every platform / web app / native / macOS / under the hood) and `VERSIONS.md` names the SSO fix.
   Worktree clean, level with origin. The six-file bump is still unapplied — `git apply --check
@@ -83,6 +98,11 @@
    **2026-11-19 — `f543329` on staging** (`14:24:02Z`, chunk `page-CVCSQ_Cr.js`): records every
    `RoomEvent.Timeline` emission with `isRoomTimeline`/`isDisplayedEdit`/`inSnapshot`, capped at twenty,
    to settle whether subscription arrivals reach the renderer. Device pass pending.
+
+   **2026-11-23 — `7a83ec2` on staging** (`04:53:37Z`, chunk `page-GmnnS4sG.js`, About
+   `v1.1.1 (7a83ec2)`): the plain path now reaches the permalink and in-window reply jumps
+   (`2594c40`), and both width nudges are off it (`7a83ec2`). This is the candidate for the next
+   device pass — production is untouched (`page-CXK2pRjJ.js`, container started 2026-11-11).
 
    **2026-11-19 — `78fceca` on staging** (`14:03:50Z`, chunk `page-BIU6vM2_.js`): the cold-start retry is an
    action (`attemptEmptyRoomLoad`) called from the mount effect, from a refresh that leaves an attempted
