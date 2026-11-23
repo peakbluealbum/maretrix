@@ -105,7 +105,7 @@ const VIRTUA_SCROLL_SETTLE_MS = 200;
  * Inserting a page while a touch or a fling owns the scroller is what the 2026-11-23 device trace
  * shows undoing the compensation: the layout effect wrote `scrollTop 3518`, the platform put it
  * back to `152` — the pre-insertion value — 102 ms later, with no app write in between (the
- * revert is within 30 px of the pre-page offset on all three page landings). Rows may only be
+ * revert lands within ~75 px of the pre-page offset on all three page landings). Rows may only be
  * added once the scroll has stopped moving.
  */
 const PLAIN_SCROLL_SETTLE_MS = 180;
