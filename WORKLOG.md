@@ -110,6 +110,14 @@
    in `6176ed7` by inserting pages only once the scroller is quiet. About string still not recorded
    for the `7a83ec2` pass; the new build carries its own.
 
+   **2026-11-23 — `a84b781` on staging** (`13:48:45Z`, chunk `page-BoxOs2ID.js`, About
+   `v1.1.1 (a84b781)`): jump-to-latest writes the plain scroller directly (`scrollElRef` + bottom
+   pin, and the chip clears both latch guards) — Chromium with a real wheel before the click:
+   `dist 10479 → 0`; history insertions pin the anchored row for 10 frames, only when the scroller
+   was quiet — deterministic landings keep the row at the viewport top to the pixel (drift 0) and a
+   wheel right after still moves 400 px. Device pass owed: About first, chip from mid-scroll, three
+   page loads checking the top message.
+
    **2026-11-23 — `6176ed7` owner pass: scroll jump fixed, two issues remain.** The tester confirms
    history no longer runs away on its own. Left: (a) a one-to-two-row drift between the old and new
    page as history loads — the landing is compensated, but a page that lands on the tail of an
