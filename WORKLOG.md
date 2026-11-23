@@ -104,15 +104,20 @@
    (`anchorTopBefore -963 → anchorTopFinal -962`), `latch-end {settled:3}`, and the switch run
    renders 67/23/22 rows with `latch-end {settled:15}`. Artifact:
    `docs/1.1.1-ios-device-pass/2026-11-23/Matrix TL report 2026-11-23.txt`. **History scroll still
-   jumps** (from the 1:05am edge backwards to Nov 21 18:03, room `!aycuKS…`); the capture has 42
-   `plain-scroll`, 20 `plain-window` and 7 `plain-resize` records, but `report()` kept only the last
-   5 windows — the jump is in the 15 that were cut. About string still not recorded. Owed: a
-   filtered `dump()` of the same gesture, not another report.
+   jumps** (from the 1:05am edge backwards to Nov 21 18:03, room `!aycuKS…`). The filtered dump did
+   name it: every page landing compensates exactly, then the platform puts the offset back to the
+   pre-page value (`3518 → 152` in 102 ms, no app write between; `3309 → 253`, `3341 → 170`). Fixed
+   in `6176ed7` by inserting pages only once the scroller is quiet. About string still not recorded
+   for the `7a83ec2` pass; the new build carries its own.
 
-   **2026-11-23 — `7a83ec2` on staging** (`04:53:37Z`, chunk `page-GmnnS4sG.js`, About
-   `v1.1.1 (7a83ec2)`): the plain path now reaches the permalink and in-window reply jumps
-   (`2594c40`), and both width nudges are off it (`7a83ec2`). This is the candidate for the next
-   device pass — production is untouched (`page-CXK2pRjJ.js`, container started 2026-11-11).
+   **2026-11-23 — `6176ed7` on staging** (`11:25:38Z`, chunk `page-DeQZsY_i.js`, About
+   `v1.1.1 (6176ed7)`): history pages are inserted only when the scroller is at rest. The dump
+   (75 records) shows all three page landings compensating exactly (+2981/+3128/+3361 px) and the
+   platform reverting to the pre-page offset within one commit batch — `3518 → 152` in 102 ms, no
+   app write in between; `3309 → 253` and `3341 → 170` the same shape. Trigger is now read 180 ms
+   after the last scroll event and blocked while a touch is down. Chromium: a touch held at
+   `scrollTop 495` for 700 ms issues zero `/messages` requests, one after touchend; jump-to-latest,
+   permalink and reply jumps unchanged on both paths. Device pass owed.
 
    **2026-11-19 — `78fceca` on staging** (`14:03:50Z`, chunk `page-BIU6vM2_.js`): the cold-start retry is an
    action (`attemptEmptyRoomLoad`) called from the mount effect, from a refresh that leaves an attempted
