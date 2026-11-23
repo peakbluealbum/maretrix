@@ -110,6 +110,16 @@
    in `6176ed7` by inserting pages only once the scroller is quiet. About string still not recorded
    for the `7a83ec2` pass; the new build carries its own.
 
+   **2026-11-23 — `6176ed7` owner pass: scroll jump fixed, two issues remain.** The tester confirms
+   history no longer runs away on its own. Left: (a) a one-to-two-row drift between the old and new
+   page as history loads — the landing is compensated, but a page that lands on the tail of an
+   animation is still re-based (Chromium: +795 px inserted, `scrollTop` stayed 0); (b) the
+   jump-to-latest chip is inert after any real scroll — `startBottomLatch` cancels on
+   `hasUserScrollIntentRef`, which a wheel/touch sets and nothing resets, and `scrollToBottom`
+   requires `vListRef`. My audit called the chip "works" because it scrolled by assigning
+   `scrollTop`, which does not set that ref. Next build: chip via `scrollElRef`, and an anchor pin
+   for ~8 frames after a page insertion. Neither is a new architecture.
+
    **2026-11-23 — `6176ed7` on staging** (`11:25:38Z`, chunk `page-DeQZsY_i.js`, About
    `v1.1.1 (6176ed7)`): history pages are inserted only when the scroller is at rest. The dump
    (75 records) shows all three page landings compensating exactly (+2981/+3128/+3361 px) and the
