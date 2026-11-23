@@ -110,6 +110,15 @@
    in `6176ed7` by inserting pages only once the scroller is quiet. About string still not recorded
    for the `7a83ec2` pass; the new build carries its own.
 
+   **2026-11-23 — `1d422ea` on staging** (`14:15:36Z`, chunk `page-Cx9hisLJ.js`, About
+   `v1.1.1 (1d422ea)`): the intermittent one-to-two message jump is the boundary row's own height.
+   `collapsed` / day-divider flags are computed against the previous event, so the first rendered
+   row gains or loses a header in the commit that prepends the page; its top does not move, so the
+   top-edge anchor left every row below it shifted by that height. Anchor moved to the first row's
+   **bottom** edge. Reproduced in the audit fixture (a 22 px header flip at each boundary):
+   top-edge `scrollTop +1822, row five down drifts -22`; bottom-edge `+1800, drift 0`. Pin follows
+   the same edge. Device pass owed.
+
    **2026-11-23 — `a84b781` on staging** (`13:48:45Z`, chunk `page-BoxOs2ID.js`, About
    `v1.1.1 (a84b781)`): jump-to-latest writes the plain scroller directly (`scrollElRef` + bottom
    pin, and the chip clears both latch guards) — Chromium with a real wheel before the click:
