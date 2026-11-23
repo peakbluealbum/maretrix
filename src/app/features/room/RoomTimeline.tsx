@@ -527,13 +527,14 @@ export function RoomTimeline({
   const plainShiftRef = useRef<{
     firstId?: string;
     firstTop: number;
+    firstBottom: number;
     firstTopViewport: number;
     topRowId?: string;
     topRowViewport: number;
     start: number;
     end: number;
     height: number;
-  }>({ firstTop: 0, firstTopViewport: 0, topRowViewport: 0, start: -1, end: -1, height: 0 });
+  }>({ firstTop: 0, firstBottom: 0, firstTopViewport: 0, topRowViewport: 0, start: -1, end: -1, height: 0 });
   const { isScrolling: isTimelineScrolling, notifyScroll } = useScrollActivity();
   const [atBottomState, setAtBottomState] = useState(true);
   const atBottomRef = useRef(atBottomState);
@@ -1107,7 +1108,7 @@ export function RoomTimeline({
     // The next room inherits nothing: not the hold, not the window, not the last measured height.
     setPlainHold(false);
     setPlainWindow(EMPTY_WINDOW);
-    plainShiftRef.current = { firstTop: 0, firstTopViewport: 0, topRowViewport: 0, start: -1, end: -1, height: 0 };
+    plainShiftRef.current = { firstTop: 0, firstBottom: 0, firstTopViewport: 0, topRowViewport: 0, start: -1, end: -1, height: 0 };
     plainFillAttemptsRef.current = 0;
     plainFillLengthRef.current = 0;
     plainFillWaitRef.current = { key: '', count: 0 };
@@ -1796,7 +1797,7 @@ export function RoomTimeline({
    * always wins.
    */
   const pinPlainAnchor = useCallback(
-    (anchorId: string, targetTop: number, frames = PLAIN_ANCHOR_PIN_FRAMES) => {
+    (anchorId: string, targetBottom: number, frames = PLAIN_ANCHOR_PIN_FRAMES) => {
       if (plainAnchorPinRef.current !== undefined) cancelAnimationFrame(plainAnchorPinRef.current);
       let remaining = frames;
       const step = () => {
@@ -1805,7 +1806,7 @@ export function RoomTimeline({
         if (!el || plainTouchRef.current) return;
         const row = el.querySelector<HTMLElement>(`[data-message-id="${CSS.escape(anchorId)}"]`);
         if (!row) return;
-        const drift = row.getBoundingClientRect().top - targetTop;
+        const drift = row.getBoundingClientRect().bottom - targetBottom;
         if (Math.abs(drift) > 0.5) el.scrollTop += drift;
         remaining -= 1;
         if (remaining > 0) plainAnchorPinRef.current = requestAnimationFrame(step);
@@ -1868,7 +1869,15 @@ export function RoomTimeline({
     const scrollTopBefore = el.scrollTop;
 
     if (anchor) {
-      el.scrollTop = compensateForAnchor(el.scrollTop, previous.firstTop, contentTop(anchor));
+      // Anchor on the first row's *bottom* edge, not its top. A prepend can give that row a day
+      // divider or a grouping header, which grows it downward: its top does not move, so a top
+      // anchor would miss the shift the growth puts under the reader. The bottom edge covers both
+      // the inserted page and any change to the row itself.
+      el.scrollTop = compensateForAnchor(
+        el.scrollTop,
+        previous.firstBottom,
+        contentTop(anchor) + anchor.getBoundingClientRect().height
+      );
     } else if (previous.firstId !== undefined && previous.height > 0) {
       // The anchor row left the window (a cap trim past it): fall back to the height delta.
       el.scrollTop = compensateForPrepend(el.scrollTop, previous.height, height);
@@ -1880,10 +1889,10 @@ export function RoomTimeline({
     if (
       anchor &&
       previous.firstId &&
-      contentTop(anchor) - previous.firstTop > 1 &&
+      contentTop(anchor) + anchor.getBoundingClientRect().height - previous.firstBottom > 1 &&
       Date.now() - plainLastScrollAtRef.current >= PLAIN_SCROLL_SETTLE_MS
     ) {
-      pinPlainAnchor(previous.firstId, anchor.getBoundingClientRect().top);
+      pinPlainAnchor(previous.firstId, anchor.getBoundingClientRect().bottom);
     }
 
     const firstRow = el.querySelector<HTMLElement>('[data-message-id]');
@@ -1921,6 +1930,9 @@ export function RoomTimeline({
     plainShiftRef.current = {
       firstId: firstRow?.dataset.messageId,
       firstTop: firstRow ? contentTop(firstRow) : 0,
+      firstBottom: firstRow
+        ? contentTop(firstRow) + firstRow.getBoundingClientRect().height
+        : 0,
       firstTopViewport: firstRow ? firstRow.getBoundingClientRect().top : 0,
       topRowId: topAfterCommit?.dataset.messageId,
       topRowViewport: topAfterCommit ? topAfterCommit.getBoundingClientRect().top : 0,
