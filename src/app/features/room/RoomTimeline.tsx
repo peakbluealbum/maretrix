@@ -630,7 +630,9 @@ export function RoomTimeline({
   // resizes something. Two things force that re-measure: pin the scroller to the wrapper's measured
   // height, and nudge the scroller's width by 1px once so its ResizeObserver fires.
   useLayoutEffect(() => {
-    if (!isMobileTauri()) return () => {};
+    // The plain list never measures, so a re-measure nudge has nothing to force and only mutates
+    // the scroller's width on WebKit, where the layout is already the fragile part.
+    if (plainTimeline || !isMobileTauri()) return () => {};
     const wrap = messageListRef.current;
     if (!wrap) return () => {};
 
@@ -673,7 +675,7 @@ export function RoomTimeline({
       if (inner) cancelAnimationFrame(inner);
       observer.disconnect();
     };
-  }, [isReady, room.roomId]);
+  }, [isReady, plainTimeline, room.roomId]);
 
   // A room switch can lay the room out at zero height for a frame or two — the trace shows
   // `wrap 0, par 0` on the second mount of a switch. virtua measures that as its viewport, and when
@@ -683,6 +685,9 @@ export function RoomTimeline({
   // and nudge the scroller's width once on the 0 → N transition, which is what makes virtua
   // re-measure.
   useEffect(() => {
+    // Same virtua-era coercion as the hook above, ungated: on the plain path the scroller's width
+    // must not be touched at all.
+    if (plainTimeline) return undefined;
     const wrap = messageListRef.current;
     if (!wrap) return undefined;
 
@@ -711,7 +716,7 @@ export function RoomTimeline({
       observer.disconnect();
       if (nudgeFrame) cancelAnimationFrame(nudgeFrame);
     };
-  }, [debugCtx]);
+  }, [debugCtx, plainTimeline]);
 
   const jumpToEvent = useCallback(
     (id: string) => {
