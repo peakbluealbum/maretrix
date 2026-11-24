@@ -22,7 +22,7 @@ pkgbase = maretrix
 	depends = gst-plugins-bad-libs
 	depends = xorg-xwayland
 	options = !lto
-	source = maretrix-v1.1.0.tar.gz::https://github.com/peakbluealbum/maretrix/archive/refs/tags/v1.1.0.tar.gz
+	source = maretrix-v1.1.1.tar.gz::https://github.com/peakbluealbum/maretrix/archive/refs/tags/v1.1.1.tar.gz
 	sha256sums = SKIP
 
 pkgname = maretrix

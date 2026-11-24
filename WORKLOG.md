@@ -2,6 +2,12 @@
 
 ## Settled
 
+- **Arch recipe brought to 1.1.1.** `.SRCINFO` still sourced `v1.1.0.tar.gz` while the PKGBUILD said
+  `pkgver=1.1.1` and `_gh_tag='v1.1.1'` — the AUR package would have built the old tarball under the
+  new name. `AUR.md` updated (tag, ordering, commit examples). `sha256sums=('SKIP')` stays until
+  `v1.1.1` exists, then fill it and regenerate `.SRCINFO` on an Arch box. `package.json` and
+  `tauri.conf.json` are both 1.1.1; the PKGBUILD's icons and `docs/PRIVACY.md` are present.
+
 - **Plain-path feature audit (`2594c40`) and the width-nudge guard (`7a83ec2`).** All five `vListRef`
   sites were driven in Chromium against a throwaway continuwuity at `127.0.0.1:18008`, plain=1 then
   plain=0. *Jump to latest*: works on plain (scrollTop 1822 → 3360, dist 0; sampler shows
