@@ -2425,24 +2425,25 @@ export function RoomTimeline({
                 }}
               >
               {plainRows.map((eventData, index) => (
-                <MemoizedTimelineItem
-                  key={`${eventData.id}:${eventData.isRedacted ? 'redacted' : 'message'}`}
-                  eventData={eventData}
-                  index={plainWindow.start + index}
-                  showLoadingPlaceholders={showLoadingPlaceholders}
-                  canPaginateBack={timelineSync.canPaginateBack}
-                  backPaginationJSX={backPaginationJSX}
-                  room={room}
-                  messageLayout={messageLayout}
-                  messageSpacing={messageSpacing}
-                  settings={settings as unknown as Record<string, unknown>}
-                  permissions={rowPermissions}
-                  renderMatrixEvent={renderMatrixEvent}
-                  focusItem={timelineSync.focusItem}
-                  editId={editId}
-                  activeReplyId={activeReplyId}
-                  openThreadId={openThreadId}
-                />
+                <div key={`${eventData.id}:${eventData.isRedacted ? 'redacted' : 'message'}`} style={{ flex: '0 0 auto' }}>
+                  <MemoizedTimelineItem
+                    eventData={eventData}
+                    index={plainWindow.start + index}
+                    showLoadingPlaceholders={showLoadingPlaceholders}
+                    canPaginateBack={timelineSync.canPaginateBack}
+                    backPaginationJSX={backPaginationJSX}
+                    room={room}
+                    messageLayout={messageLayout}
+                    messageSpacing={messageSpacing}
+                    settings={settings as unknown as Record<string, unknown>}
+                    permissions={rowPermissions}
+                    renderMatrixEvent={renderMatrixEvent}
+                    focusItem={timelineSync.focusItem}
+                    editId={editId}
+                    activeReplyId={activeReplyId}
+                    openThreadId={openThreadId}
+                  />
+                </div>
               ))}
               </div>
             </div>
