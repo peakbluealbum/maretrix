@@ -114,6 +114,20 @@
    the same room looked fine after the window grew. Staging `39da429`: container started
    `2026-11-29T14:09:06Z`, chunk `page-B5phQPs0.js`, About `v1.1.1 (39da429)`.
 
+   **2026-11-29 — `66897d6`: the cold-session window never filled.** With the stretch removed, the
+   real defect showed: a cold session on a thread-heavy room showed only its sync window (four
+   rows) bottom-aligned with the screen blank above, and stayed there until an unrelated scroll;
+   swapping rooms and back loaded the history. Two causes, both in the mount-time fill. (1) It
+   required the initial-scroll latch, which by definition never fires for a room that does not
+   overflow — the only case the fill exists for. (2) It gave up when a page added no rendered rows:
+   a thread-heavy room's first backfill pages carry thread replies, which are filtered out of the
+   main timeline, so the pass looked stalled and the row-count guard froze it permanently. Reproduced
+   in the audit fixture (60 room messages, an 80-reply thread, four recent messages) at 390×844:
+   before, 5 rows / `scrollHeight 714 == clientHeight 714` / no scroll event ever; after, 48 rows /
+   `1640:714` with no scroll event. Twelve-page cap stays as the runaway guard. Staging `66897d6`: container started
+   `2026-11-29T14:34:39Z`, chunk `page-BWfXG3lc.js`, `config.json` still carries
+   `daiwascarlet.com` (the deploy copy now excludes it; the build merge is untouched).
+
    **2026-11-19 — `f543329` on staging** (`14:24:02Z`, chunk `page-CVCSQ_Cr.js`): records every
    `RoomEvent.Timeline` emission with `isRoomTimeline`/`isDisplayedEdit`/`inSnapshot`, capped at twenty,
    to settle whether subscription arrivals reach the renderer. Device pass pending.
