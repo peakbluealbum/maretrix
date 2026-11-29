@@ -1110,7 +1110,6 @@ export function RoomTimeline({
     setPlainWindow(EMPTY_WINDOW);
     plainShiftRef.current = { firstTop: 0, firstBottom: 0, firstTopViewport: 0, topRowViewport: 0, start: -1, end: -1, height: 0 };
     plainFillAttemptsRef.current = 0;
-    plainFillLengthRef.current = 0;
     plainFillWaitRef.current = { key: '', count: 0 };
   }, [timelineSync.eventsLength]);
 
@@ -1756,7 +1755,6 @@ export function RoomTimeline({
 
   const plainScrollAtRef = useRef(0);
   const plainFillAttemptsRef = useRef(0);
-  const plainFillLengthRef = useRef(0);
   const plainFillWaitRef = useRef<{ key: string; count: number }>({ key: '', count: 0 });
   const plainPinFrameRef = useRef<number | undefined>(undefined);
   const plainAnchorPinRef = useRef<number | undefined>(undefined);
@@ -2075,20 +2073,25 @@ export function RoomTimeline({
    * `start` is already 0, and the tail-anchored reconcile stops including prepended pages once the
    * room passes the live tail, so growth would stall while attempts burned.
    *
-   * Two guards, both deliberate. A page that returns nothing stops the pass (a room at the start of
-   * history would otherwise spend every attempt on empty pages). And a collapsed scroller — where
-   * `scrollHeight > 1` at `clientHeight === 0` — returns early: this covers "short window, no
-   * overflow", not "the layout is broken", which only the chain numbers can decide.
+   * The pass runs until the room overflows, `canPaginateBack` goes false, or twelve pages have been
+   * pulled. A page made only of thread replies adds no rows but does advance the token, so "no new
+   * rows" is not a stop condition — a thread-heavy room's first pages are exactly that. A collapsed
+   * scroller (`clientHeight` 0) is still skipped: this covers "short window, no overflow", not "the
+   * layout is broken", which only the chain numbers can decide.
    */
   useLayoutEffect(() => {
     if (!plainTimeline) return;
     const el = messageListRef.current?.firstElementChild as HTMLElement | null;
-    if (!el || !hasInitialScrolledRef.current) return;
+    if (!el) return;
 
     const total = processedEvents.length;
     if (total === 0) return;
+    // A short room has nothing to scroll, so the initial-scroll latch never fires for it; requiring
+    // the latch here left a cold session showing only its sync window (four rows on a phone) until
+    // some unrelated scroll event happened. This branch only runs when there is no overflow to
+    // disturb, which is exactly the case the latch would never reach.
     if (el.scrollHeight > el.clientHeight + 1) return;
-    if (plainFillAttemptsRef.current >= 5) return;
+    if (plainFillAttemptsRef.current >= 12) return;
     // A fresh timeline has no backward pagination token until the live timeline is linked, so this
     // is a "not yet", not a "nothing to do": the effect is keyed on the flag and the status below,
     // so the fill runs the moment either flips rather than on a timer.
@@ -2114,10 +2117,8 @@ export function RoomTimeline({
       }
       return;
     }
-    if (plainFillAttemptsRef.current > 0 && total <= plainFillLengthRef.current) return;
 
     plainFillAttemptsRef.current += 1;
-    plainFillLengthRef.current = total;
     timelineDebug.note(
       'plain-fill',
       { total, attempt: plainFillAttemptsRef.current },
