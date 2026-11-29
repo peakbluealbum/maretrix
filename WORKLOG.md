@@ -101,6 +101,19 @@
    `scrollHeight`; no virtua, no latch, no workaround stack. `?plainlist=0` forces the virtual path
    back for A/B, `?plainlist=1` forces the plain path anywhere. Awaiting the canary.
 
+   **2026-11-29 — `39da429`: the thread-channel "gaps" are flex-grow, not threads.** A four-message
+   room (the hermes channel, whose traffic is mostly in threads) rendered 163 px rows on an 844 px
+   phone and could not scroll: the plain stack is `display:flex; flexDirection:column;
+   justify-content:flex-end; minHeight:100%` while `MessageBase` carries `flexGrow:1`, so every row
+   absorbed a share of the leftover scrollport height — 163 px row around 46 px of content, four
+   siblings, nothing overflowed. Rows are now wrapped in `flex: 0 0 auto`; the stack still
+   bottom-aligns a short room and a room with enough rows has no leftover to absorb. Measured at
+   390×844: four plain messages render 30/52/52/74 px and the scroller is 714/714 on both paths.
+   Not spacing (`space_400` is a 1 rem margin, 16 px), not newlines, not thread relations: a channel
+   that "looks mostly threads" simply has few main-timeline rows to fill the viewport, which is why
+   the same room looked fine after the window grew. Staging `39da429`: container started
+   `2026-11-29T14:09:06Z`, chunk `page-B5phQPs0.js`, About `v1.1.1 (39da429)`.
+
    **2026-11-19 — `f543329` on staging** (`14:24:02Z`, chunk `page-CVCSQ_Cr.js`): records every
    `RoomEvent.Timeline` emission with `isRoomTimeline`/`isDisplayedEdit`/`inSnapshot`, capped at twenty,
    to settle whether subscription arrivals reach the renderer. Device pass pending.
