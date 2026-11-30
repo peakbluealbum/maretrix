@@ -114,6 +114,24 @@
    the same room looked fine after the window grew. Staging `39da429`: container started
    `2026-11-29T14:09:06Z`, chunk `page-B5phQPs0.js`, About `v1.1.1 (39da429)`.
 
+   **2026-11-29 — device pass on `66897d6`: PASS (owner, physical iPhone).** Every room renders on
+   open, every channel; history scroll does not jump; old threads load, because the fill now pulls
+   their pages instead of stopping at a page of thread replies. Verified on **both traditional and
+   sliding sync**. macOS Chromium desktop check: no new bugs, no behaviour change. First build that
+   clears the whole iOS timeline defect list — cold open, switching, leave/return, short rooms,
+   history scroll, jump-to-latest, threads. Artifact: staging chunk `page-BWfXG3lc.js`. All seven
+   rows of the table above are now covered by this pass; the release IPA and the merge are what
+   remain.
+
+   **2026-11-29 — release IPA built from `66897d6`.** `scripts/build-ios-ipa.sh`, unsigned
+   (`--no-sign`): `src-tauri/gen/apple/build/arm64/Maretrix.ipa`, 43,202,338 bytes,
+   `CFBundleIdentifier com.daiwascarlet.maretrix`, `CFBundleShortVersionString 1.1.1`; embeds
+   `dist/assets/page-6uz9Iuf_.js` (built 17:06, carries `66897d6` twice). **Signed install still
+   blocked**: `com.daiwascarlet.maretrix` "cannot be registered to your development team because it
+   is not available" (8J6L2AQQ79) and the profile for it does not include the N726UQ9YTP certificate
+   — the id lives under the other team. The `.trace` debug build remains the on-device build until
+   the App ID is moved/deleted in the owning account or Xcode is signed into it.
+
    **2026-11-29 — `66897d6`: the cold-session window never filled.** With the stretch removed, the
    real defect showed: a cold session on a thread-heavy room showed only its sync window (four
    rows) bottom-aligned with the screen blank above, and stayed there until an unrelated scroll;
