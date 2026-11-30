@@ -2254,6 +2254,19 @@ export function RoomTimeline({
     () => processedEvents.map((event) => event.id),
     [processedEvents]
   );
+  // virtua's own prepend compensation (`shift`) is only correct when the new list is the old one
+  // with a page inserted above: it then knows every surviving item moved by the same amount. An
+  // append, a redaction or a live edit makes that false, and shifting there fights the explicit
+  // anchoring. 1.1.0 had this guard; 1.1.1 replaced it with `shift={false}`, which silently turned
+  // compensation off for page prepends — the reader ended up a page further back on every backfill.
+  const previousProcessedEventIds = previousProcessedEventIdsRef.current;
+  const shouldShift =
+    previousProcessedEventIds !== undefined &&
+    processedEventIds.length > previousProcessedEventIds.length &&
+    previousProcessedEventIds.every(
+      (id, index) =>
+        id === processedEventIds[index + processedEventIds.length - previousProcessedEventIds.length]
+    );
   useLayoutEffect(() => {
     const previousIds = previousProcessedEventIdsRef.current;
     timelineDebug.arrival(
@@ -2453,12 +2466,9 @@ export function RoomTimeline({
               key={timelineListKey}
               ref={vListRef}
               data={processedEvents}
-              // `shift` is virtua's own scroll compensation for items prepended to the list. This
-              // timeline already compensates manually (`restoreScrollPosition`, `scrollAnchorRef`,
-              // the top spacer), and the two fighting is a candidate for the empty viewport the
-              // recording shows mid-fling: correct `scrollSize`, one 54 px row rendered. Off for now;
-              // the app's own anchoring has to carry it.
-              shift={false}
+              // virtua's own prepend compensation. On only when the list grew by items inserted
+              // above (`shouldShift`); an append or an in-place change must not shift.
+              shift={shouldShift}
               id="timeline-scroller"
               className={css.messageList}
               style={{
