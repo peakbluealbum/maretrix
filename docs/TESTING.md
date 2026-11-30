@@ -1,6 +1,6 @@
 # Testing Guide
 
-Sable uses [Vitest](https://vitest.dev/) as its test runner and [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/) for component tests. Tests run in a [jsdom](https://github.com/jsdom/jsdom) environment and coverage is collected via V8.
+Maretrix uses [Vitest](https://vitest.dev/) as its test runner and [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/) for component tests. Tests run in a [jsdom](https://github.com/jsdom/jsdom) environment and coverage is collected via V8.
 
 ---
 
@@ -134,4 +134,8 @@ When you fix a bug, consider adding a regression test that would have caught it 
 
 ## CI
 
-`pnpm test:run` is part of the required quality checks and runs on every pull request alongside `lint`, `typecheck`, and `knip`. A PR with failing tests cannot be merged.
+`build.yml` builds native artifacts on a `v*` tag or a manual dispatch; it runs **no** tests, lint or
+typecheck. Those are a release-session gate, not CI: run `pnpm lint`, `pnpm typecheck` and
+`pnpm test:run` before cutting a tag. The 1.1.1 suite carries a recorded waiver for a fixed set of
+pre-existing failures (see `WORKLOG.md` → Decisions); do not treat a red suite as a new regression
+without checking that list.

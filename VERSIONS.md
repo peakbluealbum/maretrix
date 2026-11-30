@@ -7,7 +7,7 @@ starts only when the current one is done or clearly trending to done.
 |---|---|---|---|---|---|
 | 1.0.0 | main (tag) | — | 1.0.0 (4 of 6 — no Arch package yet) | shipped | fork baseline |
 | 1.1.0 | main (tag) | — | all six at 1.1.0 | shipped | native clients, Linux installable |
-| 1.1.1 | release/1.1.1 | ~/maretrix-1.1.1 | five at 1.1.1; **`.SRCINFO` source tag still `v1.1.0`** | in progress | iOS WebKit timeline, native SSO, remaining pronoun controls, Windows icon and Android artifact naming; device pass is the gate |
+| 1.1.1 | release/1.1.1 → main (`1b3955d`) | ~/maretrix-1.1.1 | all six at 1.1.1, `.SRCINFO` sources `v1.1.1` | ready to tag | iOS WebKit timeline, native SSO, remaining pronoun controls, Windows icon and Android artifact naming; device pass passed on 66897d6 |
 | 1.2.0 | — | — | — | not started | gated on 1.1.1 being done or trending correctly |
 
 ## Rules
@@ -32,8 +32,8 @@ starts only when the current one is done or clearly trending to done.
 
 ## Branch map
 
-- `main` — last shipped release (1.1.0), plus the forward-ported pronoun-residue fix `0fe0e5c`.
-  Version fields stay at 1.1.0 until 1.1.1 merges back.
+- `main` — 1.1.1, squashed from `release/1.1.1` as `1b3955d`; the tag goes on that commit. Previously
+  the 1.1.0 release plus the forward-ported pronoun-residue fix `0fe0e5c`.
 - `release/1.1.1` — the release line for 1.1.1 (clean, tag from here); pushed to origin.
 - `1.1.1-webkit-timeline` — experimental branch the 1.1.1 work was built on; history is the raw
   iteration log, not the release history.
