@@ -114,6 +114,17 @@
    the same room looked fine after the window grew. Staging `39da429`: container started
    `2026-11-29T14:09:06Z`, chunk `page-B5phQPs0.js`, About `v1.1.1 (39da429)`.
 
+   **2026-11-30 — `4b8fac8`: macOS history jumps were `shift={false}`.** The owner found the
+   desktop timeline (macOS DMG) jumping history at the bounds, worse than 1.1.0. The virtual path is
+   untouched on iOS, so this was a shared regression: 1.1.1 replaced 1.1.0's
+   `shift={shouldShift}` with a hard `shift={false}` while chasing an iOS recording, which turns off
+   virtua's compensation for pages prepended above the reader — every backfill leaves the reader a
+   page further back. Reproduced in Playwright's WebKit at a desktop viewport, 300-message room:
+   before, `scrollTop` 1488 → 0 → 0 → 0 → 0 while the content grew 2104 → 3904 → 5704 → 7504;
+   after restoring the 1.1.0 guard, `scrollTop` holds at 1761 across the same pages. Plain path
+   untouched. Confirmed by the owner in Safari; the remaining scrollbar stutter is 1.1.0-level and
+   has no visual effect on the timeline (left alone deliberately).
+
    **2026-11-29 — device pass on `66897d6`: PASS (owner, physical iPhone).** Every room renders on
    open, every channel; history scroll does not jump; old threads load, because the fill now pulls
    their pages instead of stopping at a page of thread replies. Verified on **both traditional and

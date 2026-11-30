@@ -27,6 +27,10 @@ Fix release for the iOS timeline, plus the desktop and web fixes that came out o
 
 ### Every platform
 
+- **History stops running backwards when it loads.** On the desktop timeline, paging in older
+  messages left the reader a page further back each time, so a long scroll-up walked back through
+  days. virtua's own prepend compensation was disabled on every virtualised surface in 1.1.1; it is
+  back on for prepends and stays off for appends, edits and redactions.
 - **The timeline no longer bounces the whole window.** Overscroll is contained to the message list,
   so reaching the end of a room on a trackpad or touchscreen leaves the rest of the app still.
 - **Swiping back to the channel list no longer flashes white.** The room surface is painted while it
