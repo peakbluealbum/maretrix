@@ -132,6 +132,17 @@
    — the id lives under the other team. The `.trace` debug build remains the on-device build until
    the App ID is moved/deleted in the owning account or Xcode is signed into it.
 
+   **2026-11-29 — signing wall resolved; release build installed.** Not a team problem: the profile
+   trusts certificate `88E8BE6F…` (team 8J6L2AQQ79, `application-identifier
+   8J6L2AQQ79.com.daiwascarlet.maretrix`), and the keychain held a second, re-issued identity with
+   the same CN (`0CB46C80…`) that the profile does not list. Xcode picked the duplicate, then tried
+   to re-register the App ID to mint a profile for it — hence "not available". Deleting the duplicate
+   identity (`security delete-identity -Z 0CB46C80…`) was the fix, not account surgery. The generated
+   project also still carried the `.trace` extension id from the debug build, which blocked install
+   with `AppexBundleIDConflictWithOtherIdentifier`; `tauri ios init --ci` from the real
+   `tauri.conf.json` rewrote it. Installed `com.daiwascarlet.maretrix` 1.1.1 on the phone
+   `2026-11-29T17:42Z`, `databaseSequenceNumber 3672`; IPA 42,645,798 bytes at `66897d6`.
+
    **2026-11-29 — `66897d6`: the cold-session window never filled.** With the stretch removed, the
    real defect showed: a cold session on a thread-heavy room showed only its sync window (four
    rows) bottom-aligned with the screen blank above, and stayed there until an unrelated scroll;
