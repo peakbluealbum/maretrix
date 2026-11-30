@@ -28,6 +28,8 @@ import {
   ThreadEvent,
 } from '$types/matrix-sdk';
 
+import { decideEmptyRoomLoad } from './emptyRoomLoad';
+import * as timelineDebug from '$features/room/timelineDebug';
 import { useAlive } from '$hooks/useAlive';
 import { useMatrixEvent } from '$hooks/useMatrixEvent';
 import { markAsRead } from '$utils/notifications';
@@ -302,6 +304,13 @@ const useTimelinePagination = (
   return { paginate, backwardStatus, forwardStatus, backwardError, forwardError };
 };
 
+type ArrivalObservation = {
+  eventId: string | undefined;
+  isRoomTimeline: boolean;
+  isDisplayedEdit: boolean;
+  timeline?: EventTimeline;
+};
+
 const useLiveEventArrive = (
   room: Room,
   onArrive: (
@@ -309,10 +318,13 @@ const useLiveEventArrive = (
     isLive: boolean,
     timeline?: EventTimeline,
     prepended?: boolean
-  ) => void
+  ) => void,
+  onObserve?: (observation: ArrivalObservation) => void
 ) => {
   const onArriveRef = useRef(onArrive);
   onArriveRef.current = onArrive;
+  const onObserveRef = useRef(onObserve);
+  onObserveRef.current = onObserve;
 
   useEffect(() => {
     const handleTimelineEvent: EventTimelineSetHandlerMap[RoomEvent.Timeline] = (
@@ -327,6 +339,12 @@ const useLiveEventArrive = (
       const isRoomTimeline = data.timeline?.getTimelineSet() === room.getUnfilteredTimelineSet();
       const isDisplayedEdit =
         mEvent.getRelation?.()?.rel_type === RelationType.Replace && !isRoomTimeline;
+      onObserveRef.current?.({
+        eventId: mEvent.getId(),
+        isRoomTimeline,
+        isDisplayedEdit,
+        timeline: data.timeline,
+      });
       if (!isRoomTimeline && !isDisplayedEdit) return;
 
       onArriveRef.current(
@@ -596,6 +614,56 @@ export function useTimelineSync({
     focusLiveTimeline
   );
 
+  /**
+   * The cold-start load, as an action rather than a set of flags.
+   *
+   * Callers that merely clear `attempted` do nothing: nothing re-reads it until the effect's own
+   * dependencies change. So the retry paths call *this*, which re-decides and performs.
+   */
+  const attemptEmptyRoomLoad = useCallback((): boolean => {
+    const decision = decideEmptyRoomLoad({
+      eventId,
+      eventsLength,
+      attempted: emptyRoomLoadRef.current.attempted,
+      busy: focusedTimelineRef.current !== undefined || inFlightJumpRef.current !== undefined,
+      readUptoEventId: readUptoEventIdRef.current,
+      canPaginateBack,
+      seenEvents: seenEventsRef.current,
+    });
+
+    if (decision.action === 'anchored') {
+      emptyRoomLoadRef.current.attempted = true;
+      void loadEventTimeline(readUptoEventIdRef.current as string);
+      return true;
+    }
+    if (decision.action === 'paginate') {
+      emptyRoomLoadRef.current.attempted = true;
+      void handleTimelinePagination(true);
+      return true;
+    }
+
+    const skipKey = `${decision.reason}:${eventsLength}:${canPaginateBack}`;
+    if (emptyRoomLoadRef.current.skipKey !== skipKey) {
+      emptyRoomLoadRef.current.skipKey = skipKey;
+      timelineDebug.note(
+        'room-load-skip',
+        { reason: decision.reason, eventsLength, canPaginateBack },
+        null,
+        null,
+        { roomId: room.roomId, spacer: 0, atBottom: false, isReady: false }
+      );
+    }
+    return false;
+  }, [
+    eventId,
+    eventsLength,
+    canPaginateBack,
+    room.roomId,
+    loadEventTimeline,
+    handleTimelinePagination,
+    readUptoEventIdRef,
+  ]);
+
   const lastScrolledAtEventsLengthRef = useRef(eventsLength);
 
   const eventsLengthRef = useRef(eventsLength);
@@ -613,6 +681,7 @@ export function useTimelineSync({
     [room]
   );
 
+  const arrivalTraceRef = useRef(0);
   useLiveEventArrive(
     room,
     useCallback(
@@ -680,7 +749,27 @@ export function useTimelineSync({
         redactInFocusedWindow,
         onReturnToLive,
       ]
-    )
+    ),
+    // Temporary: names whether the arrival path runs and whether it drops on identity. The theory
+    // that arrivals are filtered out is unproven until this says so.
+    (observation) => {
+      if (arrivalTraceRef.current >= 20) return;
+      arrivalTraceRef.current += 1;
+      timelineDebug.note(
+        'arrival-guard',
+        {
+          eventId: observation.eventId,
+          isRoomTimeline: observation.isRoomTimeline,
+          isDisplayedEdit: observation.isDisplayedEdit,
+          inSnapshot:
+            observation.timeline !== undefined &&
+            linkedTimelinesRef.current.includes(observation.timeline),
+        },
+        null,
+        null,
+        { roomId: room.roomId, spacer: 0, atBottom: false, isReady: false }
+      );
+    }
   );
 
   const handleLocalEchoUpdated = useCallback(
@@ -731,7 +820,20 @@ export function useTimelineSync({
         ) {
           return;
         }
+        // A refresh that leaves the room empty is a new epoch, not a done deal: clear the guards so
+        // the mount-load can try once more rather than returning silently forever.
         applyLiveTimeline(refreshedTimelines);
+        // A refresh that leaves an attempted room empty is a new epoch: perform the retry, do not
+        // just clear the guard — clearing alone is read by nothing until the deps move.
+        if (getTimelinesEventsCount(refreshedTimelines) === 0 && emptyRoomLoadRef.current.attempted) {
+          emptyRoomLoadRef.current.attempted = false;
+          emptyRoomLoadRef.current.skipKey = '';
+          seenEventsRef.current = false;
+          if (emptyRoomRetryRef.current < 1) {
+            emptyRoomRetryRef.current += 1;
+            attemptEmptyRoomLoad();
+          }
+        }
         if (eventId) {
           void loadEventTimeline(eventId);
           return;
@@ -742,7 +844,15 @@ export function useTimelineSync({
           scrollToBottom('instant');
         }
       },
-      [applyLiveTimeline, eventId, isAtBottomRef, loadEventTimeline, room, scrollToBottom]
+      [
+        applyLiveTimeline,
+        attemptEmptyRoomLoad,
+        eventId,
+        isAtBottomRef,
+        loadEventTimeline,
+        room,
+        scrollToBottom,
+      ]
     )
   );
 
@@ -790,6 +900,62 @@ export function useTimelineSync({
     setFocusedTimeline(undefined);
     applyLiveTimeline(getInitialTimeline(room).linkedTimelines);
   }, [applyLiveTimeline, room]);
+
+  /**
+   * Load a room that mounts with nothing in its timeline.
+   *
+   * The scroll path is the only thing that fetches history for a live timeline, and a room with no
+   * rows cannot scroll — on virtua the virtualiser's own mount scroll supplied that trigger, so the
+   * gap only became fatal when the plain list removed it. "Jump to unread" is the mechanism with
+   * evidence: `loadEventTimeline` fetches around an event id and needs no token from the live
+   * timeline, and the read marker lives in account data, so it exists in an empty room.
+   */
+  const emptyRoomLoadRef = useRef<{ attempted: boolean; skipKey: string }>({
+    attempted: false,
+    skipKey: '',
+  });
+  // A cold start is a room that has never had events. A timeline that *empties* after having them is
+  // a reset, and re-fetching there would fight the reset path.
+  const seenEventsRef = useRef(false);
+  const roomIdRef = useRef(room.roomId);
+  // One recovery attempt per epoch: a persistent failure must not retry in a loop.
+  const emptyRoomRetryRef = useRef(0);
+
+  useEffect(() => {
+    if (roomIdRef.current !== room.roomId) {
+      roomIdRef.current = room.roomId;
+      emptyRoomLoadRef.current = { attempted: false, skipKey: '' };
+      seenEventsRef.current = false;
+      emptyRoomRetryRef.current = 0;
+    }
+    if (eventsLength > 0) seenEventsRef.current = true;
+    attemptEmptyRoomLoad();
+  }, [attemptEmptyRoomLoad, room.roomId, eventsLength]);
+
+  // A failed page is not a verdict: retry once per epoch, after the request has settled.
+  useEffect(() => {
+    if (!backwardError) return undefined;
+    if (emptyRoomRetryRef.current >= 1) return undefined;
+    emptyRoomRetryRef.current += 1;
+    const timer = globalThis.setTimeout(() => {
+      emptyRoomLoadRef.current.attempted = false;
+      attemptEmptyRoomLoad();
+    }, 2000);
+    return () => globalThis.clearTimeout(timer);
+  }, [backwardError, attemptEmptyRoomLoad]);
+
+  useEffect(() => {
+    emptyRoomLoadRef.current = { attempted: false, skipKey: '' };
+    seenEventsRef.current = false;
+  }, [room.roomId]);
+
+  // A failed or empty first attempt must not be permanent: clearing the guard when `backwardError`
+  // rises gives the room one more try per failure, so a room that lost its anchor can recover
+  // instead of being written off for the visit.
+  useEffect(() => {
+    if (!backwardError) return;
+    emptyRoomLoadRef.current.attempted = false;
+  }, [backwardError]);
 
   return {
     timeline,

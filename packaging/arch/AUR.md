@@ -6,20 +6,21 @@ entry is a thin git repo containing exactly those two files.
 ## 0. Prerequisite: the release tag must exist
 
 `PKGBUILD` sources `https://github.com/peakbluealbum/maretrix/archive/refs/tags/$_gh_tag.tar.gz`,
-where `_gh_tag='v1.1.0-rc2'`. If that tag is not on GitHub, `makepkg` fails at download and
+where `_gh_tag='v1.1.1'`. If that tag is not on GitHub, `makepkg` fails at download and
 the AUR package is dead on arrival.
 
 ```bash
-git tag -l 'v1.1.0*'          # expect v1.1.0-rc1 — rc2 is NOT tagged yet
+git ls-remote --tags origin 'v1.1.1'   # must print the tag and its peeled commit
 ```
 
 Tagging is also what triggers the release workflow, which is what builds the `.deb`, `.rpm`
 and the Arch `.pkg.tar.zst` that this recipe mirrors. So the order is:
 
 1. merge the work to `main`,
-2. `git tag -a v1.1.0-rc2 -m "Maretrix 1.1.0-rc2" && git push origin v1.1.0-rc2`,
+2. `git tag -a v1.1.1 -m "Maretrix 1.1.1" && git push origin v1.1.1`,
 3. let the release workflow finish,
-4. then publish to the AUR.
+4. compute the tarball hash and replace `sha256sums=('SKIP')` with it,
+5. `makepkg --printsrcinfo > .SRCINFO`, then publish to the AUR.
 
 ## 1. One-time: AUR account + key
 
@@ -44,7 +45,7 @@ cd maretrix
 cp /path/to/maretrix/packaging/arch/PKGBUILD .
 cp /path/to/maretrix/packaging/arch/.SRCINFO .
 git add PKGBUILD .SRCINFO
-git commit -m "Initial import: maretrix 1.1.0rc2"
+git commit -m "Initial import: maretrix 1.1.1"
 git push
 ```
 
@@ -62,7 +63,7 @@ makepkg --printsrcinfo > .SRCINFO     # must be regenerated on an Arch box
 ```
 
 Then copy both files into the AUR clone, commit and push,
-`git commit -m "upgpkg: maretrix 1.1.0rc3"`.
+`git commit -m "upgpkg: maretrix 1.1.1"`.
 
 ## 4. Keep it honest
 

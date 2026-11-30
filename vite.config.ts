@@ -15,13 +15,15 @@ import fs from 'fs';
 import path from 'path';
 import { createRequire } from 'module';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
-import buildConfig from './build.config';
+import buildConfig, { tauriSsoScheme } from './build.config';
 
 // The committed config.json is an empty template (no homeserver, no provider keys), so the
 // public repo carries no credentials. A build that needs the real values points this at a
 // merged copy instead of mutating the tracked file:
 //   MARETRIX_CONFIG_PATH=/tmp/…/config.json pnpm tauri build
 // scripts/build-macos-local.sh does exactly that. Unset, behaviour is unchanged (CI path).
+
+
 const configSource = process.env.MARETRIX_CONFIG_PATH ?? path.resolve(__dirname, 'config.json');
 const configText = fs.readFileSync(configSource, 'utf8');
 const appConfig = JSON.parse(configText) as Record<string, unknown>;
@@ -168,6 +170,7 @@ export default defineConfig(({ command }) => {
       SABLE_BUILD_FLAVOR: JSON.stringify(buildFlavor),
       DESKTOP_UPDATER_ENABLED: JSON.stringify(desktopUpdaterEnabled),
       SABLE_GEOLOCATION_ENABLED: JSON.stringify(geolocationEnabled),
+      TAURI_SSO_SCHEME: JSON.stringify(tauriSsoScheme),
     },
     resolve: {
       alias: {

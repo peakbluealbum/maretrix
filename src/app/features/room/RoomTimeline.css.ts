@@ -35,15 +35,17 @@ export const TimelineFloat = recipe({
 export type TimelineFloatVariants = RecipeVariants<typeof TimelineFloat>;
 export const messageList = style({
   overflowY: 'scroll',
+  // Keep the rubber-band inside the timeline: without this the overscroll chains to the document,
+  // the whole page bounces, and every one of those scroll events feeds the "are we at the bottom?"
+  // logic while the list is mid-gesture.
+  overscrollBehavior: 'contain',
   scrollbarGutter: 'stable',
   overflowAnchor: 'none',
-  // WKWebView (Tauri iOS) can leave the visible tiles of a freshly mounted virtual list
-  // unpainted — the native window colour shows through the timeline until any user
-  // interaction forces an invalidation. virtua's own docs blame imperative scrollTop
-  // updates during mount (inokawa/virtua#362), which is exactly what the initial
-  // scroll-to-bottom does. Promoting the scroller to its own compositing layer hands tile
-  // rasterisation to the compositor, which paints the range on the next frame instead of
-  // waiting for a scroll/tap. Cost: one extra layer for the timeline.
+  // Promote only the scroller, never the room around it. A room-wide layer (see
+  // SwipeableChatWrapper) rasterises the header icons at layer resolution; a promoted *scroller*
+  // is what keeps a fling smooth on iOS. Removed once during the hunt for dropped tiles — the
+  // tiles still dropped — so it is back for the scrolling, and the header stays crisp because it
+  // is outside this layer.
   transform: 'translateZ(0)',
 
   '@supports': {

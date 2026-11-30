@@ -71,9 +71,10 @@ if [ ! -d "src-tauri/gen/apple/maretrix.xcodeproj" ]; then
 fi
 
 if [ -z "${APPLE_DEVELOPMENT_TEAM:-}" ]; then
-  # Fall back to the team embedded in the generated project, if any.
-  APPLE_DEVELOPMENT_TEAM="$(grep -m1 'DEVELOPMENT_TEAM' src-tauri/gen/apple/maretrix.xcodeproj/project.pbxproj \
-    | sed 's/.*DEVELOPMENT_TEAM = \(.*\);/\1/' | tr -d ' "')"
+  # Fall back to the team embedded in the generated project, if any. A fresh `ios init` writes none,
+  # and without `|| true` the failed grep kills the script under `set -e` before it can say why.
+  APPLE_DEVELOPMENT_TEAM="$(grep -m1 'DEVELOPMENT_TEAM' src-tauri/gen/apple/maretrix.xcodeproj/project.pbxproj 2>/dev/null \
+    | sed 's/.*DEVELOPMENT_TEAM = \(.*\);/\1/' | tr -d ' "' || true)"
 fi
 if [ -z "${APPLE_DEVELOPMENT_TEAM:-}" ]; then
   echo "error: no development team. Sign into Xcode with an Apple ID (Settings → Accounts)," >&2
@@ -131,8 +132,15 @@ for f in \
   fi
 done
 
-echo "building (Rust target aarch64-apple-ios + Xcode ${BUILD_ARGS[*]:-release})…"
-pnpm tauri ios build "${BUILD_ARGS[@]}" 2>&1 | tail -25
+BUILD_LABEL="release"
+if [ "${#BUILD_ARGS[@]}" -gt 0 ]; then BUILD_LABEL="debug"; fi
+echo "building (Rust target aarch64-apple-ios + Xcode ${BUILD_LABEL})…"
+# bash 3.2 (macOS) treats an empty `"${BUILD_ARGS[@]}"` as an unbound variable under `set -u`.
+if [ "${#BUILD_ARGS[@]}" -gt 0 ]; then
+  pnpm tauri ios build "${BUILD_ARGS[@]}" 2>&1 | tail -25
+else
+  pnpm tauri ios build 2>&1 | tail -25
+fi
 
 IPA="$(find src-tauri/gen/apple/build -name '*.ipa' -newermt '-30 minutes' | head -1)"
 if [ -z "$IPA" ]; then
