@@ -9,6 +9,12 @@ Fix release for the iOS timeline, plus the desktop and web fixes that came out o
 
 ### iOS
 
+- **A channel that is mostly threads opens full.** A room whose recent traffic lives in threads used
+  to show a handful of stretched rows with the screen empty around them, and it would not scroll; it
+  now fills the viewport with history and every row keeps its natural height.
+- **Opening a room cold loads its history immediately.** A fresh session used to sit on the last few
+  messages until you switched away and back; older pages now load while the room opens, so threads
+  and history are there on the first look.
 - **The room timeline no longer goes blank.** On iOS the scroller renders a bounded plain list of
   recent messages instead of a virtualised one, so opening a room, switching rooms and coming back
   fill the viewport from the newest message instead of leaving it empty.
