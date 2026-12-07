@@ -3,6 +3,10 @@
 This fork versions independently of upstream, starting at 1.0.0. Upstream's own changelog lives at
 <https://github.com/SableClient/Sable/blob/dev/CHANGELOG.md>.
 
+## Unreleased
+
+Nothing yet — 1.1.1 shipped 2026-11-30 and the 1.2.0 line has not opened.
+
 ## 1.1.1
 
 Fix release for the iOS timeline, plus the desktop and web fixes that came out of the same hunt.
