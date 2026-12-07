@@ -137,5 +137,5 @@ When you fix a bug, consider adding a regression test that would have caught it 
 `build.yml` builds native artifacts on a `v*` tag or a manual dispatch; it runs **no** tests, lint or
 typecheck. Those are a release-session gate, not CI: run `pnpm lint`, `pnpm typecheck` and
 `pnpm test:run` before cutting a tag. The 1.1.1 suite carries a recorded waiver for a fixed set of
-pre-existing failures (see `WORKLOG.md` → Decisions); do not treat a red suite as a new regression
+pre-existing failures (waived in the project's private worklog); do not treat a red suite as a new regression
 without checking that list.
