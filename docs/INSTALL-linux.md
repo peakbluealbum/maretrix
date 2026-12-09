@@ -5,7 +5,7 @@ Maretrix is packaged per distribution. **There is no AppImage on purpose** — s
 
 | Your distro | What to use |
 |---|---|
-| Arch, Artix, Manjaro, EndeavourOS, CachyOS (Arch-based) | pacman package (`packaging/arch/PKGBUILD`, AUR) |
+| Arch, Artix, Manjaro, EndeavourOS, CachyOS (Arch-based) | pacman package — build `packaging/arch/PKGBUILD`, or install the attached `.pkg.tar.zst` |
 | Debian, Ubuntu, Mint, Pop!\_OS, Kali | the `.deb` attached to the release |
 | Fedora, openSUSE | the `.rpm` attached to the release, or the Arch package as a build recipe |
 
@@ -13,18 +13,16 @@ Maretrix is packaged per distribution. **There is no AppImage on purpose** — s
 
 ## Arch-based (recommended path)
 
-Either install from the AUR:
-
-```bash
-yay -S maretrix        # or: paru -S maretrix
-```
-
-or build from this repository:
+Build from this repository:
 
 ```bash
 cd packaging/arch
 makepkg -si
 ```
+
+There is no AUR package yet — `yay -S maretrix` does not resolve (checked against the AUR RPC on
+2026-12-07). The release also attaches a prebuilt `maretrix-<version>-1-x86_64.pkg.tar.zst` that you
+can install with `pacman -U`.
 
 Dependencies (`webkit2gtk-4.1`, `gtk3`, `libsoup3`, GStreamer plugins, `xorg-xwayland`)
 are pulled in automatically. The app links **your distro's WebKitGTK**, so the rendering

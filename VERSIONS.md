@@ -8,7 +8,7 @@ starts only when the current one is done or clearly trending to done.
 | 1.0.0 | main (tag) | — | 1.0.0 (4 of 6 — no Arch package yet) | shipped | fork baseline |
 | 1.1.0 | main (tag) | — | all six at 1.1.0 | shipped | native clients, Linux installable |
 | 1.1.1 | main (tag `v1.1.1`) | — | all six at 1.1.1 | shipped 2026-11-30 | iOS WebKit timeline, native SSO, remaining pronoun controls, Windows icon and Android artifact naming; device pass passed on 66897d6; supported until 1.2.0 ships |
-| 1.2.0 | — | — | — | not started | awaiting the owner's start call; branches straight from `main`, no merge-back left |
+| 1.2.0 | `release/1.2.0` (not cut) | — | — | pre-production | feature release; scope and order in `docs/PLAN-1.2.0.md`, branches from `main` (`77d3bbf`) |
 
 ## Rules
 
@@ -25,7 +25,8 @@ starts only when the current one is done or clearly trending to done.
   the shape to copy. At 1.0.0 there was no Arch package, so the first four were the whole set.
 - Fixes land on the newest line; 1.1.1 takes only fixes, dependency security updates, and platform
   breakage — no features, no refactors.
-- When 1.1.1 ships, merge it back into `main` before cutting `1.2.0` from it.
+- 1.1.1 is closed (`v1.1.1`, squashed onto `main` as `049c62e`); its line takes nothing further. New work
+  lands on the newest line, and 1.2.0 branches from `main`.
 - Signing stays ad-hoc (`APPLE_SIGNING_IDENTITY='-'`). No Developer ID, no notarization.
 - CI (`build.yml`) builds native targets only — it runs no lint, typecheck or tests. The release
   checklist is the only gate those checks have.
@@ -36,8 +37,10 @@ starts only when the current one is done or clearly trending to done.
   tag sits on that commit. Previously the 1.1.0 release plus the forward-ported pronoun-residue fix
   `0fe0e5c`. (`1b3955d` is a discarded first squash attempt from 2026-11-29, tree `eb20d4c`, unreachable
   from any branch — do not tag or revive it.)
-- `release/1.1.1` — the line 1.1.1 was built on. Kept as archaeology: 114 commits ahead of `main` by
-  count, tree-identical by content (`merge-tree` 4bb0e34), so nothing there is unlanded.
+- `release/1.1.1` — the line 1.1.1 was built on. Kept as archaeology: 105 commits ahead of `main` by
+  count, and no longer tree-identical — `77d3bbf` moved the working record out of the public tree
+  (`WORKLOG.md`, `DECISIONS.md`, plan docs → `~/maretrix-workspace`), so only 1.1.1's code is common.
+  The one main-only code change is `e6ca85f` (updater notes), so do not re-cut a release from this branch.
 - `1.1.1-webkit-timeline` — experimental branch the 1.1.1 work was built on; history is the raw
   iteration log, not the release history. Its checkout `~/maretrix` is parked and dirty (202 deleted
   `src-tauri/gen/android` files, untracked `docs/design/`) — do not commit there, and do not read it as
