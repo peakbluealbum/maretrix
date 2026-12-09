@@ -43,7 +43,10 @@ options=('!lto')
 # Bump both together.
 _gh_tag='v1.1.1'
 source=("$pkgname-$_gh_tag.tar.gz::https://github.com/peakbluealbum/maretrix/archive/refs/tags/$_gh_tag.tar.gz")
-sha256sums=('SKIP')
+# Real checksum (Open #13). Pins the v1.1.1 tag tarball: 20,466,738 bytes, sha256 below,
+# verified 2026-12-07 against the live URL. GitHub archive tarballs are generated on demand,
+# so if a future re-download disagrees, rebuild and re-pin rather than shipping SKIP.
+sha256sums=('7335fc01fe4b4ad0217a806e46a79fcc812a5c6d88651973c21747a493709795')
 
 prepare() {
   cd "$pkgname-$_gh_tag"
