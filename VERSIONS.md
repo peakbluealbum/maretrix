@@ -8,7 +8,7 @@ starts only when the current one is done or clearly trending to done.
 | 1.0.0 | main (tag) | — | 1.0.0 (4 of 6 — no Arch package yet) | shipped | fork baseline |
 | 1.1.0 | main (tag) | — | all six at 1.1.0 | shipped | native clients, Linux installable |
 | 1.1.1 | main (tag `v1.1.1`) | — | all six at 1.1.1 | shipped 2026-11-30 | iOS WebKit timeline, native SSO, remaining pronoun controls, Windows icon and Android artifact naming; device pass passed on 66897d6; supported until 1.2.0 ships |
-| 1.2.0 | `release/1.2.0` (not cut) | — | — | pre-production | feature release; scope and order in `docs/PLAN-1.2.0.md`, branches from `main` (`77d3bbf`) |
+| 1.2.0 | `main` (not opened) | — | — | pre-production | feature release; scope and order in `~/maretrix-workspace/docs/PLAN-1.2.0.md`, branches from `main` (`63fb69e`) |
 
 ## Rules
 
@@ -38,9 +38,11 @@ starts only when the current one is done or clearly trending to done.
   `0fe0e5c`. (`1b3955d` is a discarded first squash attempt from 2026-11-29, tree `eb20d4c`, unreachable
   from any branch — do not tag or revive it.)
 - `release/1.1.1` — the line 1.1.1 was built on. Kept as archaeology: 105 commits ahead of `main` by
-  count, and no longer tree-identical — `77d3bbf` moved the working record out of the public tree
-  (`WORKLOG.md`, `DECISIONS.md`, plan docs → `~/maretrix-workspace`), so only 1.1.1's code is common.
-  The one main-only code change is `e6ca85f` (updater notes), so do not re-cut a release from this branch.
+  count, and no longer tree-identical — the record moved out of the public tree. Six commits postdate
+  the tag on `main` and none exist on this branch: `2734414` (ship record), `e6ca85f` (updater notes in
+  `build.yml`), `77d3bbf` + `7904d2e` + `511c73e` (docs moves and corrections), `63fb69e` (Arch checksum
+  pin — the tag itself still carries `sha256sums=('SKIP')`). Do not re-cut a release from this branch; it
+  would drop all six.
 - `1.1.1-webkit-timeline` — experimental branch the 1.1.1 work was built on; history is the raw
   iteration log, not the release history. Its checkout `~/maretrix` is parked and dirty (202 deleted
   `src-tauri/gen/android` files, untracked `docs/design/`) — do not commit there, and do not read it as
