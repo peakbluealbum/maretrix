@@ -37,13 +37,12 @@ starts only when the current one is done or clearly trending to done.
   tag sits on that commit. Previously the 1.1.0 release plus the forward-ported pronoun-residue fix
   `0fe0e5c`. (`1b3955d` is a discarded first squash attempt from 2026-11-29, tree `eb20d4c`, unreachable
   from any branch — do not tag or revive it.)
-- `release/1.1.1` — the line 1.1.1 was built on. Kept as archaeology: 114 commits ahead of `main` by
-  count (merge-base `3416a70`), and `main` carries 10 that it does not — `0fe0e5c` plus nine post-tag
-  docs, packaging and ship-record commits. No longer tree-identical, because the record moved out of the
-  public tree. Six commits postdate the tag on `main` and none exist on this branch: `2734414` (ship
-  record), `e6ca85f` (updater notes in `build.yml`), `77d3bbf` + `7904d2e` + `511c73e` (docs moves and
-  corrections), `63fb69e` (Arch checksum pin — the tag itself still carries `sha256sums=('SKIP')`). Do not
-  re-cut a release from this branch; it would drop all of them.
+- `release/1.1.1` — the line 1.1.1 was built on. Kept as archaeology: far ahead of `main` by count (the
+  squash breaks patch-id matching, so the raw number is meaningless) and no longer tree-identical,
+  because the record moved out of the public tree. `main` carries only post-tag material — the ship
+  record, docs moves, `e6ca85f` (updater notes in `build.yml`) and `63fb69e` (Arch checksum pin; the tag
+  itself still carries `sha256sums=('SKIP')`). Nothing to backport, and do not re-cut a release from this
+  branch: it would drop all of it.
 - `1.1.1-webkit-timeline` — experimental branch the 1.1.1 work was built on; history is the raw
   iteration log, not the release history. Its checkout `~/maretrix` is parked and dirty (202 deleted
   `src-tauri/gen/android` files, untracked `docs/design/`) — do not commit there, and do not read it as
