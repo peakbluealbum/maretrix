@@ -43,6 +43,9 @@ starts only when the current one is done or clearly trending to done.
   record, docs moves, `e6ca85f` (updater notes in `build.yml`) and `63fb69e` (Arch checksum pin; the tag
   itself still carries `sha256sums=('SKIP')`). Nothing to backport, and do not re-cut a release from this
   branch: it would drop all of it.
+- `ios27-scene-lifecycle` (local `a060096`, origin `0eaf29c`) — the 1.1.0 rc2 iOS UIScene-lifecycle
+  work. Both tips are ancestors of `v1.1.0` and `main` with zero unique commits; stale, harmless, and
+  safe to delete when the owner wants the names gone.
 - `1.1.1-webkit-timeline` — experimental branch the 1.1.1 work was built on; history is the raw
   iteration log, not the release history. Its checkout `~/maretrix` is parked and dirty (202 deleted
   `src-tauri/gen/android` files, untracked `docs/design/`) — do not commit there, and do not read it as
