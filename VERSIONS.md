@@ -8,7 +8,7 @@ starts only when the current one is done or clearly trending to done.
 | 1.0.0 | main (tag) | — | 1.0.0 (4 of 6 — no Arch package yet) | shipped | fork baseline |
 | 1.1.0 | main (tag) | — | all six at 1.1.0 | shipped | native clients, Linux installable |
 | 1.1.1 | main (tag `v1.1.1`) | — | all six at 1.1.1 | shipped 2026-11-30 | iOS WebKit timeline, native SSO, remaining pronoun controls, Windows icon and Android artifact naming; device pass passed on 66897d6; supported until 1.2.0 ships |
-| 1.2.0 | `main` (not opened) | — | — | pre-production | quality-of-life release: default settings, Scarlet theme, default Twitter emoji removed, splash copy, persistent GIF/emoji picker, About attribution; scope in `~/maretrix-workspace/docs/PLAN-1.2.0.md` |
+| 1.2.0 | `main` (not opened) | — | — | pre-production — **freeze 2026-12-31**, ship early Jan | quality-of-life release: default settings, Scarlet theme, default Twitter emoji removed, splash copy, persistent GIF/emoji picker, About attribution; scope in `~/maretrix-workspace/docs/PLAN-1.2.0.md` |
 | 1.3.0 | — (not opened) | — | — | planned | feature release after 1.2.0: maretrix-engine, Music Presence, Android attach, text changelog at home, version-only release label; `~/maretrix-workspace/docs/PLAN-1.3.0.md` |
 
 ## Rules
