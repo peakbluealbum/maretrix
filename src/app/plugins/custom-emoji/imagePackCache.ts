@@ -33,7 +33,7 @@ type CachedPackEntry = {
 // Constants
 // --------------------------------------------------------------------------
 
-const STORAGE_KEY_PREFIX = 'sable:imgpk:v1';
+const STORAGE_KEY_PREFIX = 'maretrix:imgpk:v1';
 
 // --------------------------------------------------------------------------
 // Helpers

@@ -1,8 +1,8 @@
 /**
- * Enhanced debug logger for Sable with circular buffer storage and categorization.
+ * Enhanced debug logger for Maretrix with circular buffer storage and categorization.
  *
  * Enable via Developer Tools UI or with:
- *   localStorage.setItem('sable_internal_debug', '1'); location.reload();
+ *   localStorage.setItem('maretrix_internal_debug', '1'); location.reload();
  */
 
 import * as Sentry from '@sentry/react';
@@ -34,7 +34,7 @@ export interface LogEntry {
 
 type LogListener = (entry: LogEntry) => void;
 
-const BREADCRUMB_DISABLED_KEY = 'sable_sentry_breadcrumb_disabled';
+const BREADCRUMB_DISABLED_KEY = 'maretrix_sentry_breadcrumb_disabled';
 
 type ConsoleMethod = 'error' | 'warn' | 'info' | 'log' | 'debug';
 
@@ -84,7 +84,7 @@ class DebugLoggerService {
 
   constructor() {
     // Check if debug logging is enabled from localStorage
-    this.enabled = localStorage.getItem('sable_internal_debug') === '1';
+    this.enabled = localStorage.getItem('maretrix_internal_debug') === '1';
     // Load disabled breadcrumb categories
     try {
       const stored = localStorage.getItem(BREADCRUMB_DISABLED_KEY);
@@ -103,9 +103,9 @@ class DebugLoggerService {
   public setEnabled(enabled: boolean): void {
     this.enabled = enabled;
     if (enabled) {
-      localStorage.setItem('sable_internal_debug', '1');
+      localStorage.setItem('maretrix_internal_debug', '1');
     } else {
-      localStorage.removeItem('sable_internal_debug');
+      localStorage.removeItem('maretrix_internal_debug');
     }
   }
 
@@ -253,7 +253,7 @@ class DebugLoggerService {
     this.sendToSentry(entry);
 
     // Also log to console for developer convenience
-    const prefix = `[sable:${category}:${namespace}]`;
+    const prefix = `[maretrix:${category}:${namespace}]`;
     const consoleLevel = level === 'debug' ? 'log' : level;
     this.writingToConsole = true;
     try {
@@ -344,7 +344,7 @@ class DebugLoggerService {
 
     // Track error/warn rates as metrics, tagged by category for filtering in Sentry dashboards
     if (entry.level === 'error' || entry.level === 'warn') {
-      Sentry.metrics.count(`sable.${entry.level}s`, 1, {
+      Sentry.metrics.count(`maretrix.${entry.level}s`, 1, {
         attributes: { category: entry.category, namespace: entry.namespace },
       });
     }

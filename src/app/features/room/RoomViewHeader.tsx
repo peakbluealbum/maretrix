@@ -123,7 +123,7 @@ export function RoomViewHeader({ callView }: Readonly<{ callView?: boolean }>) {
 
   const pinnedIds = useRoomPinnedEvents(room);
   const pinMarker = room
-    .getAccountData(CustomAccountDataEvent.SablePinStatus)
+    .getAccountData(CustomAccountDataEvent.MaretrixPinStatus)
     ?.getContent() as PinReadMarker;
   const [unreadPinsCount, setUnreadPinsCount] = useState(0);
   const [unreadThreadsCount, setUnreadThreadsCount] = useState(0);
@@ -307,7 +307,7 @@ export function RoomViewHeader({ callView }: Readonly<{ callView?: boolean }>) {
 
       const hash = await getPinsHash(pinnedIds);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await mx.setRoomAccountData(room.roomId, CustomAccountDataEvent.SablePinStatus as any, {
+      await mx.setRoomAccountData(room.roomId, CustomAccountDataEvent.MaretrixPinStatus as any, {
         hash,
         count: pinnedIds.length,
         last_seen_id: pinnedIds.at(-1),

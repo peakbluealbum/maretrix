@@ -148,7 +148,7 @@ export const settingsLinkFocusIdsBySection: Record<SettingsSectionId, readonly s
     'catalog-themes',
     'catalog-tweaks',
     'theme-browse-remote',
-    'theme-chat-sable-widgets',
+    'theme-chat-maretrix-widgets',
     'theme-chat-auto-approved',
     'theme-chat-auto-any',
     'theme-import-open',

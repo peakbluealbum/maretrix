@@ -129,7 +129,7 @@ describe('Tauri media session coordinator', () => {
     await initTauriMediaSession();
     commands.setMediaSession.mockClear();
 
-    window.dispatchEvent(new Event('sable-session-changed'));
+    window.dispatchEvent(new Event('maretrix-session-changed'));
     await vi.waitFor(() => expect(commands.setMediaSession).toHaveBeenCalledTimes(1));
 
     expect(commands.setMediaSession).toHaveBeenCalledWith({
@@ -144,7 +144,7 @@ describe('Tauri media session coordinator', () => {
 
     await initTauriMediaSession();
 
-    window.dispatchEvent(new Event('sable-session-changed'));
+    window.dispatchEvent(new Event('maretrix-session-changed'));
     window.dispatchEvent(new StorageEvent('storage', { key: 'matrixSessions' }));
     await Promise.resolve();
 

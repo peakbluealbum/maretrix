@@ -28,7 +28,7 @@ export function LegacyKeyExport({ exporter }: LegacyKeyExportProps) {
         const blob = new Blob([await encryptMegolmKeyFile(keysJSON, password)], {
           type: 'text/plain;charset=us-ascii',
         });
-        const outcome = await saveFileToDevice(blob, 'sable-keys.txt');
+        const outcome = await saveFileToDevice(blob, 'maretrix-keys.txt');
         if (outcome === 'failed') throw new Error('The key file could not be saved.');
       },
       [exporter]

@@ -138,7 +138,7 @@ describe('createSessionTokenRefresher', () => {
       accessToken: 'other-access',
       refreshToken: 'other-refresh',
     });
-    expect(request).toHaveBeenCalledWith('sable-oidc-refresh', expect.any(Function));
+    expect(request).toHaveBeenCalledWith('maretrix-oidc-refresh', expect.any(Function));
     expect(mocks.refresh).not.toHaveBeenCalled();
     expect(getAuthMetadata).not.toHaveBeenCalled();
   });

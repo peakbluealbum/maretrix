@@ -102,7 +102,7 @@ export function wrapWebKitCamera(localParticipant: LocalParticipant): WebKitCame
     canvas = document.createElement('canvas');
     canvas.width = canvasWidth;
     canvas.height = canvasHeight;
-    canvas.setAttribute('data-sable-camera', '1');
+    canvas.setAttribute('data-maretrix-camera', '1');
     canvas.style.cssText =
       'position:absolute;left:-10000px;top:0;width:960px;height:540px;pointer-events:none;';
     document.body.appendChild(canvas);

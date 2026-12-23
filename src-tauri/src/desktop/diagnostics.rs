@@ -4,7 +4,7 @@ use std::path::Path;
 use tauri::{AppHandle, Manager};
 use tauri_plugin_dialog::DialogExt;
 
-const DEFAULT_ARCHIVE_NAME: &str = "sable-diagnostics.zip";
+const DEFAULT_ARCHIVE_NAME: &str = "maretrix-diagnostics.zip";
 
 #[tauri::command]
 pub async fn export_diagnostics(

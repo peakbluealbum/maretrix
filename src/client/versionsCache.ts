@@ -3,7 +3,7 @@ import { buildFeatureSupportMap, Method, Thread } from '$types/matrix-sdk';
 
 const TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 const keyFor = (baseUrl: string, userId: string): string =>
-  `sable.versionsCache.${baseUrl}|${userId}`;
+  `maretrix.versionsCache.${baseUrl}|${userId}`;
 
 type CachedVersions = {
   versions: unknown;

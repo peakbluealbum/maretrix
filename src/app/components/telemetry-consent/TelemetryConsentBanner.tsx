@@ -3,7 +3,7 @@ import { Text } from 'folds';
 import { Shield } from '$components/icons/phosphor';
 import { useRegisterGlobalBanner, type GlobalBanner } from '$state/globalBanners';
 
-const SENTRY_KEY = 'sable_sentry_enabled';
+const SENTRY_KEY = 'maretrix_sentry_enabled';
 
 export function TelemetryConsentBanner() {
   const isSentryConfigured = Boolean(import.meta.env.VITE_SENTRY_DSN);

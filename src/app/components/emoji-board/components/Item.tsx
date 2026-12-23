@@ -11,7 +11,7 @@ import { useEffect, useState } from 'react';
 import * as css from './styles.css';
 import { useFavoriteGifs } from '$hooks/useFavoriteGifs';
 import { Star, Eye, EyeSlash, menuIcon } from '$components/icons/phosphor';
-import { MATRIX_SABLE_UNSTABLE_FAVORITE_GIFS } from '$unstable/prefixes';
+import { MATRIX_MARETRIX_UNSTABLE_FAVORITE_GIFS } from '$unstable/prefixes';
 import { useMatrixClient } from '$hooks/useMatrixClient';
 
 const ANIMATED_MIME_TYPES = new Set(['image/gif', 'image/apng']);
@@ -219,7 +219,7 @@ export function GifItem({
                   if (!favorited) {
                     setFavorited(true);
                     await mx
-                      .setAccountData(MATRIX_SABLE_UNSTABLE_FAVORITE_GIFS, {
+                      .setAccountData(MATRIX_MARETRIX_UNSTABLE_FAVORITE_GIFS, {
                         gifs: [
                           ...favoritedContent.gifs,
                           {
@@ -237,7 +237,7 @@ export function GifItem({
                   } else {
                     setFavorited(false);
                     await mx
-                      .setAccountData(MATRIX_SABLE_UNSTABLE_FAVORITE_GIFS, {
+                      .setAccountData(MATRIX_MARETRIX_UNSTABLE_FAVORITE_GIFS, {
                         gifs: favoritedContent.gifs.filter((v) => v.mediaUrl !== mediaUrl),
                       })
                       .catch(() => setFavorited(true));

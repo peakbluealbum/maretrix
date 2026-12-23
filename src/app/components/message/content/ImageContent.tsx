@@ -52,7 +52,7 @@ import { ModalWide } from '$styles/Modal.css';
 import { validBlurHash } from '$utils/blurHash';
 import * as css from './style.css';
 import {
-  MATRIX_SABLE_UNSTABLE_FAVORITE_GIFS,
+  MATRIX_MARETRIX_UNSTABLE_FAVORITE_GIFS,
   MATRIX_UNSTABLE_BLUR_HASH_PROPERTY_NAME,
 } from '../../../../unstable/prefixes';
 import { useFavoriteGifs } from '$hooks/useFavoriteGifs';
@@ -185,7 +185,7 @@ export const ImageContent = as<'div', ImageContentProps>(
     const [load, setLoad] = useState(false);
     const [error, setError] = useState(false);
     const [loadRequested, setLoadRequested] = useState(autoPlay ?? false);
-    // Tauri only: each retry gets a distinct sable-media:// src.
+    // Tauri only: each retry gets a distinct maretrix-media:// src.
     const retryRevisionRef = useRef(0);
     const [viewer, setViewer] = useState(false);
     const [viewerFullSrc, setViewerFullSrc] = useState<string | null>(null);
@@ -576,7 +576,7 @@ export const ImageContent = as<'div', ImageContentProps>(
                         if (!favorited) {
                           setFavorited(true);
                           await mx
-                            .setAccountData(MATRIX_SABLE_UNSTABLE_FAVORITE_GIFS, {
+                            .setAccountData(MATRIX_MARETRIX_UNSTABLE_FAVORITE_GIFS, {
                               gifs: [
                                 ...favoritedContent.gifs,
                                 {
@@ -599,7 +599,7 @@ export const ImageContent = as<'div', ImageContentProps>(
                         } else {
                           setFavorited(false);
                           await mx
-                            .setAccountData(MATRIX_SABLE_UNSTABLE_FAVORITE_GIFS, {
+                            .setAccountData(MATRIX_MARETRIX_UNSTABLE_FAVORITE_GIFS, {
                               gifs: favoritedContent.gifs.filter((v) => v.mediaUrl != url),
                             })
                             .catch(() => setFavorited(true));

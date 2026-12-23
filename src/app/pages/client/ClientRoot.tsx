@@ -57,7 +57,7 @@ import { SYSTEM_BAR_REFRESH_EVENT } from '$components/app-shell/SystemBarShell';
 
 const log = createLogger('ClientRoot');
 
-const SESSION_SWITCH_KEY = 'sable-session-switch';
+const SESSION_SWITCH_KEY = 'maretrix-session-switch';
 
 const SPLASH_MESSAGES = [
   'Horsing around...',
@@ -412,7 +412,7 @@ export function ClientRoot({ children }: ClientRootProps) {
           if (!firstSyncReadyRef.current) {
             firstSyncReadyRef.current = true;
             Sentry.metrics.distribution(
-              'sable.sync.time_to_ready_ms',
+              'maretrix.sync.time_to_ready_ms',
               performance.now() - syncStartTimeRef.current
             );
           }

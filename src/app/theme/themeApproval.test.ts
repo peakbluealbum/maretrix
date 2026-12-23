@@ -8,7 +8,7 @@ import {
 
 describe('themeApproval', () => {
   describe('isApprovedCatalogHostUrl', () => {
-    const officialUrl = 'https://raw.githubusercontent.com/example/themes/main/foo.sable.css';
+    const officialUrl = 'https://raw.githubusercontent.com/example/themes/main/foo.mrx.css';
 
     it('undefined or empty ⇒ no approvals', () => {
       expect(isApprovedCatalogHostUrl(officialUrl, undefined)).toBe(false);
@@ -29,7 +29,7 @@ describe('themeApproval', () => {
 
     it('wildcard * ⇒ any https approved', () => {
       expect(
-        isApprovedCatalogHostUrl('https://any.host/file.sable.css', [
+        isApprovedCatalogHostUrl('https://any.host/file.mrx.css', [
           APPROVED_THEME_PREFIX_ALLOW_ALL,
         ])
       ).toBe(true);
@@ -49,7 +49,7 @@ describe('themeApproval', () => {
   });
 
   describe('isThirdPartyThemeUrl', () => {
-    const url = 'https://evil.example/theme.sable.css';
+    const url = 'https://evil.example/theme.mrx.css';
 
     it('non-https is not third-party (no badge semantics)', () => {
       expect(isThirdPartyThemeUrl('ftp://evil.example/foo', undefined)).toBe(false);

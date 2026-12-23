@@ -25,10 +25,10 @@ vi.mock('$hooks/useObjectURL', () => ({
   useCreateObjectURL: () => (value: string) => value,
 }));
 
-const SABLE_MEDIA_URL =
-  'sable-media://https://hs.example/_matrix/client/v1/media/download/example.org/vid123?__sable_media_cache=3';
+const MARETRIX_MEDIA_URL =
+  'maretrix-media://https://hs.example/_matrix/client/v1/media/download/example.org/vid123?__maretrix_media_cache=3';
 vi.mock('$utils/matrix', () => ({
-  mxcUrlToHttp: () => SABLE_MEDIA_URL,
+  mxcUrlToHttp: () => MARETRIX_MEDIA_URL,
   rewriteAuthenticatedMediaUrl: (url: string | null) => url,
   downloadMedia: vi.fn<() => Promise<ArrayBuffer>>(),
   downloadEncryptedMedia: vi.fn<() => Promise<ArrayBuffer>>(),
@@ -39,7 +39,7 @@ vi.mock('$utils/swMediaAuth', () => ({
 }));
 
 describe('VideoContent', () => {
-  it('requests a distinct sable-media target from the loopback on retry in Tauri', async () => {
+  it('requests a distinct maretrix-media target from the loopback on retry in Tauri', async () => {
     mocks.loopbackTargets.length = 0;
     const srcs: string[] = [];
     render(
@@ -64,7 +64,7 @@ describe('VideoContent', () => {
     const video = await screen.findByTestId('video');
     await waitFor(() => {
       expect(srcs[srcs.length - 1]).toMatch(/^http:\/\/127\.0\.0\.1:45678\//);
-      expect(mocks.loopbackTargets[mocks.loopbackTargets.length - 1]).toBe(SABLE_MEDIA_URL);
+      expect(mocks.loopbackTargets[mocks.loopbackTargets.length - 1]).toBe(MARETRIX_MEDIA_URL);
     });
     const initialSrc = mocks.loopbackTargets[mocks.loopbackTargets.length - 1];
 
@@ -75,11 +75,11 @@ describe('VideoContent', () => {
       const retriedSrc = mocks.loopbackTargets[mocks.loopbackTargets.length - 1] ?? '';
       expect(retriedSrc).not.toBe(initialSrc);
       // The decoded scheme path is the `target` Rust feeds into cache_key.
-      const schemePath = retriedSrc.replace(/^sable-media:\/\/localhost\//, '').split('?')[0]!;
+      const schemePath = retriedSrc.replace(/^maretrix-media:\/\/localhost\//, '').split('?')[0]!;
       expect(decodeURIComponent(schemePath)).toMatch(
-        /^https:\/\/hs\.example\/_matrix\/client\/v1\/media\/download\/example\.org\/vid123#__sable_media_retry=\d+$/
+        /^https:\/\/hs\.example\/_matrix\/client\/v1\/media\/download\/example\.org\/vid123#__maretrix_media_retry=\d+$/
       );
-      expect(retriedSrc).toContain('__sable_media_cache=3');
+      expect(retriedSrc).toContain('__maretrix_media_cache=3');
     });
   });
 

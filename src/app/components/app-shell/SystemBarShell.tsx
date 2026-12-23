@@ -11,7 +11,7 @@ const safeAreaLeft = 'var(--safe-area-inset-left, env(safe-area-inset-left, 0px)
 const safeAreaRight = 'var(--safe-area-inset-right, env(safe-area-inset-right, 0px))';
 
 const TRANSPARENT = /^(transparent$|rgba?\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\s*\))/;
-export const SYSTEM_BAR_REFRESH_EVENT = 'sable-system-bar-refresh';
+export const SYSTEM_BAR_REFRESH_EVENT = 'maretrix-system-bar-refresh';
 
 // First non-transparent background color painted at (x, y).
 function readSurfaceColor(x: number, y: number): string | undefined {

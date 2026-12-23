@@ -19,7 +19,7 @@ const settings = {
   themeRemoteFavorites: [],
   themeRemoteTweakFavorites: [
     {
-      fullUrl: 'sable-import://tweak/restored/full.sable.css',
+      fullUrl: 'maretrix-import://tweak/restored/full.mrx.css',
       displayName: 'Fallback name',
       basename: 'restored',
       importedLocal: true,
@@ -31,7 +31,7 @@ const settings = {
   themeRemoteManualFullUrl: undefined,
   themeRemoteLightFullUrl: undefined,
   themeRemoteDarkFullUrl: undefined,
-  themeChatSableWidgetsEnabled: false,
+  themeChatMaretrixWidgetsEnabled: false,
   themeChatAutoPreviewApprovedUrls: [],
   themeChatAutoPreviewAnyUrl: false,
 };
@@ -71,7 +71,7 @@ describe('ThemeCatalogSettings saved tweaks', () => {
   afterEach(() => {
     settings.themeRemoteTweakFavorites = [
       {
-        fullUrl: 'sable-import://tweak/restored/full.sable.css',
+        fullUrl: 'maretrix-import://tweak/restored/full.mrx.css',
         displayName: 'Fallback name',
         basename: 'restored',
         importedLocal: true,
@@ -98,7 +98,7 @@ describe('ThemeCatalogSettings saved tweaks', () => {
   it('shows zero and migration guidance for a fresh body-less legacy tweak', async () => {
     settings.themeRemoteTweakFavorites = [
       {
-        fullUrl: 'sable-import://tweak/legacy/full.sable.css',
+        fullUrl: 'maretrix-import://tweak/legacy/full.mrx.css',
         displayName: 'Legacy',
         basename: 'legacy',
         importedLocal: true,
@@ -119,7 +119,7 @@ describe('ThemeCatalogSettings saved tweaks', () => {
   it('counts a cache-resolved legacy tweak without migration guidance', async () => {
     settings.themeRemoteTweakFavorites = [
       {
-        fullUrl: 'sable-import://tweak/legacy/full.sable.css',
+        fullUrl: 'maretrix-import://tweak/legacy/full.mrx.css',
         displayName: 'Legacy',
         basename: 'legacy',
         importedLocal: true,

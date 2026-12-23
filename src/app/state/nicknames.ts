@@ -20,5 +20,5 @@ export const setNicknameAtom = atom<
   }
   set(nicknamesAtom, next);
 
-  mx.setAccountData(CustomAccountDataEvent.SableNicknames, next);
+  mx.setAccountData(CustomAccountDataEvent.MaretrixNicknames, next);
 });

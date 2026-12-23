@@ -185,7 +185,7 @@ export function MessageForwardInternal({
         content = {
           ...baseContent,
           ...forwardedTextContent,
-          [prefix.MATRIX_SABLE_UNSTABLE_MESSAGE_FORWARD_META_PROPERTY_NAME]: {
+          [prefix.MATRIX_MARETRIX_UNSTABLE_MESSAGE_FORWARD_META_PROPERTY_NAME]: {
             v: 1,
             is_forwarded: true,
             original_timestamp: mEvent.getTs(),
@@ -199,7 +199,7 @@ export function MessageForwardInternal({
         content = {
           ...baseContent,
           ...forwardedTextContent,
-          [prefix.MATRIX_SABLE_UNSTABLE_MESSAGE_FORWARD_META_PROPERTY_NAME]: {
+          [prefix.MATRIX_MARETRIX_UNSTABLE_MESSAGE_FORWARD_META_PROPERTY_NAME]: {
             v: 1,
             is_forwarded: true,
             original_timestamp: mEvent.getTs(),
@@ -222,14 +222,14 @@ export function MessageForwardInternal({
         msgtype,
         isPrivate: isRoomPrivate(mx, room),
       });
-      Sentry.metrics.count('sable.message.forward.attempt', 1, { attributes: { msgtype } });
+      Sentry.metrics.count('maretrix.message.forward.attempt', 1, { attributes: { msgtype } });
       mx.sendEvent(targetRoom.roomId, null, eventType, content as unknown as SendEventContent)
         .then(() => {
           debugLog.info('ui', 'Message forwarded successfully', {
             sourceRoomId: room.roomId,
             targetRoomId: targetRoom.roomId,
           });
-          Sentry.metrics.count('sable.message.forward.success', 1);
+          Sentry.metrics.count('maretrix.message.forward.success', 1);
           setIsForwarding(false);
           onClose();
         })
@@ -240,7 +240,7 @@ export function MessageForwardInternal({
             targetRoomId: targetRoom.roomId,
             error: message,
           });
-          Sentry.metrics.count('sable.message.forward.error', 1);
+          Sentry.metrics.count('maretrix.message.forward.error', 1);
           setIsForwarding(false);
           setForwardError(message);
         });

@@ -33,10 +33,10 @@ vi.mock('@tauri-apps/api/core', () => ({
     `${protocol}://localhost/${encodeURIComponent(url)}`,
 }));
 
-const SABLE_MEDIA_URL =
-  'sable-media://https://hs.example/_matrix/client/v1/media/download/example.org/abc123?__sable_media_cache=3';
+const MARETRIX_MEDIA_URL =
+  'maretrix-media://https://hs.example/_matrix/client/v1/media/download/example.org/abc123?__maretrix_media_cache=3';
 vi.mock('$utils/matrix', () => ({
-  mxcUrlToHttp: vi.fn<(...args: unknown[]) => string>(() => SABLE_MEDIA_URL),
+  mxcUrlToHttp: vi.fn<(...args: unknown[]) => string>(() => MARETRIX_MEDIA_URL),
   rewriteAuthenticatedMediaUrl: (url: string | null) => url,
   downloadEncryptedMedia: vi.fn<() => Promise<ArrayBuffer>>(),
   decryptFile: vi.fn<() => Promise<ArrayBuffer>>(),
@@ -174,7 +174,7 @@ describe('ImageContent', () => {
     }
   });
 
-  it('renders a distinct sable-media src on retry in Tauri', async () => {
+  it('renders a distinct maretrix-media src on retry in Tauri', async () => {
     screenMocks.tauri = true;
     try {
       const srcs: string[] = [];
@@ -193,7 +193,7 @@ describe('ImageContent', () => {
 
       const img = await screen.findByAltText('preview');
       const initialSrc = srcs[srcs.length - 1];
-      expect(initialSrc).toBe(SABLE_MEDIA_URL);
+      expect(initialSrc).toBe(MARETRIX_MEDIA_URL);
 
       fireEvent.keyDown(document.body, { key: 'Escape' });
       fireEvent.error(img);
@@ -205,11 +205,11 @@ describe('ImageContent', () => {
         const retriedSrc = srcs[srcs.length - 1] ?? '';
         expect(retriedSrc).not.toBe(initialSrc);
         // The decoded scheme path is the `target` Rust feeds into cache_key.
-        const schemePath = retriedSrc.replace(/^sable-media:\/\/localhost\//, '').split('?')[0]!;
+        const schemePath = retriedSrc.replace(/^maretrix-media:\/\/localhost\//, '').split('?')[0]!;
         expect(decodeURIComponent(schemePath)).toMatch(
-          /^https:\/\/hs\.example\/_matrix\/client\/v1\/media\/download\/example\.org\/abc123#__sable_media_retry=\d+$/
+          /^https:\/\/hs\.example\/_matrix\/client\/v1\/media\/download\/example\.org\/abc123#__maretrix_media_retry=\d+$/
         );
-        expect(retriedSrc).toContain('__sable_media_cache=3');
+        expect(retriedSrc).toContain('__maretrix_media_cache=3');
       });
     } finally {
       screenMocks.tauri = false;
@@ -264,7 +264,7 @@ describe('ImageContent', () => {
       await screen.findByAltText('preview');
 
       await waitFor(() => expect(srcs.length).toBeGreaterThan(0));
-      expect(Array.from(new Set(srcs))).toEqual([SABLE_MEDIA_URL]);
+      expect(Array.from(new Set(srcs))).toEqual([MARETRIX_MEDIA_URL]);
     } finally {
       screenMocks.tauri = false;
       screenMocks.stripsCache = true;
@@ -293,7 +293,7 @@ describe('ImageContent', () => {
       await renderViewer.mock.calls[0]?.[0].getDownloadBlob?.();
 
       expect(downloadEncryptedMedia).toHaveBeenCalledWith(
-        'sable-media://https://hs.example/_matrix/client/v1/media/download/example.org/abc123?__sable_media_cache=3',
+        'maretrix-media://https://hs.example/_matrix/client/v1/media/download/example.org/abc123?__maretrix_media_cache=3',
         expect.any(Function)
       );
     } finally {

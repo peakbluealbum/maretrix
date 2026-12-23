@@ -4,7 +4,7 @@ import { userFallbackIcon } from '$components/icons/phosphor';
 import type { MatrixClient, Room, RoomMember } from '$types/matrix-sdk';
 import { getAvatarUrl, getMemberDisplayName } from '$utils/room/display';
 import { getMxIdLocalPart } from '$utils/matrix';
-import { useSableCosmetics } from '$hooks/useSableCosmetics';
+import { useMaretrixCosmetics } from '$hooks/useMaretrixCosmetics';
 import { useAtomValue } from 'jotai';
 import { nicknamesAtom } from '$state/nicknames';
 import { UserAvatar } from '$components/user-avatar';
@@ -33,8 +33,8 @@ export const MemberTile = as<'button', MemberTileProps>(
     const avatarMxcUrl = member.getMxcAvatarUrl() ?? mx.getUser(member.userId)?.avatarUrl;
     const avatarUrl = getAvatarUrl(mx, avatarMxcUrl, 100, useAuthentication);
 
-    // Sable username color and fonts
-    const { color, font } = useSableCosmetics(member.userId, room, false, false);
+    // Maretrix username color and fonts
+    const { color, font } = useMaretrixCosmetics(member.userId, room, false, false);
 
     return (
       <AsMemberTile className={css.MemberTile} {...props} ref={ref}>

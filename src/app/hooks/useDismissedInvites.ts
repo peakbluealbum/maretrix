@@ -10,7 +10,7 @@ export const useDismissedInviteList = () => {
   const mx = useMatrixClient();
   const updateInvites = useAtomValue(updateInviteList);
   const [dismissedInvitesIds, setDismissedInvitesIds] = useState(
-    mx.getAccountData(CustomAccountDataEvent.SableDismissedInvites)?.getContent<{
+    mx.getAccountData(CustomAccountDataEvent.MaretrixDismissedInvites)?.getContent<{
       roomIds: string[];
     }>().roomIds
   );
@@ -18,9 +18,9 @@ export const useDismissedInviteList = () => {
     mx,
     useCallback(
       (mEvent) => {
-        if (mEvent.getType() === (CustomAccountDataEvent.SableDismissedInvites as string)) {
+        if (mEvent.getType() === (CustomAccountDataEvent.MaretrixDismissedInvites as string)) {
           const newList = mx
-            .getAccountData(CustomAccountDataEvent.SableDismissedInvites)
+            .getAccountData(CustomAccountDataEvent.MaretrixDismissedInvites)
             ?.getContent<{
               roomIds: string[];
             }>().roomIds;

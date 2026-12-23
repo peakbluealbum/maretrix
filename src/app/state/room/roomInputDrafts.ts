@@ -30,7 +30,7 @@ export const roomIdToUploadItemsAtomFamily = atomFamily<string, TUploadListAtom>
 
 export const roomUploadAtomFamily = createUploadAtomFamily();
 
-// Room drafts are Sable documents, not a rendering-engine data structure.
+// Room drafts are Maretrix documents, not a rendering-engine data structure.
 const createMsgDraftAtom = () => atom<EditorDocument>([]);
 type TMsgDraftAtom = ReturnType<typeof createMsgDraftAtom>;
 export const roomIdToMsgDraftAtomFamily = atomFamily<string, TMsgDraftAtom>(() =>

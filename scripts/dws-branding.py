@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Generate daiwascarlet branding assets for this Sable fork.
+"""Generate daiwascarlet branding assets for this Maretrix fork.
 
-Sable's own mark (public/res/svg/logo.svg) was a 512x512 vector. Ours is a raster
+Maretrix's own mark (public/res/svg/logo.svg) was a 512x512 vector. Ours is a raster
 illustration, so:
 
   public/res/logo/*          -> circular-cropped disc, transparent outside it

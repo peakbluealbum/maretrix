@@ -31,8 +31,8 @@ vi.mock('$features/call/callRingtoneStorage', () => ({
 const defaultSettingValues: Record<string, unknown> = {
   incomingCallSoundEnabled: true,
   outgoingRingbackEnabled: true,
-  callRingtoneId: 'sable-default',
-  callRingbackTone: 'sable-default',
+  callRingtoneId: 'maretrix-default',
+  callRingbackTone: 'maretrix-default',
   callRingtoneVolume: 80,
   callSoundOverrideGlobalNotifications: false,
 };
@@ -56,7 +56,7 @@ describe('CallSoundSettings', () => {
     render(<CallSoundSettings />);
 
     await waitFor(() => {
-      expect(setCallRingtoneId).toHaveBeenCalledWith('sable-default');
+      expect(setCallRingtoneId).toHaveBeenCalledWith('maretrix-default');
     });
   });
 

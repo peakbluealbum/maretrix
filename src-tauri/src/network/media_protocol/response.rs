@@ -426,7 +426,7 @@ mod tests {
     #[tokio::test]
     async fn disk_range_reads_only_the_requested_cached_bytes() {
         let path = std::env::temp_dir().join(format!(
-            "sable-media-range-test-{}-{}",
+            "maretrix-media-range-test-{}-{}",
             std::process::id(),
             TEST_CACHE_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
         ));

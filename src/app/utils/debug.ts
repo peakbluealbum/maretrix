@@ -2,19 +2,19 @@
  * Lightweight debug logger for the account switcher (and other features).
  *
  * Enable in the browser console:
- *   localStorage.setItem('sable_debug', '1'); location.reload();
+ *   localStorage.setItem('maretrix_debug', '1'); location.reload();
  *
  * Disable:
- *   localStorage.removeItem('sable_debug'); location.reload();
+ *   localStorage.removeItem('maretrix_debug'); location.reload();
  */
 
-const isDebug = (): boolean => import.meta.env.DEV || localStorage.getItem('sable_debug') === '1';
+const isDebug = (): boolean => import.meta.env.DEV || localStorage.getItem('maretrix_debug') === '1';
 
 type LogLevel = 'log' | 'warn' | 'error';
 
 const fmt = (namespace: string, level: LogLevel, ...args: unknown[]): void => {
   if (!isDebug() && level === 'log') return;
-  const prefix = `[sable:${namespace}]`;
+  const prefix = `[maretrix:${namespace}]`;
   console[level](prefix, ...args);
 };
 

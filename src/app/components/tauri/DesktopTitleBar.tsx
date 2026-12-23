@@ -111,7 +111,7 @@ export function DesktopTitleBar() {
     }
   }, [isWindows]);
 
-  const title = SABLE_PRODUCT_NAME;
+  const title = MARETRIX_PRODUCT_NAME;
 
   useEffect(() => {
     if (!isDesktopTitleBar) return undefined;

@@ -28,8 +28,8 @@ export function parseNativeNotificationReply(
   const extra = notification?.extra;
   const text = typeof event.inputValue === 'string' ? event.inputValue.trim() : '';
   if (
-    event.actionId !== 'sable-reply' ||
-    notification?.actionTypeId !== 'sable-message' ||
+    event.actionId !== 'maretrix-reply' ||
+    notification?.actionTypeId !== 'maretrix-message' ||
     !text ||
     !extra ||
     typeof extra.user_id !== 'string' ||

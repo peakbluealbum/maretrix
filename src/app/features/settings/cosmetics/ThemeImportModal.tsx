@@ -209,10 +209,10 @@ export function ThemeImportModal({ open, onClose }: ThemeImportModalProps) {
         </Header>
         <Box style={{ padding: config.space.S400 }} direction="Column" gap="400">
           <Text priority="400">
-            Paste a link to a <strong>.sable.css</strong> file, or paste CSS / upload a file. Files
-            whose first metadata block uses <strong>@sable-tweak</strong> are saved as tweaks
+            Paste a link to a <strong>.mrx.css</strong> file, or paste CSS / upload a file. Files
+            whose first metadata block uses <strong>@mrx-tweak</strong> are saved as tweaks
             (applied on top of your current theme and turned on immediately). Themes use{' '}
-            <strong>@sable-theme</strong>. If theme CSS includes <strong>fullThemeUrl</strong> and
+            <strong>@mrx-theme</strong>. If theme CSS includes <strong>fullThemeUrl</strong> and
             that URL loads, it is used; otherwise the theme is stored only on this device.
           </Text>
           <SequenceCard
@@ -254,7 +254,7 @@ export function ThemeImportModal({ open, onClose }: ThemeImportModalProps) {
             <textarea
               value={importPaste}
               onChange={onImportPasteChange}
-              placeholder="Paste .preview.sable.css, .sable.css, or tweak CSS, or pick a file below…"
+              placeholder="Paste .preview.mrx.css, .mrx.css, or tweak CSS, or pick a file below…"
               rows={6}
               disabled={Boolean(uploadedFileCss)}
               style={{

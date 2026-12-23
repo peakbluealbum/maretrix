@@ -6,8 +6,8 @@ import { type PronounSet } from '$utils/pronouns';
 import { createKeyedQueue } from '$utils/keyedQueue';
 import type { MATRIX_UNSTABLE_PROFILE_PKIT_IMPORT_PROPERTY_NAME } from '$unstable/prefixes';
 import {
-  MATRIX_SABLE_UNSTABLE_MSC4461_TRIGGER_CIRCUMFIX_PROPERTY_NAME,
-  MATRIX_SABLE_UNSTABLE_MSC4461_TRIGGER_SUFFIX_PROPERTY_NAME,
+  MATRIX_MARETRIX_UNSTABLE_MSC4461_TRIGGER_CIRCUMFIX_PROPERTY_NAME,
+  MATRIX_MARETRIX_UNSTABLE_MSC4461_TRIGGER_SUFFIX_PROPERTY_NAME,
   MATRIX_UNSTABLE_COLORS,
   MATRIX_UNSTABLE_MSC4461_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME,
   MATRIX_UNSTABLE_MSC4461_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME_V2,
@@ -21,7 +21,7 @@ import type {
   PkitImport,
 } from './index';
 
-const ACCOUNT_DATA_PREFIX = CustomAccountDataEvent.SablePerProfileMessageProfiles;
+const ACCOUNT_DATA_PREFIX = CustomAccountDataEvent.MaretrixPerProfileMessageProfiles;
 const enqueueProfilePersistence = createKeyedQueue();
 
 type LegacyProfile = {
@@ -37,8 +37,8 @@ type LegacyProfileIndex = { profileIds: string[]; compat: AccountDataCompatVersi
 
 export type ProfileV2Trigger = {
   prefix: string[];
-  [MATRIX_SABLE_UNSTABLE_MSC4461_TRIGGER_SUFFIX_PROPERTY_NAME]?: string[];
-  [MATRIX_SABLE_UNSTABLE_MSC4461_TRIGGER_CIRCUMFIX_PROPERTY_NAME]?: {
+  [MATRIX_MARETRIX_UNSTABLE_MSC4461_TRIGGER_SUFFIX_PROPERTY_NAME]?: string[];
+  [MATRIX_MARETRIX_UNSTABLE_MSC4461_TRIGGER_CIRCUMFIX_PROPERTY_NAME]?: {
     prefix: string;
     suffix: string;
   }[];
@@ -179,14 +179,14 @@ function isPersonaV2(value: unknown): value is PersonaV2 {
     trigger !== null &&
     Array.isArray(trigger.prefix) &&
     trigger.prefix.every((entry) => typeof entry === 'string') &&
-    (trigger[MATRIX_SABLE_UNSTABLE_MSC4461_TRIGGER_SUFFIX_PROPERTY_NAME] === undefined ||
-      (Array.isArray(trigger[MATRIX_SABLE_UNSTABLE_MSC4461_TRIGGER_SUFFIX_PROPERTY_NAME]) &&
-        trigger[MATRIX_SABLE_UNSTABLE_MSC4461_TRIGGER_SUFFIX_PROPERTY_NAME].every(
+    (trigger[MATRIX_MARETRIX_UNSTABLE_MSC4461_TRIGGER_SUFFIX_PROPERTY_NAME] === undefined ||
+      (Array.isArray(trigger[MATRIX_MARETRIX_UNSTABLE_MSC4461_TRIGGER_SUFFIX_PROPERTY_NAME]) &&
+        trigger[MATRIX_MARETRIX_UNSTABLE_MSC4461_TRIGGER_SUFFIX_PROPERTY_NAME].every(
           (entry) => typeof entry === 'string'
         ))) &&
-    (trigger[MATRIX_SABLE_UNSTABLE_MSC4461_TRIGGER_CIRCUMFIX_PROPERTY_NAME] === undefined ||
-      (Array.isArray(trigger[MATRIX_SABLE_UNSTABLE_MSC4461_TRIGGER_CIRCUMFIX_PROPERTY_NAME]) &&
-        trigger[MATRIX_SABLE_UNSTABLE_MSC4461_TRIGGER_CIRCUMFIX_PROPERTY_NAME].every(
+    (trigger[MATRIX_MARETRIX_UNSTABLE_MSC4461_TRIGGER_CIRCUMFIX_PROPERTY_NAME] === undefined ||
+      (Array.isArray(trigger[MATRIX_MARETRIX_UNSTABLE_MSC4461_TRIGGER_CIRCUMFIX_PROPERTY_NAME]) &&
+        trigger[MATRIX_MARETRIX_UNSTABLE_MSC4461_TRIGGER_CIRCUMFIX_PROPERTY_NAME].every(
           isCircumfixV2
         )))
   );
@@ -311,7 +311,7 @@ export function convertMsc4461V2ToV3(profile: PersonaV2): Persona {
   let triggerV3: ProfileTrigger[] = [];
 
   for (let { prefix, suffix } of triggerV2[
-    MATRIX_SABLE_UNSTABLE_MSC4461_TRIGGER_CIRCUMFIX_PROPERTY_NAME
+    MATRIX_MARETRIX_UNSTABLE_MSC4461_TRIGGER_CIRCUMFIX_PROPERTY_NAME
   ] ?? []) {
     triggerV3.push({ prefix, suffix });
   }
@@ -320,7 +320,7 @@ export function convertMsc4461V2ToV3(profile: PersonaV2): Persona {
     triggerV3.push({ prefix });
   }
 
-  for (let suffix of triggerV2[MATRIX_SABLE_UNSTABLE_MSC4461_TRIGGER_SUFFIX_PROPERTY_NAME] ?? []) {
+  for (let suffix of triggerV2[MATRIX_MARETRIX_UNSTABLE_MSC4461_TRIGGER_SUFFIX_PROPERTY_NAME] ?? []) {
     triggerV3.push({ suffix });
   }
 

@@ -10,7 +10,7 @@ import {
   isLegacyThemeId,
   legacyThemeIdToBasename,
 } from './legacyToCatalogMap';
-import { parseSableThemeMetadata } from './metadata';
+import { parseMaretrixThemeMetadata } from './metadata';
 
 type FetchOk = {
   kind: 'light' | 'dark';
@@ -26,10 +26,10 @@ async function fetchAndCacheTheme(
     if (!res.ok) return { ok: false, error: `Could not download theme (${res.status}).` };
     const text = await res.text();
     await putCachedThemeCss(url, text);
-    const meta = parseSableThemeMetadata(text);
+    const meta = parseMaretrixThemeMetadata(text);
     const basenameFromUrl =
       url
-        .replace(/\.sable\.css$/i, '')
+        .replace(/\.mrx\.css$/i, '')
         .split('/')
         .pop() ?? 'theme';
     const basename = meta.id?.trim() || basenameFromUrl;

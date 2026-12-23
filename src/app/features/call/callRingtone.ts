@@ -14,7 +14,7 @@ export const CUSTOM_CALL_RINGTONE_MAX_BYTES = 3_000_000;
 export const CUSTOM_CALL_RINGTONE_MAX_DURATION_MS = 45_000;
 
 const CALL_TONE_LABELS: Record<CallRingtoneId, string> = {
-  'sable-default': 'Maretrix Default',
+  'maretrix-default': 'Maretrix Default',
   'classic-soft': 'Classic Soft Ring',
   'minimal-ping': 'Minimal Ping Loop',
   silent: 'Silent (Visual Only)',
@@ -45,7 +45,7 @@ export const canPlayCallAudio = (settings: ToneSettings): boolean =>
 
 const resolveBuiltInTone = (id: Exclude<CallRingtoneId, 'custom'>): string | null => {
   switch (id) {
-    case 'sable-default':
+    case 'maretrix-default':
       return RingtoneSound;
     case 'classic-soft':
       return InviteSound;

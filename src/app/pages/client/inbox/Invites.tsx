@@ -154,13 +154,13 @@ const hasBadWords = (invite: InviteData): boolean =>
 const dismissInvite = (mx: MatrixClient, roomId: string, onDismiss: () => void) => {
   const dismissedInvites = getAccountData(
     mx,
-    CustomAccountDataEvent.SableDismissedInvites
+    CustomAccountDataEvent.MaretrixDismissedInvites
   )?.getContent<{
     roomIds: string[];
   }>();
   if (!dismissedInvites?.roomIds.includes(roomId)) {
     const newDismissList = dismissedInvites ? [...dismissedInvites.roomIds, roomId] : [roomId];
-    mx.setAccountData(CustomAccountDataEvent.SableDismissedInvites as keyof AccountDataEvents, {
+    mx.setAccountData(CustomAccountDataEvent.MaretrixDismissedInvites as keyof AccountDataEvents, {
       roomIds: newDismissList,
     }).finally(onDismiss);
   }
@@ -169,13 +169,13 @@ const dismissInvite = (mx: MatrixClient, roomId: string, onDismiss: () => void) 
 const undismissInvite = (mx: MatrixClient, roomId: string, onDismiss: () => void) => {
   const dismissedInvites = getAccountData(
     mx,
-    CustomAccountDataEvent.SableDismissedInvites
+    CustomAccountDataEvent.MaretrixDismissedInvites
   )?.getContent<{
     roomIds: string[];
   }>();
   const newIgnores = dismissedInvites?.roomIds.filter((item) => roomId != item);
   if (newIgnores !== dismissedInvites) {
-    mx.setAccountData(CustomAccountDataEvent.SableDismissedInvites as keyof AccountDataEvents, {
+    mx.setAccountData(CustomAccountDataEvent.MaretrixDismissedInvites as keyof AccountDataEvents, {
       roomIds: newIgnores,
     }).finally(onDismiss);
   }

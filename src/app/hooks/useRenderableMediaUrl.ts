@@ -124,7 +124,7 @@ function releaseObjectUrlEntry(cacheKey: string): void {
 
 type LoopbackEntry = { promise: Promise<string>; url?: string };
 
-// Keyed by the `sable-media` URL so one avatar repeated down a timeline resolves once.
+// Keyed by the `maretrix-media` URL so one avatar repeated down a timeline resolves once.
 const loopbackCache = new Map<string, LoopbackEntry>();
 
 // Bumped when the loopback cache is cleared (session or token change). Capability URLs

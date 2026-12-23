@@ -1311,10 +1311,10 @@ function Sync() {
 
 function DiagnosticsAndPrivacy() {
   const [sentryEnabled, setSentryEnabled] = useState(
-    localStorage.getItem('sable_sentry_enabled') === 'true'
+    localStorage.getItem('maretrix_sentry_enabled') === 'true'
   );
   const [sessionReplayEnabled, setSessionReplayEnabled] = useState(
-    localStorage.getItem('sable_sentry_replay_enabled') === 'true'
+    localStorage.getItem('maretrix_sentry_replay_enabled') === 'true'
   );
   const [needsRefresh, setNeedsRefresh] = useState(false);
   const [diagnosticsState, setDiagnosticsState] = useState<
@@ -1330,9 +1330,9 @@ function DiagnosticsAndPrivacy() {
   const handleSentryToggle = (enabled: boolean) => {
     setSentryEnabled(enabled);
     if (enabled) {
-      localStorage.setItem('sable_sentry_enabled', 'true');
+      localStorage.setItem('maretrix_sentry_enabled', 'true');
     } else {
-      localStorage.setItem('sable_sentry_enabled', 'false');
+      localStorage.setItem('maretrix_sentry_enabled', 'false');
     }
     setNeedsRefresh(true);
   };
@@ -1340,9 +1340,9 @@ function DiagnosticsAndPrivacy() {
   const handleReplayToggle = (enabled: boolean) => {
     setSessionReplayEnabled(enabled);
     if (enabled) {
-      localStorage.setItem('sable_sentry_replay_enabled', 'true');
+      localStorage.setItem('maretrix_sentry_replay_enabled', 'true');
     } else {
-      localStorage.removeItem('sable_sentry_replay_enabled');
+      localStorage.removeItem('maretrix_sentry_replay_enabled');
     }
     setNeedsRefresh(true);
   };
@@ -1379,7 +1379,7 @@ function DiagnosticsAndPrivacy() {
         const zipBytes = await invoke<number[] | Uint8Array>('export_diagnostics', {
           frontendLogs,
         });
-        const filename = `sable-diagnostics-${dayjs().format('YYYY-MM-DD-HHmmss')}.zip`;
+        const filename = `maretrix-diagnostics-${dayjs().format('YYYY-MM-DD-HHmmss')}.zip`;
         const saveResult = await saveFileToDevice(
           new Blob([new Uint8Array(zipBytes)], { type: 'application/zip' }),
           filename,
@@ -1399,7 +1399,7 @@ function DiagnosticsAndPrivacy() {
           setDiagnosticsState('error');
           return;
         }
-        await downloadJsonFile(sanitizedLogs, 'sable-web-diagnostics');
+        await downloadJsonFile(sanitizedLogs, 'maretrix-web-diagnostics');
       }
       setDiagnosticsState('success');
       setCaptureCompleted(false);

@@ -489,7 +489,7 @@ mod tests {
     }
 
     #[test]
-    fn close_behavior_keeps_sable_running() {
+    fn close_behavior_keeps_maretrix_running() {
         let settings = DesktopSettings {
             close_to_background_on_close: true,
             show_system_tray_icon: true,
@@ -504,7 +504,7 @@ mod tests {
     }
 
     #[test]
-    fn tray_setting_does_not_keep_sable_running_on_its_own() {
+    fn tray_setting_does_not_keep_maretrix_running_on_its_own() {
         let settings = DesktopSettings {
             show_system_tray_icon: true,
             close_to_background_on_close: false,

@@ -10,7 +10,7 @@ import { useTheme } from './useTheme';
 import { useUserProfile } from './useUserProfile';
 import { useAccessibleNameColor } from './useAccessibleNameColor';
 
-export function useSableCosmetics(
+export function useMaretrixCosmetics(
   userId: string,
   room: Room,
   isUserHero?: boolean,

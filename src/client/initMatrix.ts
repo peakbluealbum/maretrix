@@ -105,7 +105,7 @@ const evictPreviousCryptoStoreOwner = (storeKey: string): void => {
     wasRunning,
     previousSyncState,
   });
-  Sentry.metrics.count('sable.crypto.duplicate_client', 1, {
+  Sentry.metrics.count('maretrix.crypto.duplicate_client', 1, {
     attributes: { was_running: wasRunning },
   });
   // An Error, not a message, so the stack names what re-entered initClient.
@@ -208,12 +208,12 @@ const measureStartupPhase = async <T>(
   const startTime = performance.now();
   try {
     const result = await task();
-    Sentry.metrics.distribution('sable.startup.phase_ms', performance.now() - startTime, {
+    Sentry.metrics.distribution('maretrix.startup.phase_ms', performance.now() - startTime, {
       attributes: { phase, outcome: 'success', ...attributes },
     });
     return result;
   } catch (error) {
-    Sentry.metrics.distribution('sable.startup.phase_ms', performance.now() - startTime, {
+    Sentry.metrics.distribution('maretrix.startup.phase_ms', performance.now() - startTime, {
       attributes: { phase, outcome: 'error', ...attributes },
     });
     throw error;
@@ -239,7 +239,7 @@ type SlidingSyncRequestWithConnId = MSC3575SlidingSyncRequest & {
 // Synapse keys connection state on (user, device, conn_id) and keeps only the two
 // latest positions, so two clients sharing an id invalidate each other's `pos`.
 export const newSlidingSyncConnId = (): string =>
-  `sable-${globalThis.crypto?.randomUUID?.().slice(0, 8) ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`}`;
+  `maretrix-${globalThis.crypto?.randomUUID?.().slice(0, 8) ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`}`;
 
 type CryptoWithDeviceListInvalidation = { markAllTrackedUsersAsDirty: () => Promise<void> };
 
@@ -634,7 +634,7 @@ const initializeSession = async (session: Session): Promise<MatrixClient> => {
     initOutcome = 'error';
     throw error;
   } finally {
-    Sentry.metrics.distribution('sable.startup.phase_ms', performance.now() - initStartTime, {
+    Sentry.metrics.distribution('maretrix.startup.phase_ms', performance.now() - initStartTime, {
       attributes: { phase: 'client_init', outcome: initOutcome },
     });
   }
@@ -795,7 +795,7 @@ export const startClient = async (mx: MatrixClient, config?: StartClientConfig):
       baseUrl,
       reason: slidingSupport.reason,
     });
-    Sentry.metrics.count('sable.sync.transport_downgrade', 1, {
+    Sentry.metrics.count('maretrix.sync.transport_downgrade', 1, {
       attributes: { reason: slidingSupport.reason },
     });
   }

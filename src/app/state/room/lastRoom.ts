@@ -5,7 +5,7 @@ import {
   setLocalStorageItem,
 } from '$state/utils/atomWithLocalStorage';
 
-const LAST_VISITED_ROOM_KEY = 'sable.lastVisitedRoom';
+const LAST_VISITED_ROOM_KEY = 'maretrix.lastVisitedRoom';
 
 const lastVisitedRoomBaseAtom = atomWithLocalStorage<Record<string, string>>(
   LAST_VISITED_ROOM_KEY,

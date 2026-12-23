@@ -38,10 +38,10 @@ describe('PMP proxy outgoing pipeline parity', () => {
   });
 
   it('preserves markdown links in plaintext and renders anchors in html', () => {
-    const { plain, html } = runOutgoingPipeline('[Sable](https://example.com)');
-    expect(plain).toBe('[Sable](https://example.com)');
+    const { plain, html } = runOutgoingPipeline('[Maretrix](https://example.com)');
+    expect(plain).toBe('[Maretrix](https://example.com)');
     expect(html).toContain('<a href="https://example.com"');
-    expect(html).toContain('>Sable</a>');
+    expect(html).toContain('>Maretrix</a>');
   });
 
   it('escapes raw html so it is not treated as markup', () => {

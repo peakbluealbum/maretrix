@@ -7,7 +7,7 @@ import { ProseMirrorEditable, type ProseMirrorEditableHandle } from './ProseMirr
 import { ProseMirrorEditorController } from './prosemirrorController';
 
 describe('ProseMirrorEditable', () => {
-  it('renders and updates the Sable document through its handle', () => {
+  it('renders and updates the Maretrix document through its handle', () => {
     const controller = new ProseMirrorEditorController();
     const ref = createRef<ProseMirrorEditableHandle>();
     const { container } = render(<ProseMirrorEditable controller={controller} ref={ref} />);

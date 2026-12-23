@@ -83,29 +83,29 @@ beforeEach(() => {
 
 describe('wire namespace constants', () => {
   it('defines every renamed wire key in the new lol.maretrix.* namespace', () => {
-    expect(CustomAccountDataEvent.SableSettings).toBe('lol.maretrix.app.settings');
-    expect(CustomAccountDataEvent.SableNicknames).toBe('lol.maretrix.app.nicknames');
-    expect(CustomAccountDataEvent.SablePinStatus).toBe('lol.maretrix.app.pins_read_marker');
-    expect(CustomAccountDataEvent.SableDismissedInvites).toBe('lol.maretrix.dismissed_invites');
-    expect(CustomAccountDataEvent.SableAddedServers).toBe('lol.maretrix.added_servers');
-    expect(prefix.MATRIX_SABLE_UNSTABLE_FAVORITE_GIFS).toBe('lol.maretrix.favorite_gifs');
-    expect(prefix.MATRIX_SABLE_UNSTABLE_PROFILE_BIOGRAPHY_PROPERTY_NAME).toBe(
+    expect(CustomAccountDataEvent.MaretrixSettings).toBe('lol.maretrix.app.settings');
+    expect(CustomAccountDataEvent.MaretrixNicknames).toBe('lol.maretrix.app.nicknames');
+    expect(CustomAccountDataEvent.MaretrixPinStatus).toBe('lol.maretrix.app.pins_read_marker');
+    expect(CustomAccountDataEvent.MaretrixDismissedInvites).toBe('lol.maretrix.dismissed_invites');
+    expect(CustomAccountDataEvent.MaretrixAddedServers).toBe('lol.maretrix.added_servers');
+    expect(prefix.MATRIX_MARETRIX_UNSTABLE_FAVORITE_GIFS).toBe('lol.maretrix.favorite_gifs');
+    expect(prefix.MATRIX_MARETRIX_UNSTABLE_PROFILE_BIOGRAPHY_PROPERTY_NAME).toBe(
       'lol.maretrix.app.bio'
     );
-    expect(prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_PROPERTY_NAME).toBe(
+    expect(prefix.MATRIX_MARETRIX_UNSTABLE_NAME_COLOR_PROPERTY_NAME).toBe(
       'lol.maretrix.app.name_color'
     );
-    expect(prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_DARK_PROPERTY_NAME).toBe(
+    expect(prefix.MATRIX_MARETRIX_UNSTABLE_NAME_COLOR_DARK_PROPERTY_NAME).toBe(
       'lol.maretrix.app.name_color_dark_theme'
     );
-    expect(prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_LIGHT_PROPERTY_NAME).toBe(
+    expect(prefix.MATRIX_MARETRIX_UNSTABLE_NAME_COLOR_LIGHT_PROPERTY_NAME).toBe(
       'lol.maretrix.app.name_color_light_theme'
     );
     expect(CustomStateEvent.RoomCosmeticsColor).toBe('lol.maretrix.room.cosmetics.color');
     expect(CustomStateEvent.RoomCosmeticsFont).toBe('lol.maretrix.room.cosmetics.font');
     expect(CustomStateEvent.RoomCosmeticsPronouns).toBe('lol.maretrix.room.cosmetics.pronouns');
     expect(CustomStateEvent.RoomAbbreviations).toBe('lol.maretrix.room.abbreviations');
-    expect(prefix.MATRIX_SABLE_UNSTABLE_MESSAGE_FORWARD_META_PROPERTY_NAME).toBe(
+    expect(prefix.MATRIX_MARETRIX_UNSTABLE_MESSAGE_FORWARD_META_PROPERTY_NAME).toBe(
       'lol.maretrix.message.forward'
     );
   });
@@ -168,13 +168,13 @@ describe('legacy read fallbacks', () => {
     const meta = { original_timestamp: 1, original_room_id: '!r:x' };
     expect(
       getMessageForwardMeta({
-        [prefix.MATRIX_SABLE_UNSTABLE_MESSAGE_FORWARD_META_PROPERTY_NAME]: meta,
+        [prefix.MATRIX_MARETRIX_UNSTABLE_MESSAGE_FORWARD_META_PROPERTY_NAME]: meta,
       })
     ).toEqual(meta);
     expect(getMessageForwardMeta({ [LEGACY_WIRE_KEYS.messageForward]: meta })).toEqual(meta);
     expect(
       getMessageForwardMeta({
-        [prefix.MATRIX_SABLE_UNSTABLE_MESSAGE_FORWARD_META_PROPERTY_NAME]: { v: 2 },
+        [prefix.MATRIX_MARETRIX_UNSTABLE_MESSAGE_FORWARD_META_PROPERTY_NAME]: { v: 2 },
         [LEGACY_WIRE_KEYS.messageForward]: { v: 1 },
       })
     ).toEqual({ v: 2 });
@@ -204,28 +204,28 @@ describe('migrateLegacyWireNamespace', () => {
 
     expect(result?.errors).toEqual([]);
     expect(result?.accountData).toEqual([
-      CustomAccountDataEvent.SableSettings,
-      CustomAccountDataEvent.SableNicknames,
-      CustomAccountDataEvent.SableDismissedInvites,
-      CustomAccountDataEvent.SableAddedServers,
-      prefix.MATRIX_SABLE_UNSTABLE_FAVORITE_GIFS,
+      CustomAccountDataEvent.MaretrixSettings,
+      CustomAccountDataEvent.MaretrixNicknames,
+      CustomAccountDataEvent.MaretrixDismissedInvites,
+      CustomAccountDataEvent.MaretrixAddedServers,
+      prefix.MATRIX_MARETRIX_UNSTABLE_FAVORITE_GIFS,
     ]);
     fixtures.forEach(([legacyType, content]) => {
       expect(accountData.get(legacyType)?.getContent()).toEqual(content);
     });
-    expect(accountData.get(CustomAccountDataEvent.SableSettings)?.getContent()).toEqual(
+    expect(accountData.get(CustomAccountDataEvent.MaretrixSettings)?.getContent()).toEqual(
       settingsContent
     );
-    expect(accountData.get(CustomAccountDataEvent.SableNicknames)?.getContent()).toEqual(
+    expect(accountData.get(CustomAccountDataEvent.MaretrixNicknames)?.getContent()).toEqual(
       nicknamesContent
     );
-    expect(accountData.get(CustomAccountDataEvent.SableDismissedInvites)?.getContent()).toEqual(
+    expect(accountData.get(CustomAccountDataEvent.MaretrixDismissedInvites)?.getContent()).toEqual(
       dismissedInvitesContent
     );
-    expect(accountData.get(CustomAccountDataEvent.SableAddedServers)?.getContent()).toEqual(
+    expect(accountData.get(CustomAccountDataEvent.MaretrixAddedServers)?.getContent()).toEqual(
       addedServersContent
     );
-    expect(accountData.get(prefix.MATRIX_SABLE_UNSTABLE_FAVORITE_GIFS)?.getContent()).toEqual(
+    expect(accountData.get(prefix.MATRIX_MARETRIX_UNSTABLE_FAVORITE_GIFS)?.getContent()).toEqual(
       favoriteGifsContent
     );
     expect(setAccountData).toHaveBeenCalledTimes(5);
@@ -235,13 +235,13 @@ describe('migrateLegacyWireNamespace', () => {
   it('never overwrites a key that already exists under the new name', async () => {
     const { mx, accountData, setAccountData } = makeMx();
     accountData.set(LEGACY_WIRE_KEYS.accountData.settings, mkEvent({ theme: 'legacy' }));
-    accountData.set(CustomAccountDataEvent.SableSettings, mkEvent({ theme: 'current' }));
+    accountData.set(CustomAccountDataEvent.MaretrixSettings, mkEvent({ theme: 'current' }));
 
     const result = await migrateLegacyWireNamespace(mx);
 
     expect(result?.accountData).toEqual([]);
     expect(setAccountData).not.toHaveBeenCalled();
-    expect(accountData.get(CustomAccountDataEvent.SableSettings)?.getContent()).toEqual({
+    expect(accountData.get(CustomAccountDataEvent.MaretrixSettings)?.getContent()).toEqual({
       theme: 'current',
     });
   });
@@ -252,7 +252,7 @@ describe('migrateLegacyWireNamespace', () => {
     room.accountData.set(LEGACY_WIRE_KEYS.accountData.pinsReadMarker, mkEvent(marker));
     const alreadyMigratedRoom = makeRoom('!other:example.org');
     alreadyMigratedRoom.accountData.set(LEGACY_WIRE_KEYS.accountData.pinsReadMarker, mkEvent(marker));
-    alreadyMigratedRoom.accountData.set(CustomAccountDataEvent.SablePinStatus, mkEvent({ count: 1 }));
+    alreadyMigratedRoom.accountData.set(CustomAccountDataEvent.MaretrixPinStatus, mkEvent({ count: 1 }));
     const freshRoom = makeRoom('!fresh:example.org');
 
     const { mx, setRoomAccountData } = makeMx({
@@ -262,19 +262,19 @@ describe('migrateLegacyWireNamespace', () => {
     const result = await migrateLegacyWireNamespace(mx);
 
     expect(result?.roomAccountData).toEqual([
-      `!room:example.org:${CustomAccountDataEvent.SablePinStatus}`,
+      `!room:example.org:${CustomAccountDataEvent.MaretrixPinStatus}`,
     ]);
     expect(setRoomAccountData).toHaveBeenCalledTimes(1);
     expect(setRoomAccountData).toHaveBeenCalledWith(
       '!room:example.org',
-      CustomAccountDataEvent.SablePinStatus,
+      CustomAccountDataEvent.MaretrixPinStatus,
       marker
     );
-    expect(room.accountData.get(CustomAccountDataEvent.SablePinStatus)?.getContent()).toEqual(
+    expect(room.accountData.get(CustomAccountDataEvent.MaretrixPinStatus)?.getContent()).toEqual(
       marker
     );
     expect(
-      alreadyMigratedRoom.accountData.get(CustomAccountDataEvent.SablePinStatus)?.getContent()
+      alreadyMigratedRoom.accountData.get(CustomAccountDataEvent.MaretrixPinStatus)?.getContent()
     ).toEqual({ count: 1 });
   });
 
@@ -291,18 +291,18 @@ describe('migrateLegacyWireNamespace', () => {
     const result = await migrateLegacyWireNamespace(mx);
 
     expect(result?.profile).toEqual([
-      prefix.MATRIX_SABLE_UNSTABLE_PROFILE_BIOGRAPHY_PROPERTY_NAME,
-      prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_PROPERTY_NAME,
-      prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_DARK_PROPERTY_NAME,
-      prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_LIGHT_PROPERTY_NAME,
+      prefix.MATRIX_MARETRIX_UNSTABLE_PROFILE_BIOGRAPHY_PROPERTY_NAME,
+      prefix.MATRIX_MARETRIX_UNSTABLE_NAME_COLOR_PROPERTY_NAME,
+      prefix.MATRIX_MARETRIX_UNSTABLE_NAME_COLOR_DARK_PROPERTY_NAME,
+      prefix.MATRIX_MARETRIX_UNSTABLE_NAME_COLOR_LIGHT_PROPERTY_NAME,
     ]);
     expect(setExtendedProfileProperty).toHaveBeenCalledTimes(4);
-    expect(profile[prefix.MATRIX_SABLE_UNSTABLE_PROFILE_BIOGRAPHY_PROPERTY_NAME]).toBe(
+    expect(profile[prefix.MATRIX_MARETRIX_UNSTABLE_PROFILE_BIOGRAPHY_PROPERTY_NAME]).toBe(
       '<b>hi</b>'
     );
-    expect(profile[prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_PROPERTY_NAME]).toBe('#ff0000');
-    expect(profile[prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_DARK_PROPERTY_NAME]).toBe('#aa0000');
-    expect(profile[prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_LIGHT_PROPERTY_NAME]).toBe('#00aa00');
+    expect(profile[prefix.MATRIX_MARETRIX_UNSTABLE_NAME_COLOR_PROPERTY_NAME]).toBe('#ff0000');
+    expect(profile[prefix.MATRIX_MARETRIX_UNSTABLE_NAME_COLOR_DARK_PROPERTY_NAME]).toBe('#aa0000');
+    expect(profile[prefix.MATRIX_MARETRIX_UNSTABLE_NAME_COLOR_LIGHT_PROPERTY_NAME]).toBe('#00aa00');
     // The legacy profile keys stay untouched; 1.3.0 deletes the legacy reads.
     expect(profile[LEGACY_WIRE_KEYS.profile.bio]).toBe('<b>hi</b>');
   });
@@ -311,7 +311,7 @@ describe('migrateLegacyWireNamespace', () => {
     const { mx, setExtendedProfileProperty, profile } = makeMx({
       profile: {
         [LEGACY_WIRE_KEYS.profile.bio]: 'legacy bio',
-        [prefix.MATRIX_SABLE_UNSTABLE_PROFILE_BIOGRAPHY_PROPERTY_NAME]: 'current bio',
+        [prefix.MATRIX_MARETRIX_UNSTABLE_PROFILE_BIOGRAPHY_PROPERTY_NAME]: 'current bio',
       },
     });
 
@@ -319,7 +319,7 @@ describe('migrateLegacyWireNamespace', () => {
 
     expect(result?.profile).toEqual([]);
     expect(setExtendedProfileProperty).not.toHaveBeenCalled();
-    expect(profile[prefix.MATRIX_SABLE_UNSTABLE_PROFILE_BIOGRAPHY_PROPERTY_NAME]).toBe(
+    expect(profile[prefix.MATRIX_MARETRIX_UNSTABLE_PROFILE_BIOGRAPHY_PROPERTY_NAME]).toBe(
       'current bio'
     );
   });
@@ -341,7 +341,7 @@ describe('migrateLegacyWireNamespace', () => {
     accountData.set(LEGACY_WIRE_KEYS.accountData.settings, mkEvent({ theme: 'dark' }));
 
     const first = await migrateLegacyWireNamespace(mx);
-    expect(first?.accountData).toEqual([CustomAccountDataEvent.SableSettings]);
+    expect(first?.accountData).toEqual([CustomAccountDataEvent.MaretrixSettings]);
     expect(setAccountData).toHaveBeenCalledTimes(1);
 
     accountData.set(LEGACY_WIRE_KEYS.accountData.nicknames, mkEvent({ '@bob:x': 'B' }));
@@ -358,12 +358,12 @@ describe('migrateLegacyWireNamespace', () => {
 
     const first = await migrateLegacyWireNamespace(mx);
     expect(first?.errors).toHaveLength(1);
-    expect(first?.accountData).toEqual([CustomAccountDataEvent.SableNicknames]);
+    expect(first?.accountData).toEqual([CustomAccountDataEvent.MaretrixNicknames]);
     expect(hasRunWireNamespaceMigration(USER_ID)).toBe(false);
 
     const second = await migrateLegacyWireNamespace(mx);
     expect(second?.errors).toEqual([]);
-    expect(second?.accountData).toEqual([CustomAccountDataEvent.SableSettings]);
+    expect(second?.accountData).toEqual([CustomAccountDataEvent.MaretrixSettings]);
     expect(hasRunWireNamespaceMigration(USER_ID)).toBe(true);
   });
 });

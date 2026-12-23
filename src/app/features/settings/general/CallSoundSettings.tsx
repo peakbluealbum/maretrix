@@ -87,11 +87,11 @@ export function CallSoundSettings() {
 
   useEffect(() => {
     if (!loadingCustomState && !hasCustomRingtone && callRingtoneId === 'custom') {
-      setCallRingtoneId('sable-default');
+      setCallRingtoneId('maretrix-default');
       setCustomError('Custom ringtone is not available on this device. Falling back to default.');
     }
     if (!loadingCustomState && !hasCustomRingback && callRingbackTone === 'custom') {
-      setCallRingbackTone('sable-default');
+      setCallRingbackTone('maretrix-default');
       setCustomError('Custom ringback is not available on this device. Falling back to default.');
     }
   }, [
@@ -208,7 +208,7 @@ export function CallSoundSettings() {
     setHasCustomRingtone(false);
     setCustomRingtoneMeta(null);
     if (callRingtoneId === 'custom') {
-      setCallRingtoneId('sable-default');
+      setCallRingtoneId('maretrix-default');
     }
   }, [callRingtoneId, setCallRingtoneId]);
 
@@ -226,7 +226,7 @@ export function CallSoundSettings() {
     setHasCustomRingback(false);
     setCustomRingbackMeta(null);
     if (callRingbackTone === 'custom') {
-      setCallRingbackTone('sable-default');
+      setCallRingbackTone('maretrix-default');
     }
   }, [callRingbackTone, setCallRingbackTone]);
 

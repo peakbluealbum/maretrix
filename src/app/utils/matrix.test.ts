@@ -88,9 +88,9 @@ describe('rewriteAuthenticatedMediaUrl', () => {
     tauriApi.isTauri.mockReturnValue(true);
     const url = 'https://matrix.example.org/_matrix/client/v1/media/download/example.org/abc123';
     expect(rewriteAuthenticatedMediaUrl(url)).toBe(
-      `sable-media://${url}?__sable_media_cache=3&__sable_media_session=%40user%3Aexample.com`
+      `maretrix-media://${url}?__maretrix_media_cache=3&__maretrix_media_session=%40user%3Aexample.com`
     );
-    expect(tauriApi.convertFileSrc).toHaveBeenCalledWith(url, 'sable-media');
+    expect(tauriApi.convertFileSrc).toHaveBeenCalledWith(url, 'maretrix-media');
   });
 
   it('rewrites authenticated-media thumbnail URLs under Tauri', () => {
@@ -98,7 +98,7 @@ describe('rewriteAuthenticatedMediaUrl', () => {
     const url =
       'https://matrix.example.org/_matrix/client/v1/media/thumbnail/example.org/abc123?width=96&height=96&method=crop';
     expect(rewriteAuthenticatedMediaUrl(url)).toBe(
-      `sable-media://${url}&__sable_media_cache=3&__sable_media_session=%40user%3Aexample.com`
+      `maretrix-media://${url}&__maretrix_media_cache=3&__maretrix_media_session=%40user%3Aexample.com`
     );
   });
 
@@ -112,7 +112,7 @@ describe('rewriteAuthenticatedMediaUrl', () => {
     const url = `https://matrix.example.org${path}`;
     const separator = url.includes('?') ? '&' : '?';
     expect(rewriteAuthenticatedMediaUrl(url)).toBe(
-      `sable-media://${url}${separator}__sable_media_cache=3&__sable_media_session=%40user%3Aexample.com`
+      `maretrix-media://${url}${separator}__maretrix_media_cache=3&__maretrix_media_session=%40user%3Aexample.com`
     );
   });
 
@@ -132,12 +132,12 @@ describe('rewriteAuthenticatedMediaUrl', () => {
     expect(tauriApi.convertFileSrc).not.toHaveBeenCalled();
   });
 
-  it('passes through already-rewritten sable-media:// URLs', () => {
+  it('passes through already-rewritten maretrix-media:// URLs', () => {
     tauriApi.isTauri.mockReturnValue(true);
     const url =
-      'sable-media://https://matrix.example.org/_matrix/client/v1/media/download/example.org/abc123';
+      'maretrix-media://https://matrix.example.org/_matrix/client/v1/media/download/example.org/abc123';
     expect(rewriteAuthenticatedMediaUrl(url)).toBe(
-      `${url}?__sable_media_cache=3&__sable_media_session=%40user%3Aexample.com`
+      `${url}?__maretrix_media_cache=3&__maretrix_media_session=%40user%3Aexample.com`
     );
     expect(tauriApi.convertFileSrc).not.toHaveBeenCalled();
   });
@@ -216,7 +216,7 @@ describe('mxcUrlToHttp', () => {
     } as unknown as MatrixClient;
 
     expect(mxcUrlToHttp(mx, 'mxc://example.org/video', false)).toBe(
-      `sable-media://${legacyUrl}?__sable_media_cache=3&__sable_media_session=%40user%3Aexample.com`
+      `maretrix-media://${legacyUrl}?__maretrix_media_cache=3&__maretrix_media_session=%40user%3Aexample.com`
     );
   });
 });

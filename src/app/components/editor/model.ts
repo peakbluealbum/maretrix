@@ -1,6 +1,6 @@
 import { BlockType } from './types';
 
-/** Editor-engine-neutral document stored by Sable drafts and serializers. */
+/** Editor-engine-neutral document stored by Maretrix drafts and serializers. */
 export type EditorText = { text: string };
 export type LinkToken = { type: BlockType.Link; href: string; children: EditorText[] };
 export type MentionToken = {

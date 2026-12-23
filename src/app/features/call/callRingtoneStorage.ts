@@ -1,4 +1,4 @@
-const DB_NAME = 'sable-call-audio';
+const DB_NAME = 'maretrix-call-audio';
 const DB_VERSION = 1;
 const STORE = 'ringtones';
 const CUSTOM_RINGTONE_KEY = 'custom-ringtone';

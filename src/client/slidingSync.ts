@@ -153,7 +153,7 @@ const buildSelfJoinEvent = (
     state_key: userId,
     room_id: roomId,
     sender: userId,
-    event_id: `~sable-self-join:${roomId}`,
+    event_id: `~maretrix-self-join:${roomId}`,
     origin_server_ts: Date.now(),
     content: {
       membership: KnownMembership.Join,
@@ -787,7 +787,7 @@ export class SlidingSyncManager {
           syncNumber: this.syncCount,
           state,
         });
-        Sentry.metrics.count('sable.sync.error', 1, {
+        Sentry.metrics.count('maretrix.sync.error', 1, {
           attributes: { transport: 'sliding', state },
         });
       }
@@ -836,7 +836,7 @@ export class SlidingSyncManager {
         this.roomSubscriptionLoadingSince.delete(roomId);
         this.notifyRoomSubscriptionStatus(roomId, false);
       });
-      Sentry.metrics.count('sable.sync.cycle', 1, {
+      Sentry.metrics.count('maretrix.sync.cycle', 1, {
         attributes: { transport: 'sliding' },
       });
 
@@ -893,7 +893,7 @@ export class SlidingSyncManager {
           ),
           timeElapsed: `${initialElapsed.toFixed(2)}ms`,
         });
-        Sentry.metrics.distribution('sable.sync.initial_ms', initialElapsed, {
+        Sentry.metrics.distribution('maretrix.sync.initial_ms', initialElapsed, {
           attributes: { transport: 'sliding' },
         });
         this.initialSyncSpan?.setAttributes({
@@ -907,7 +907,7 @@ export class SlidingSyncManager {
       this.expandListsByPage();
       this.ensureListCoverage();
 
-      Sentry.metrics.distribution('sable.sync.processing_ms', syncDuration, {
+      Sentry.metrics.distribution('maretrix.sync.processing_ms', syncDuration, {
         attributes: { transport: 'sliding' },
       });
       if (syncDuration > 1000) {
@@ -1393,10 +1393,10 @@ export class SlidingSyncManager {
           (this.slidingSync.getListData(LIST_INVITES)?.joinedCount ?? 0);
         const listsLoadedMs =
           this.attachTime != null ? Math.round(performance.now() - this.attachTime) : 0;
-        Sentry.metrics.distribution('sable.sync.lists_loaded_ms', listsLoadedMs, {
+        Sentry.metrics.distribution('maretrix.sync.lists_loaded_ms', listsLoadedMs, {
           attributes: { transport: 'sliding' },
         });
-        Sentry.metrics.gauge('sable.sync.total_rooms', totalRooms, {
+        Sentry.metrics.gauge('maretrix.sync.total_rooms', totalRooms, {
           attributes: { transport: 'sliding' },
         });
       }
@@ -2002,10 +2002,10 @@ export class SlidingSyncManager {
         syncCycle: this.syncCount,
         eventCount,
       });
-      Sentry.metrics.distribution('sable.sync.room_sub_latency_ms', latencyMs, {
+      Sentry.metrics.distribution('maretrix.sync.room_sub_latency_ms', latencyMs, {
         attributes: { transport: 'sliding' },
       });
-      Sentry.metrics.distribution('sable.sync.room_sub_event_count', eventCount, {
+      Sentry.metrics.distribution('maretrix.sync.room_sub_event_count', eventCount, {
         attributes: { transport: 'sliding' },
       });
       Sentry.addBreadcrumb({
@@ -2048,7 +2048,7 @@ export class SlidingSyncManager {
   }
 
   private reportActiveSubscriptionCount(): void {
-    Sentry.metrics.gauge('sable.sync.active_subscriptions', this.activeRoomSubscriptions.size, {
+    Sentry.metrics.gauge('maretrix.sync.active_subscriptions', this.activeRoomSubscriptions.size, {
       attributes: { transport: 'sliding' },
     });
   }

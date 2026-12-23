@@ -86,7 +86,7 @@ afterEach(() => {
 describe('DesktopUpdater', () => {
   it('does not check for or display updates when the updater is disabled at build time', async () => {
     updaterEnabled.mockReturnValue(false);
-    localStorage.setItem('sable_fake_desktop_update', '1');
+    localStorage.setItem('maretrix_fake_desktop_update', '1');
 
     render(
       <Provider>
@@ -102,7 +102,7 @@ describe('DesktopUpdater', () => {
   });
 
   it('reopens the update banner from the pill after dismissing it', async () => {
-    localStorage.setItem('sable_fake_desktop_update', '1');
+    localStorage.setItem('maretrix_fake_desktop_update', '1');
 
     render(
       <Provider>

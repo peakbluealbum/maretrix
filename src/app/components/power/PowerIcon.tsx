@@ -3,7 +3,7 @@ import { Image as MediaImage } from '$components/media';
 import { useRenderableMediaUrl } from '$hooks/useRenderableMediaUrl';
 import * as css from './style.css';
 
-const SAFE_PROTOCOLS = new Set(['http:', 'https:', 'sable-media:', 'blob:']);
+const SAFE_PROTOCOLS = new Set(['http:', 'https:', 'maretrix-media:', 'blob:']);
 
 type PowerIconProps = css.PowerIconVariants & {
   iconSrc: string;

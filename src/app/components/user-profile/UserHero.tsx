@@ -18,7 +18,7 @@ import { getMxIdLocalPart } from '$utils/matrix';
 import { BreakWord, LineClamp3 } from '$styles/Text.css';
 import type { UserPresence } from '$hooks/useUserPresence';
 import { useRoom } from '$hooks/useRoom';
-import { useSableCosmetics } from '$hooks/useSableCosmetics';
+import { useMaretrixCosmetics } from '$hooks/useMaretrixCosmetics';
 import { ThemeKind, useActiveTheme } from '$hooks/useTheme';
 import { useAccessibleNameColor } from '$hooks/useAccessibleNameColor';
 import { useNickname } from '$hooks/useNickname';
@@ -397,8 +397,8 @@ export function UserHeroName({
         : pmp['eu.she-a.color']?.on_light
     );
 
-  // Sable username color and fonts
-  const { color, font } = useSableCosmetics(userId, useRoom(), customHeroCards);
+  // Maretrix username color and fonts
+  const { color, font } = useMaretrixCosmetics(userId, useRoom(), customHeroCards);
   const shownName = pmp?.displayname ?? nick ?? displayName ?? username ?? userId;
 
   return (

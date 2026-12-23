@@ -44,7 +44,7 @@ export function useSettingsSyncEffect(): void {
   // On mount / when sync is first enabled: load from account data
   useEffect(() => {
     if (!syncEnabled) return;
-    const event = mx.getAccountData(CustomAccountDataEvent.SableSettings);
+    const event = mx.getAccountData(CustomAccountDataEvent.MaretrixSettings);
     if (!event) return;
     // Strip synctoken so a stored sync token from a previous session doesn't get treated
     // as an incoming change from another device.
@@ -65,7 +65,7 @@ export function useSettingsSyncEffect(): void {
   // Live updates from other devices
   const onAccountData = useCallback(
     (event: MatrixEvent) => {
-      if (event.getType() !== (CustomAccountDataEvent.SableSettings as string)) return;
+      if (event.getType() !== (CustomAccountDataEvent.MaretrixSettings as string)) return;
       const rawContent = event.getContent();
       const ownEcho =
         typeof rawContent.synctoken === 'string'
@@ -136,7 +136,7 @@ export function useSettingsSyncEffect(): void {
           synctoken: token,
         };
         mx.setAccountData(
-          CustomAccountDataEvent.SableSettings,
+          CustomAccountDataEvent.MaretrixSettings,
           content as Record<string, unknown>
         ).catch(() => {
           ownEchoesRef.current.delete(token);

@@ -74,7 +74,7 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-const liveCanvases = () => document.querySelectorAll('canvas[data-sable-camera]');
+const liveCanvases = () => document.querySelectorAll('canvas[data-maretrix-camera]');
 
 describe('wrapWebKitCamera', () => {
   it('publishes the canvas track as the camera source over VP8 without simulcast', async () => {

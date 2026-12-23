@@ -130,7 +130,7 @@ const useEventTimelineLoader = (
           }
 
           Sentry.metrics.distribution(
-            'sable.timeline.jump_load_ms',
+            'maretrix.timeline.jump_load_ms',
             performance.now() - jumpLoadStart
           );
           onLoad(eventId, requestId, linkedTimelines);

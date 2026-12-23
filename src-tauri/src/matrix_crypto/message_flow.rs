@@ -21,7 +21,7 @@ struct Peer {
 }
 
 async fn peer(user: &str, device: &str, tag: &str) -> Peer {
-    let dir = std::env::temp_dir().join(format!("sable-flow-{tag}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("maretrix-flow-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
 

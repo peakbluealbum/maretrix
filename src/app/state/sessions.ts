@@ -12,7 +12,7 @@ const log = createLogger('sessions');
 
 const notifySessionChanged = (): void => {
   if (typeof window === 'undefined') return;
-  window.dispatchEvent(new Event('sable-session-changed'));
+  window.dispatchEvent(new Event('maretrix-session-changed'));
 };
 
 export type OidcSessionInfo = {

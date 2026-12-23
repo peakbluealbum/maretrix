@@ -200,7 +200,7 @@ describe('deserializeFromSync', () => {
   });
 
   it('round-trips embedded local tweak CSS without changing the sync version', () => {
-    const tweakUrl = 'sable-import://tweak/restored/full.sable.css';
+    const tweakUrl = 'maretrix-import://tweak/restored/full.mrx.css';
     const tweaked = {
       ...base,
       themeRemoteTweakFavorites: [
@@ -216,8 +216,8 @@ describe('deserializeFromSync', () => {
   });
 
   it('atomically excludes local tweaks beyond the aggregate CSS budget and their enabled URLs', () => {
-    const firstUrl = 'sable-import://tweak/first/full.sable.css';
-    const secondUrl = 'sable-import://tweak/second/full.sable.css';
+    const firstUrl = 'maretrix-import://tweak/first/full.mrx.css';
+    const secondUrl = 'maretrix-import://tweak/second/full.mrx.css';
     const prepared = prepareSettingsForSync({
       ...base,
       themeRemoteTweakFavorites: [
@@ -239,7 +239,7 @@ describe('deserializeFromSync', () => {
   });
 
   it('preserves locally excluded oversized tweaks and enabled URLs during a remote merge', () => {
-    const oversizedUrl = 'sable-import://tweak/oversized/full.sable.css';
+    const oversizedUrl = 'maretrix-import://tweak/oversized/full.mrx.css';
     const current = {
       ...base,
       themeRemoteTweakFavorites: [
@@ -296,13 +296,13 @@ describe('deserializeFromSync', () => {
       settings: {
         themeRemoteTweakFavorites: [
           {
-            fullUrl: 'https://example.test/tweak.sable.css',
+            fullUrl: 'https://example.test/tweak.mrx.css',
             displayName: 'Remote',
             basename: 'remote',
             cssText: 'body {}',
           },
           {
-            fullUrl: 'sable-import://tweak/local/full.sable.css',
+            fullUrl: 'maretrix-import://tweak/local/full.mrx.css',
             displayName: 'Local',
             basename: 'local',
             cssText: 'body {}',
@@ -312,12 +312,12 @@ describe('deserializeFromSync', () => {
     };
     expect(deserializeFromSync(remote, base)?.themeRemoteTweakFavorites).toEqual([
       {
-        fullUrl: 'https://example.test/tweak.sable.css',
+        fullUrl: 'https://example.test/tweak.mrx.css',
         displayName: 'Remote',
         basename: 'remote',
       },
       {
-        fullUrl: 'sable-import://tweak/local/full.sable.css',
+        fullUrl: 'maretrix-import://tweak/local/full.mrx.css',
         displayName: 'Local',
         basename: 'local',
         cssText: 'body {}',
@@ -326,7 +326,7 @@ describe('deserializeFromSync', () => {
   });
 
   it('preserves body-less legacy local records for a source device to backfill later', () => {
-    const tweakUrl = 'sable-import://tweak/legacy/full.sable.css';
+    const tweakUrl = 'maretrix-import://tweak/legacy/full.mrx.css';
     const remote = {
       v: SETTINGS_SYNC_VERSION,
       settings: {
@@ -410,7 +410,7 @@ describe('exportSettingsAsJson', () => {
     exportSettingsAsJson(base);
     expect(saveFileToDevice).toHaveBeenCalledWith(
       expect.any(Blob),
-      expect.stringMatching(/^sable-settings-\d+\.json$/),
+      expect.stringMatching(/^maretrix-settings-\d+\.json$/),
       'application/json'
     );
   });

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ClientEvent, type MatrixClient, type MatrixEvent } from 'matrix-js-sdk';
 import type { PerMessageProfileMsc4461 } from '$app/persona';
-import { MATRIX_SABLE_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME } from '$unstable/prefixes';
+import { MATRIX_MARETRIX_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME } from '$unstable/prefixes';
 import { PersonaPicker, PersonaPickerTab, useProfiles } from './PersonaPicker';
 
 const mocked = vi.hoisted(() => ({
@@ -220,7 +220,7 @@ describe('PersonaPicker async flows', () => {
     await waitFor(() => expect(view.result.current.profiles).toEqual([]));
     act(() => {
       mx.emitAccountData(
-        `${MATRIX_SABLE_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.index`
+        `${MATRIX_MARETRIX_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.index`
       );
     });
 

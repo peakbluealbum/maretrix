@@ -48,13 +48,13 @@ describe('runLegacyThemeMigration', () => {
     );
 
     expect(fetchMock).toHaveBeenCalledWith(
-      'https://catalog.example/themes/silver.sable.css',
+      'https://catalog.example/themes/silver.mrx.css',
       expect.objectContaining({ mode: 'cors' })
     );
     expect(result).toMatchObject({
       ok: true,
       partial: {
-        themeRemoteManualFullUrl: 'https://catalog.example/themes/silver.sable.css',
+        themeRemoteManualFullUrl: 'https://catalog.example/themes/silver.mrx.css',
         themeRemoteManualKind: 'dark',
         themeId: 'dark-theme',
       },

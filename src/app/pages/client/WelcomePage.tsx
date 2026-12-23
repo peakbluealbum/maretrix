@@ -147,7 +147,7 @@ function ReleaseNotes({ release }: { release: ReleaseSection }) {
  *
  * Deliberately carries the three links the fork is obliged to expose: the project site,
  * the source (AGPL §13 — this build is a modified network service), and the terms the
- * instance is run under. Upstream Sable shows two buttons here; the same shape is kept
+ * instance is run under. Upstream Maretrix shows two buttons here; the same shape is kept
  * so the layout does not drift.
  *
  * The latest release's section from `CHANGELOG.md` sits above the buttons in a collapsed

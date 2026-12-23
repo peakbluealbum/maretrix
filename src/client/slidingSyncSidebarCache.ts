@@ -11,7 +11,7 @@ import { CustomStateEvent } from '$types/matrix/room';
 import { LEGACY_WIRE_KEYS } from '$utils/wireNamespaceMigration';
 
 const CACHE_VERSION = 1;
-export const SIDEBAR_CACHE_KEY_PREFIX = 'sable.slidingSyncSidebarCache.';
+export const SIDEBAR_CACHE_KEY_PREFIX = 'maretrix.slidingSyncSidebarCache.';
 const CACHE_WRITE_DELAY_MS = 500;
 const MAX_CACHED_ROOMS = 2000;
 const HYDRATION_BATCH_SIZE = 50;

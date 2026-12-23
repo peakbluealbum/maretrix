@@ -6,17 +6,17 @@ import {
   isValidIndexContent,
 } from './bookmarkDomain';
 import type { BookmarkIndexContent, BookmarkItemContent } from '$types/matrix-sdk-events';
-import { MATRIX_SABLE_UNSTABLE_BOOKMARKS_INDEX_EVENT } from '$unstable/prefixes';
+import { MATRIX_MARETRIX_UNSTABLE_BOOKMARKS_INDEX_EVENT } from '$unstable/prefixes';
 
 function readIndex(mx: MatrixClient): BookmarkIndexContent {
-  const evt = mx.getAccountData(MATRIX_SABLE_UNSTABLE_BOOKMARKS_INDEX_EVENT);
+  const evt = mx.getAccountData(MATRIX_MARETRIX_UNSTABLE_BOOKMARKS_INDEX_EVENT);
   const content = evt?.getContent();
   if (isValidIndexContent(content)) return content;
   return emptyIndex();
 }
 
 async function readIndexFromServer(mx: MatrixClient): Promise<BookmarkIndexContent> {
-  const content = await mx.getAccountDataFromServer(MATRIX_SABLE_UNSTABLE_BOOKMARKS_INDEX_EVENT);
+  const content = await mx.getAccountDataFromServer(MATRIX_MARETRIX_UNSTABLE_BOOKMARKS_INDEX_EVENT);
   if (isValidIndexContent(content)) return content;
   return emptyIndex();
 }
@@ -33,7 +33,7 @@ async function readItemFromServer(
 }
 
 async function writeIndex(mx: MatrixClient, index: BookmarkIndexContent): Promise<void> {
-  await mx.setAccountData(MATRIX_SABLE_UNSTABLE_BOOKMARKS_INDEX_EVENT, index);
+  await mx.setAccountData(MATRIX_MARETRIX_UNSTABLE_BOOKMARKS_INDEX_EVENT, index);
 }
 
 async function writeItem(mx: MatrixClient, item: BookmarkItemContent): Promise<void> {

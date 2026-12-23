@@ -15,7 +15,7 @@ export const useSessionLogout = (mx?: MatrixClient): boolean => {
       message: 'Session requires reauthentication',
       level: 'warning',
     });
-    Sentry.metrics.count('sable.auth.forced_logout', 1);
+    Sentry.metrics.count('maretrix.auth.forced_logout', 1);
     stopClient(mx);
     setExpiredClient(mx);
   }, [mx]);

@@ -24,11 +24,11 @@ const { handlePushNotificationPushData } = createPushNotifications(self, () => (
 }));
 
 /** Cache key used to persist notification settings across SW restarts (iOS kills the SW frequently). */
-const SW_SETTINGS_CACHE = 'sable-sw-settings-v1';
+const SW_SETTINGS_CACHE = 'maretrix-sw-settings-v1';
 const SW_SETTINGS_URL = '/sw-settings-meta';
 
 /** Cache key used to persist sessions so push-event fetches work after SW restart. */
-const SW_SESSION_CACHE = 'sable-sw-session-v1';
+const SW_SESSION_CACHE = 'maretrix-sw-session-v1';
 const SW_SESSION_URL = '/sw-session-meta';
 
 /**

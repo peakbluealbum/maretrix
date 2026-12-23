@@ -23,7 +23,7 @@ const ALL_CATEGORIES: LogCategory[] = [
 const handleExportLogs = () => {
   void saveFileToDevice(
     new Blob([getDebugLogger().exportLogs()], { type: 'application/json' }),
-    `sable-debug-logs-${Date.now()}.json`,
+    `maretrix-debug-logs-${Date.now()}.json`,
     'application/json'
   );
 };
@@ -50,7 +50,7 @@ export function SentrySettings() {
   };
 
   const isSentryConfigured = Boolean(import.meta.env.VITE_SENTRY_DSN);
-  const sentryEnabled = localStorage.getItem('sable_sentry_enabled') === 'true';
+  const sentryEnabled = localStorage.getItem('maretrix_sentry_enabled') === 'true';
   const environment = import.meta.env.VITE_SENTRY_ENVIRONMENT || import.meta.env.MODE;
   const isProd = environment === 'production';
   const traceSampleRate = isProd ? '10%' : '100%';

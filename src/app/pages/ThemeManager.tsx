@@ -25,8 +25,8 @@ import {
   updateInstalledCatalogPackages,
 } from '../theme/catalogUpdater';
 
-const REMOTE_STYLE_ID = 'sable-remote-theme-style';
-const REMOTE_TWEAKS_STYLE_ID = 'sable-remote-tweaks-style';
+const REMOTE_STYLE_ID = 'maretrix-remote-theme-style';
+const REMOTE_TWEAKS_STYLE_ID = 'maretrix-remote-tweaks-style';
 
 async function loadRemoteThemeCssText(url: string): Promise<string | undefined> {
   try {
@@ -46,7 +46,7 @@ async function loadRemoteThemeCssText(url: string): Promise<string | undefined> 
   } catch {
     /* cache optional */
   }
-  // Legacy Sable CSS is rewritten wherever it enters the app; the cache read
+  // Legacy Maretrix CSS is rewritten wherever it enters the app; the cache read
   // path migrates too, but this guarantees it even on a cache miss.
   return migrateThemeCssNamespace(text);
 }

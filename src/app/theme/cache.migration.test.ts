@@ -3,14 +3,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getCachedThemeCss, putCachedThemeCss, revalidateCachedThemeCss } from './cache';
 
-const fetchMock = vi.fn();
+const fetchMock = vi.fn<(...args: unknown[]) => unknown>();
 vi.mock('$utils/fetch', () => ({
   fetch: (...args: unknown[]) => fetchMock(...args),
 }));
 
 const LEGACY_THEME_CSS = '/* @sable-theme */ .dark { --sable-primary-main: #c8102e; }';
 const MIGRATED_THEME_CSS = '/* @sable-theme */ .dark { --mrx-primary-main: #c8102e; }';
-const URL = 'https://catalog.example/theme.sable.css';
+const URL = 'https://catalog.example/theme.mrx.css';
 
 beforeEach(() => {
   fetchMock.mockReset();

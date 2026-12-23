@@ -29,7 +29,7 @@ export const useSyncNicknames = (mx?: MatrixClient) => {
 
   useEffect(() => {
     if (!mx) return;
-    const event = mx.getAccountData(CustomAccountDataEvent.SableNicknames);
+    const event = mx.getAccountData(CustomAccountDataEvent.MaretrixNicknames);
     if (event) {
       setNicknames(event.getContent() || {});
     }
@@ -39,7 +39,7 @@ export const useSyncNicknames = (mx?: MatrixClient) => {
     mx,
     useCallback(
       (mEvent) => {
-        if (mEvent.getType() === (CustomAccountDataEvent.SableNicknames as string)) {
+        if (mEvent.getType() === (CustomAccountDataEvent.MaretrixNicknames as string)) {
           setNicknames(mEvent.getContent() || {});
         }
       },

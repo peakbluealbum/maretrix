@@ -57,7 +57,7 @@ fn accept_loop(
         };
         let routes = Arc::clone(&routes);
         let _ = thread::Builder::new()
-            .name("sable-media-request".into())
+            .name("maretrix-media-request".into())
             .spawn(move || serve(stream, routes));
     }
     dead.store(true, Ordering::Release);
@@ -72,7 +72,7 @@ fn spawn_listener(routes: &Routes) -> std::io::Result<ActiveListener> {
     let thread_shutdown = Arc::clone(&shutdown);
     let thread_dead = Arc::clone(&dead);
     thread::Builder::new()
-        .name("sable-media-loopback".into())
+        .name("maretrix-media-loopback".into())
         .spawn(move || accept_loop(listener, thread_routes, thread_shutdown, thread_dead))?;
 
     Ok(ActiveListener {
@@ -377,7 +377,7 @@ mod tests {
             scope: "@alice:example.org".into(),
             generation: 0,
         };
-        let file = std::env::temp_dir().join("sable-loopback-rebind-test.bin");
+        let file = std::env::temp_dir().join("maretrix-loopback-rebind-test.bin");
         std::fs::write(&file, b"media").expect("loopback test fixture");
 
         let before = server.redirect_response(&session, "key", file.clone(), "image/png");

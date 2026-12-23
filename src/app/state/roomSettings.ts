@@ -6,7 +6,7 @@ export enum RoomSettingsPage {
   PermissionsPage,
   EmojisStickersPage,
   DeveloperToolsPage,
-  // Sable pages
+  // Maretrix pages
   CosmeticsPage,
   AbbreviationsPage,
   /** Spaces only. */

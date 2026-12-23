@@ -1,4 +1,4 @@
-import { MATRIX_SABLE_UNSTABLE_BOOKMARK_ITEM_EVENT_PREFIX } from '$unstable/prefixes';
+import { MATRIX_MARETRIX_UNSTABLE_BOOKMARK_ITEM_EVENT_PREFIX } from '$unstable/prefixes';
 import type { MatrixEvent, Room } from 'matrix-js-sdk';
 import type { BookmarkIndexContent, BookmarkItemContent } from '$types/matrix-sdk-events';
 
@@ -14,7 +14,7 @@ export function computeBookmarkId(roomId: string, eventId: string): string {
 }
 
 export function bookmarkItemEventType(bookmarkId: string): string {
-  return `${MATRIX_SABLE_UNSTABLE_BOOKMARK_ITEM_EVENT_PREFIX}${bookmarkId}`;
+  return `${MATRIX_MARETRIX_UNSTABLE_BOOKMARK_ITEM_EVENT_PREFIX}${bookmarkId}`;
 }
 
 function buildMatrixURI(roomId: string, eventId: string): string {

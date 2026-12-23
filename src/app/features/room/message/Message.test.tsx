@@ -21,8 +21,8 @@ vi.mock('$hooks/useUserProfile', () => ({
   useUserProfile: () => ({}),
 }));
 
-vi.mock('$hooks/useSableCosmetics', () => ({
-  useSableCosmetics: () => ({ color: undefined, font: undefined }),
+vi.mock('$hooks/useMaretrixCosmetics', () => ({
+  useMaretrixCosmetics: () => ({ color: undefined, font: undefined }),
 }));
 
 vi.mock('$hooks/useRoomMemberHydration', () => ({

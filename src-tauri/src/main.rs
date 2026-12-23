@@ -36,7 +36,7 @@ fn prompt_cef_permission(message: String, tx: std::sync::mpsc::Sender<bool>) {
 #[cfg(target_os = "linux")]
 fn is_cef_views() -> bool {
     cfg!(feature = "cef")
-        && std::env::var_os("SABLE_CEF_VIEWS").is_some()
+        && std::env::var_os("MARETRIX_CEF_VIEWS").is_some()
         // Only supported on Wayland for now
         && std::env::var_os("WAYLAND_DISPLAY").is_some()
 }
@@ -52,7 +52,7 @@ fn main() {
                 "tauri".into(),
                 "ipc".into(),
                 "asset".into(),
-                "sable-media".into(),
+                "maretrix-media".into(),
             ],
             deep_link_schemes: vec!["com.daiwascarlet.maretrix".into(), "maretrix".into()],
             command_line_args: {
@@ -77,22 +77,22 @@ fn main() {
                     ),
                 ];
 
-                // Remote debugging via SABLE_DEVTOOLS=port env var.
+                // Remote debugging via MARETRIX_DEVTOOLS=port env var.
                 // Open chrome://inspect in Chrome to connect.
-                if let Ok(port) = std::env::var("SABLE_DEVTOOLS") {
+                if let Ok(port) = std::env::var("MARETRIX_DEVTOOLS") {
                     args.push(("--remote-debugging-port".into(), Some(port)));
                 }
 
                 // Diagnostic escape hatch for GPU/display-resume crashes. Keep
                 // acceleration enabled by default; this is for affected users to
                 // A/B test without rebuilding the application.
-                if std::env::var_os("SABLE_DISABLE_GPU").is_some() {
+                if std::env::var_os("MARETRIX_DISABLE_GPU").is_some() {
                     args.push(("--disable-gpu".into(), None));
                 }
 
                 // Extra Chromium switches, comma-separated `key=value` or bare `key`:
-                //   SABLE_CEF_ARGS="disable-gpu-compositing,use-angle=vulkan"
-                if let Ok(extra) = std::env::var("SABLE_CEF_ARGS") {
+                //   MARETRIX_CEF_ARGS="disable-gpu-compositing,use-angle=vulkan"
+                if let Ok(extra) = std::env::var("MARETRIX_CEF_ARGS") {
                     for arg in extra.split(',').map(str::trim).filter(|a| !a.is_empty()) {
                         match arg.split_once('=') {
                             Some((key, value)) => {
@@ -306,9 +306,9 @@ fn main() {
         }
 
         // Escape hatch for machines the probe above gets wrong, in either
-        // direction: SABLE_SAFE_RENDERING=1 forces the maximally conservative
+        // direction: MARETRIX_SAFE_RENDERING=1 forces the maximally conservative
         // path; setting the WEBKIT_* variables yourself always wins.
-        if std::env::var_os("SABLE_SAFE_RENDERING").is_some() {
+        if std::env::var_os("MARETRIX_SAFE_RENDERING").is_some() {
             if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
                 std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
             }
@@ -319,7 +319,7 @@ fn main() {
 
         // AppImage can fail to discover host GStreamer plugins/scanner. Probe
         // common distro layouts, but don't override explicit user config.
-        // Not finding these plugings prevents Sable from launching correctly.
+        // Not finding these plugings prevents Maretrix from launching correctly.
         // Maybe there's a better way to do this?
         let plugin_dirs = [
             "/usr/lib/gstreamer-1.0",

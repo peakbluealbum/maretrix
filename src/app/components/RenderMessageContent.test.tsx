@@ -6,9 +6,9 @@ import { ClientConfigProvider } from '$hooks/useClientConfig';
 import { MatrixClientProvider } from '$hooks/useMatrixClient';
 import { RenderMessageContent } from './RenderMessageContent';
 
-vi.mock('./message/content/UploadedSableCssContent', () => ({
-  UploadedSableCssContent: ({ body }: { body: string }) => (
-    <div data-testid="uploaded-sable-css">{body}</div>
+vi.mock('./message/content/UploadedMaretrixCssContent', () => ({
+  UploadedMaretrixCssContent: ({ body }: { body: string }) => (
+    <div data-testid="uploaded-maretrix-css">{body}</div>
   ),
 }));
 
@@ -191,16 +191,16 @@ describe('RenderMessageContent', () => {
     expect(screen.getByTestId('url-preview-card')).toHaveTextContent('https://example.com)');
   });
 
-  it('detects an uploaded Sable theme by filename when the body is a caption', () => {
+  it('detects an uploaded Maretrix theme by filename when the body is a caption', () => {
     renderFileMessage({
       msgtype: MsgType.File,
       body: 'A theme you might like',
-      filename: 'amethyst.sable.css',
+      filename: 'amethyst.mrx.css',
       url: 'mxc://example/amethyst',
       info: { mimetype: 'text/css', size: 1024 },
     });
 
-    expect(screen.getByTestId('uploaded-sable-css')).toHaveTextContent('amethyst.sable.css');
+    expect(screen.getByTestId('uploaded-maretrix-css')).toHaveTextContent('amethyst.mrx.css');
   });
 
   it('renders current poll events', () => {

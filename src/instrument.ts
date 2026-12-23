@@ -30,8 +30,8 @@ let sessionErrorCount = 0;
 const SESSION_ERROR_LIMIT = 50;
 
 // Default off: Sentry only runs when the user has opted in via the banner or Settings.
-const sentryEnabled = localStorage.getItem('sable_sentry_enabled') === 'true';
-const replayEnabled = localStorage.getItem('sable_sentry_replay_enabled') === 'true';
+const sentryEnabled = localStorage.getItem('maretrix_sentry_enabled') === 'true';
+const replayEnabled = localStorage.getItem('maretrix_sentry_replay_enabled') === 'true';
 
 // Only initialize if DSN is provided and user hasn't opted out
 if (dsn && sentryEnabled) {
@@ -108,7 +108,7 @@ if (dsn && sentryEnabled) {
     beforeSendLog(log) {
       // Drop debug-level logs in production to reduce noise and quota usage
       if (log.level === 'debug' && environment === 'production') return null;
-      if (typeof log.message === 'string' && log.message.startsWith('[sable:')) return null;
+      if (typeof log.message === 'string' && log.message.startsWith('[maretrix:')) return null;
       // Redact Matrix IDs and tokens from the log message string
       if (typeof log.message === 'string') {
         log.message = scrubMatrixIds(log.message);
@@ -292,7 +292,7 @@ if (dsn && sentryEnabled) {
   // Expose Sentry globally for debugging and console testing
   // Set app-wide attributes on the global scope so they appear on all events and logs
   Sentry.getGlobalScope().setAttributes({
-    'app.name': 'sable',
+    'app.name': 'maretrix',
     'app.version': release ?? 'unknown',
   });
 

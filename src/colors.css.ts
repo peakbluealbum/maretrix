@@ -2,7 +2,7 @@ import { createTheme } from '@vanilla-extract/css';
 import { color } from 'folds';
 
 // just grabs values from the other files for all the legacy components yet to be updated
-const sableThemeMapping = {
+const maretrixThemeMapping = {
   Background: {
     Container: 'var(--mrx-bg-container)',
     ContainerHover: 'var(--mrx-bg-container-hover)',
@@ -91,5 +91,5 @@ const sableThemeMapping = {
   },
 };
 
-export const darkTheme = createTheme(color, sableThemeMapping);
-export const lightTheme = createTheme(color, sableThemeMapping);
+export const darkTheme = createTheme(color, maretrixThemeMapping);
+export const lightTheme = createTheme(color, maretrixThemeMapping);

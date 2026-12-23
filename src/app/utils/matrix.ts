@@ -345,24 +345,24 @@ export const uploadContent = async (
     if (mxc) {
       const mediaType = file.type.split('/')[0] || 'unknown';
       Sentry.metrics.distribution(
-        'sable.media.upload_latency_ms',
+        'maretrix.media.upload_latency_ms',
         performance.now() - uploadStart,
         {
           attributes: { type: mediaType },
         }
       );
-      Sentry.metrics.distribution('sable.media.upload_bytes', file.size, {
+      Sentry.metrics.distribution('maretrix.media.upload_bytes', file.size, {
         attributes: { type: mediaType },
       });
       onSuccess(mxc);
     } else {
-      Sentry.metrics.count('sable.media.upload_error', 1, {
+      Sentry.metrics.count('maretrix.media.upload_error', 1, {
         attributes: { reason: 'no_uri' },
       });
       onError(new MatrixError(data));
     }
   } catch (e: unknown) {
-    Sentry.metrics.count('sable.media.upload_error', 1, {
+    Sentry.metrics.count('maretrix.media.upload_error', 1, {
       attributes: { reason: 'exception' },
     });
     const err = e as { message?: string; name?: string };

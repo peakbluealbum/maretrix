@@ -55,7 +55,7 @@ class CallRingtoneManager {
     if (!this.incomingAudio.src) return Promise.resolve();
     return this.incomingAudio.play().catch((err) => {
       if (err.name === 'AbortError') return;
-      Sentry.metrics.count('sable.call.ringtone.blocked', 1);
+      Sentry.metrics.count('maretrix.call.ringtone.blocked', 1);
       throw err;
     });
   }
@@ -69,7 +69,7 @@ class CallRingtoneManager {
     if (!this.outgoingAudio.src) return;
     this.outgoingAudio.play().catch((err) => {
       if (err.name === 'AbortError') return;
-      Sentry.metrics.count('sable.call.ringback.blocked', 1);
+      Sentry.metrics.count('maretrix.call.ringback.blocked', 1);
     });
   }
 

@@ -42,7 +42,7 @@ import type { MemberPowerTag } from '$types/matrix/room';
 import { PowerIcon } from '$components/power';
 import { Info, menuIcon, userFallbackIcon } from '$components/icons/phosphor';
 import { getPowerTagIconSrc } from '$hooks/useMemberPowerTag';
-import { useSableCosmetics } from '$hooks/useSableCosmetics';
+import { useMaretrixCosmetics } from '$hooks/useMaretrixCosmetics';
 import { SwipeableMessageWrapper, type SwipeActionMode } from '$components/SwipeableMessageWrapper';
 import { isMobileOrTablet } from '$utils/platform';
 import { useUserProfile } from '$hooks/useUserProfile';
@@ -349,7 +349,7 @@ function MessageInternal(
   const showPmPInfo = parsedPMPContent?.displayname && parsedPMPContent.displayname?.trim() !== '';
   // Profiles and Colors
   const profile = useUserProfile(senderId, room, undefined, true, isVisible);
-  const { color: usernameColor, font: usernameFont } = useSableCosmetics(
+  const { color: usernameColor, font: usernameFont } = useMaretrixCosmetics(
     senderId,
     room,
     false,
@@ -660,7 +660,7 @@ function MessageInternal(
   );
 
   const MSG_CONTENT_STYLE = { width: '100%' };
-  const isSableFeedback = mEvent.getId()?.startsWith('~sable-feedback-');
+  const isMaretrixFeedback = mEvent.getId()?.startsWith('~maretrix-feedback-');
 
   const msgContentJSX = (
     <Box
@@ -739,7 +739,7 @@ function MessageInternal(
           )}
         </Box>
       )}
-      {isSableFeedback && (
+      {isMaretrixFeedback && (
         <Box className={css.SendStatusRow} alignItems="Center" gap="100">
           {menuIcon(Info)}
           <Text size="T200" priority="300" as="span">

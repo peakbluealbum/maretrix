@@ -51,7 +51,7 @@ export type EditorButtonId = 'gif' | 'sticker' | 'emoji';
 const EDITOR_BUTTON_ORDER_DEFAULT: EditorButtonId[] = ['gif', 'sticker', 'emoji'];
 const EDITOR_BUTTON_ORDER_VALUES = new Set<EditorButtonId>(EDITOR_BUTTON_ORDER_DEFAULT);
 export const CALL_TONE_IDS = [
-  'sable-default',
+  'maretrix-default',
   'classic-soft',
   'minimal-ping',
   'silent',
@@ -211,7 +211,7 @@ export interface Settings {
   captionPosition: CaptionPosition;
   customDMCards: boolean;
 
-  // Sable features!
+  // Maretrix features!
   sendPresence: boolean;
   rightSwipeAction: RightSwipeAction;
   hideMembershipInReadOnly: boolean;
@@ -279,7 +279,7 @@ export interface Settings {
   themeCatalogOnboardingDone: boolean;
   themeRemoteFavorites: ThemeRemoteFavorite[];
   themeRemoteCatalogEnabled: boolean;
-  themeChatSableWidgetsEnabled: boolean;
+  themeChatMaretrixWidgetsEnabled: boolean;
   themeChatAutoPreviewApprovedUrls: boolean;
   themeChatAutoPreviewAnyUrl: boolean;
   themeRemoteManualFullUrl?: string;
@@ -401,7 +401,7 @@ export const defaultSettings: Settings = {
   captionPosition: CaptionPosition.Below,
   customDMCards: true,
 
-  // Sable features!
+  // Maretrix features!
   sendPresence: true,
   rightSwipeAction: RightSwipeAction.Reply,
   hideMembershipInReadOnly: true,
@@ -430,8 +430,8 @@ export const defaultSettings: Settings = {
   incomingVoiceRoomCallSoundEnabled: false,
   outgoingRingbackEnabled: true,
   callRingtoneVolume: 80,
-  callRingtoneId: 'sable-default',
-  callRingbackTone: 'sable-default',
+  callRingtoneId: 'maretrix-default',
+  callRingbackTone: 'maretrix-default',
   callSoundOverrideGlobalNotifications: false,
   faviconForMentionsOnly: false,
   highlightMentions: true,
@@ -467,7 +467,7 @@ export const defaultSettings: Settings = {
   themeCatalogOnboardingDone: false,
   themeRemoteFavorites: [],
   themeRemoteCatalogEnabled: false,
-  themeChatSableWidgetsEnabled: true,
+  themeChatMaretrixWidgetsEnabled: true,
   themeChatAutoPreviewApprovedUrls: true,
   themeChatAutoPreviewAnyUrl: false,
   themeRemoteManualFullUrl: undefined,

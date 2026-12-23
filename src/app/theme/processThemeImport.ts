@@ -4,9 +4,9 @@ import { fetch } from '$utils/fetch';
 import { putCachedThemeCss } from './cache';
 import {
   extractFullThemeUrlFromPreview,
-  getSableCssPackageKind,
-  parseSableThemeMetadata,
-  parseSableTweakMetadata,
+  getMaretrixCssPackageKind,
+  parseMaretrixThemeMetadata,
+  parseMaretrixTweakMetadata,
 } from './metadata';
 import {
   localImportFullUrl,
@@ -40,7 +40,7 @@ export type ProcessedThemeImport =
     }
   | { ok: false; error: string };
 
-export type ProcessedUploadedSableCss =
+export type ProcessedUploadedMaretrixCss =
   | {
       ok: true;
       role: 'theme';
@@ -67,8 +67,8 @@ export type ProcessedUploadedSableCss =
     }
   | { ok: false; error: string };
 
-export function isSableCssAttachmentFileName(fileName: string): boolean {
-  return /\.sable\.css$/i.test(fileName);
+export function isMaretrixCssAttachmentFileName(fileName: string): boolean {
+  return /\.mrx\.css$/i.test(fileName);
 }
 
 function fallbackStableId(sourceKey: string): string {
@@ -100,20 +100,20 @@ function basenameFromHttpsUrl(url: string): string {
   try {
     const u = new URL(url);
     const seg = u.pathname.split('/').pop() ?? 'theme';
-    return seg.replace(/\.(preview\.)?sable\.css$/i, '');
+    return seg.replace(/\.(preview\.)?mrx\.css$/i, '');
   } catch {
     return 'theme';
   }
 }
 
-function metaKindToLd(meta: ReturnType<typeof parseSableThemeMetadata>): 'light' | 'dark' {
+function metaKindToLd(meta: ReturnType<typeof parseMaretrixThemeMetadata>): 'light' | 'dark' {
   if (meta.kind === ThemeKind.Dark) return 'dark';
   if (meta.kind === ThemeKind.Light) return 'light';
   return 'light';
 }
 
 function tweakBasename(
-  tweakMeta: ReturnType<typeof parseSableTweakMetadata>,
+  tweakMeta: ReturnType<typeof parseMaretrixTweakMetadata>,
   fileName?: string
 ): string {
   const raw =
@@ -134,10 +134,10 @@ export async function processImportedHttpsUrl(url: string): Promise<ProcessedThe
     if (!res.ok) return { ok: false, error: `Download failed (${res.status}).` };
     const text = await res.text();
 
-    const pkgKind = getSableCssPackageKind(text);
+    const pkgKind = getMaretrixCssPackageKind(text);
     if (pkgKind === 'tweak') {
       await putCachedThemeCss(trimmed, text);
-      const tm = parseSableTweakMetadata(text);
+      const tm = parseMaretrixTweakMetadata(text);
       const displayName = tm.name?.trim() || basenameFromHttpsUrl(trimmed);
       return {
         ok: true,
@@ -150,9 +150,9 @@ export async function processImportedHttpsUrl(url: string): Promise<ProcessedThe
       };
     }
 
-    const meta = parseSableThemeMetadata(text);
+    const meta = parseMaretrixThemeMetadata(text);
     const fullFromMeta = extractFullThemeUrlFromPreview(text);
-    const isPreviewPath = /\.preview\.sable\.css(\?|#|$)/i.test(trimmed);
+    const isPreviewPath = /\.preview\.mrx\.css(\?|#|$)/i.test(trimmed);
 
     if (fullFromMeta && /^https:\/\//i.test(fullFromMeta)) {
       if (fullFromMeta === trimmed) {
@@ -189,16 +189,16 @@ export async function processImportedHttpsUrl(url: string): Promise<ProcessedThe
     }
 
     if (isPreviewPath) {
-      const guessed = trimmed.replace(/\.preview\.sable\.css(\?|#|$)/i, '.sable.css$1');
+      const guessed = trimmed.replace(/\.preview\.mrx\.css(\?|#|$)/i, '.mrx.css$1');
       if (guessed !== trimmed) {
         const fullRes = await fetch(guessed, { mode: 'cors' });
         if (fullRes.ok) {
           const fullCss = await fullRes.text();
-          const fullPkg = getSableCssPackageKind(fullCss);
+          const fullPkg = getMaretrixCssPackageKind(fullCss);
           if (fullPkg === 'tweak') {
             await putCachedThemeCss(guessed, fullCss);
             await putCachedThemeCss(trimmed, text);
-            const tm = parseSableTweakMetadata(fullCss);
+            const tm = parseMaretrixTweakMetadata(fullCss);
             const displayName = tm.name?.trim() || basenameFromHttpsUrl(guessed);
             return {
               ok: true,
@@ -251,9 +251,9 @@ export async function processPastedOrUploadedCss(
   const trimmed = cssText.trim();
   if (!trimmed) return { ok: false, error: 'No CSS content.' };
 
-  const pkgKind = getSableCssPackageKind(trimmed);
+  const pkgKind = getMaretrixCssPackageKind(trimmed);
   if (pkgKind === 'tweak') {
-    const tweakMeta = parseSableTweakMetadata(trimmed);
+    const tweakMeta = parseMaretrixTweakMetadata(trimmed);
     const displayName =
       tweakMeta.name?.trim() ||
       (fileName ? fileName.replace(/\.[^.]+$/, '') : '') ||
@@ -274,7 +274,7 @@ export async function processPastedOrUploadedCss(
     };
   }
 
-  const meta = parseSableThemeMetadata(trimmed);
+  const meta = parseMaretrixThemeMetadata(trimmed);
   const fullFromMeta = extractFullThemeUrlFromPreview(trimmed);
   const displayName =
     meta.name?.trim() || (fileName ? fileName.replace(/\.[^.]+$/, '') : '') || 'Imported theme';
@@ -285,10 +285,10 @@ export async function processPastedOrUploadedCss(
       const fullRes = await fetch(fullFromMeta, { mode: 'cors' });
       if (fullRes.ok) {
         const fullCss = await fullRes.text();
-        const remoteKind = getSableCssPackageKind(fullCss);
+        const remoteKind = getMaretrixCssPackageKind(fullCss);
         if (remoteKind === 'tweak') {
           await putCachedThemeCss(fullFromMeta, fullCss);
-          const tm = parseSableTweakMetadata(fullCss);
+          const tm = parseMaretrixTweakMetadata(fullCss);
           return {
             ok: true,
             role: 'tweak',
@@ -300,7 +300,7 @@ export async function processPastedOrUploadedCss(
           };
         }
         await putCachedThemeCss(fullFromMeta, fullCss);
-        const previewMeta = parseSableThemeMetadata(trimmed);
+        const previewMeta = parseMaretrixThemeMetadata(trimmed);
         return {
           ok: true,
           role: 'theme',
@@ -336,26 +336,26 @@ export async function processPastedOrUploadedCss(
 }
 
 /** Process a Matrix file attachment without treating a preview-only file as a full theme. */
-export async function processUploadedSableCssAttachment(
+export async function processUploadedMaretrixCssAttachment(
   cssText: string,
   fileName: string,
   sourceKey: string
-): Promise<ProcessedUploadedSableCss> {
+): Promise<ProcessedUploadedMaretrixCss> {
   const trimmed = cssText.trim();
   if (!trimmed) return { ok: false, error: 'The uploaded CSS file is empty.' };
 
-  const packageKind = getSableCssPackageKind(trimmed);
+  const packageKind = getMaretrixCssPackageKind(trimmed);
   if (packageKind === 'unknown') {
     return {
       ok: false,
-      error: 'This file does not contain @sable-theme or @sable-tweak metadata.',
+      error: 'This file does not contain @mrx-theme or @mrx-tweak metadata.',
     };
   }
 
   const stableId = await stableImportId(sourceKey);
 
   if (packageKind === 'tweak') {
-    const meta = parseSableTweakMetadata(trimmed);
+    const meta = parseMaretrixTweakMetadata(trimmed);
     const basename = tweakBasename(meta, fileName);
     const fullUrl = localImportTweakFullUrl(stableId);
     await putCachedThemeCss(fullUrl, trimmed);
@@ -373,16 +373,16 @@ export async function processUploadedSableCssAttachment(
     };
   }
 
-  const meta = parseSableThemeMetadata(trimmed);
+  const meta = parseMaretrixThemeMetadata(trimmed);
   const fileBasename = fileName
-    .replace(/\.preview\.sable\.css$/i, '')
-    .replace(/\.sable\.css$/i, '');
+    .replace(/\.preview\.mrx\.css$/i, '')
+    .replace(/\.mrx\.css$/i, '');
   const displayName = meta.name?.trim() || fileBasename || 'Uploaded theme';
   const basename =
     meta.id?.trim() ||
     displayName.replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-|-$/g, '') ||
     'uploaded';
-  const isPreviewFile = /\.preview\.sable\.css$/i.test(fileName);
+  const isPreviewFile = /\.preview\.mrx\.css$/i.test(fileName);
 
   if (isPreviewFile) {
     const fullUrl = extractFullThemeUrlFromPreview(trimmed);
@@ -414,7 +414,7 @@ export async function processUploadedSableCssAttachment(
         };
       }
       const fullCss = await response.text();
-      if (getSableCssPackageKind(fullCss) === 'tweak') {
+      if (getMaretrixCssPackageKind(fullCss) === 'tweak') {
         return { ok: false, error: 'The preview file points to a tweak instead of a full theme.' };
       }
       await putCachedThemeCss(fullUrl, fullCss);

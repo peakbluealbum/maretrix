@@ -48,9 +48,9 @@ import { isThirdPartyThemeUrl } from '../../../theme/themeApproval';
 import { themeCatalogListingBaseUrl } from '../../../theme/catalogDefaults';
 import {
   extractFullThemeUrlFromPreview,
-  parseSableThemeMetadata,
-  parseSableTweakMetadata,
-  type SableThemeContrast,
+  parseMaretrixThemeMetadata,
+  parseMaretrixTweakMetadata,
+  type MaretrixThemeContrast,
 } from '../../../theme/metadata';
 import { previewUrlFromFullThemeUrl } from '../../../theme/previewUrls';
 import { updateInstalledCatalogPackages } from '../../../theme/catalogUpdater';
@@ -68,7 +68,7 @@ type CatalogPreviewRow = ThemePair & {
   displayName: string;
   author?: string;
   kind: ThemeKind;
-  contrast: SableThemeContrast;
+  contrast: MaretrixThemeContrast;
   tags: string[];
   fullInstallUrl: string;
 };
@@ -79,7 +79,7 @@ type LocalPreviewRow = ThemeRemoteFavorite & {
   fullCssText: string;
   displayName: string;
   author?: string;
-  contrast: SableThemeContrast;
+  contrast: MaretrixThemeContrast;
   tags: string[];
   importedLocal?: boolean;
 };
@@ -260,9 +260,9 @@ export function ThemeCatalogSettings({ mode, onBrowseOpenChange }: ThemeCatalogS
   const [manualRemoteFullUrl] = useSetting(settingsAtom, 'themeRemoteManualFullUrl');
   const [lightRemoteFullUrl] = useSetting(settingsAtom, 'themeRemoteLightFullUrl');
   const [darkRemoteFullUrl] = useSetting(settingsAtom, 'themeRemoteDarkFullUrl');
-  const [sableChatWidgets, setSableChatWidgets] = useSetting(
+  const [maretrixChatWidgets, setMaretrixChatWidgets] = useSetting(
     settingsAtom,
-    'themeChatSableWidgetsEnabled'
+    'themeChatMaretrixWidgetsEnabled'
   );
   const [autoPreviewApprovedUrls, setAutoPreviewApprovedUrls] = useSetting(
     settingsAtom,
@@ -291,7 +291,7 @@ export function ThemeCatalogSettings({ mode, onBrowseOpenChange }: ThemeCatalogS
   const [savedSection, setSavedSection] = useState<'themes' | 'tweaks'>('themes');
   const [catalogSection, setCatalogSection] = useState<'themes' | 'tweaks'>('themes');
   const [kindFilter, setKindFilter] = useState<'all' | 'light' | 'dark'>('all');
-  const [contrastFilter, setContrastFilter] = useState<'all' | SableThemeContrast>('all');
+  const [contrastFilter, setContrastFilter] = useState<'all' | MaretrixThemeContrast>('all');
   const [tweakApplyFilter, setTweakApplyFilter] = useState<'all' | 'enabled' | 'disabled'>('all');
   const [catalogUpdateStatus, setCatalogUpdateStatus] = useState<
     'idle' | 'checking' | 'updated' | 'unchanged' | 'failed'
@@ -415,12 +415,12 @@ export function ThemeCatalogSettings({ mode, onBrowseOpenChange }: ThemeCatalogS
               // Keep the catalog row visible even when neither CSS file is currently reachable.
             }
           }
-          const meta = parseSableThemeMetadata(previewText);
+          const meta = parseMaretrixThemeMetadata(previewText);
           const fullFromMeta = extractFullThemeUrlFromPreview(previewText);
           const fullInstallUrl =
             fullFromMeta && /^https:\/\//i.test(fullFromMeta) ? fullFromMeta : pair.fullUrl;
           const kind = meta.kind ?? ThemeKind.Light;
-          const contrast: SableThemeContrast = meta.contrast === 'high' ? 'high' : 'low';
+          const contrast: MaretrixThemeContrast = meta.contrast === 'high' ? 'high' : 'low';
           return {
             ...pair,
             previewText,
@@ -457,7 +457,7 @@ export function ThemeCatalogSettings({ mode, onBrowseOpenChange }: ThemeCatalogS
               const res = await fetch(entry.fullUrl, { mode: 'cors' });
               text = res.ok ? await res.text() : '';
             }
-            const meta = parseSableTweakMetadata(text);
+            const meta = parseMaretrixTweakMetadata(text);
             return {
               ...entry,
               fullCssText: text,
@@ -553,9 +553,9 @@ export function ThemeCatalogSettings({ mode, onBrowseOpenChange }: ThemeCatalogS
             }
             if (!previewText && !fullCssText) return undefined;
             const metadataCss = previewText || fullCssText;
-            const meta = parseSableThemeMetadata(metadataCss);
+            const meta = parseMaretrixThemeMetadata(metadataCss);
             const displayName = meta.name?.trim() || fav.displayName || fav.basename;
-            const contrast: SableThemeContrast = meta.contrast === 'high' ? 'high' : 'low';
+            const contrast: MaretrixThemeContrast = meta.contrast === 'high' ? 'high' : 'low';
             const authorTrim = meta.author?.trim();
             const row: LocalPreviewRow = {
               ...fav,
@@ -600,7 +600,7 @@ export function ThemeCatalogSettings({ mode, onBrowseOpenChange }: ThemeCatalogS
               }
             }
             if (!text) return undefined;
-            const meta = parseSableTweakMetadata(text);
+            const meta = parseMaretrixTweakMetadata(text);
             const authorTrim = meta.author?.trim();
             const row: LocalTweakRow = {
               ...fav,
@@ -923,10 +923,10 @@ export function ThemeCatalogSettings({ mode, onBrowseOpenChange }: ThemeCatalogS
         const nextFavs = [...tweakFavorites];
         if (!nextFavs.some((f) => f.fullUrl === trimmed)) {
           const cached = (await getCachedThemeCss(trimmed)) ?? '';
-          const meta = parseSableTweakMetadata(cached);
+          const meta = parseMaretrixTweakMetadata(cached);
           const base =
             trimmed
-              .replace(/\.sable\.css(\?.*)?$/i, '')
+              .replace(/\.mrx\.css(\?.*)?$/i, '')
               .split('/')
               .pop() ?? 'tweak';
           nextFavs.push({
@@ -1009,12 +1009,12 @@ export function ThemeCatalogSettings({ mode, onBrowseOpenChange }: ThemeCatalogS
   );
 
   const downloadThemeFile = useCallback((row: LocalPreviewRow) => {
-    const filename = `${row.basename || 'theme'}.sable.css`;
+    const filename = `${row.basename || 'theme'}.mrx.css`;
     downloadTextFile(row.fullCssText, filename);
   }, []);
 
   const downloadTweakFile = useCallback((row: LocalTweakRow) => {
-    const filename = `${row.basename || 'tweak'}.sable.css`;
+    const filename = `${row.basename || 'tweak'}.mrx.css`;
     downloadTextFile(row.fullCssText, filename);
   }, []);
 
@@ -1179,7 +1179,7 @@ export function ThemeCatalogSettings({ mode, onBrowseOpenChange }: ThemeCatalogS
                     {localPreviewsQuery.data.length === 0 ? (
                       <Text size="T300" priority="300">
                         Could not load local previews. If this happens, the theme preview file may
-                        be missing or not paired as `*.preview.sable.css`.
+                        be missing or not paired as `*.preview.mrx.css`.
                       </Text>
                     ) : (
                       <Scroll
@@ -1395,7 +1395,7 @@ export function ThemeCatalogSettings({ mode, onBrowseOpenChange }: ThemeCatalogS
             <SettingTile
               title="Import a theme or tweak"
               focusId="theme-import-open"
-              description="Add a theme or @sable-tweak overlay from a link or a CSS file on your device."
+              description="Add a theme or @mrx-tweak overlay from a link or a CSS file on your device."
               after={
                 <Button
                   variant="Secondary"
@@ -1773,10 +1773,10 @@ export function ThemeCatalogSettings({ mode, onBrowseOpenChange }: ThemeCatalogS
         <>
           <SettingToggle
             title="Theme & tweak cards"
-            focusId="theme-chat-sable-widgets"
+            focusId="theme-chat-maretrix-widgets"
             description="Show interactive Maretrix CSS cards instead of plain links."
-            value={sableChatWidgets}
-            onChange={setSableChatWidgets}
+            value={maretrixChatWidgets}
+            onChange={setMaretrixChatWidgets}
           />
           <SettingToggle
             title="Auto-load approved URLs"
@@ -1784,7 +1784,7 @@ export function ThemeCatalogSettings({ mode, onBrowseOpenChange }: ThemeCatalogS
             description="Automatically fetch previews from approved catalog hosts."
             value={autoPreviewApprovedUrls}
             onChange={setAutoPreviewApprovedUrls}
-            disabled={!sableChatWidgets}
+            disabled={!maretrixChatWidgets}
           />
           <SettingToggle
             title="Auto-load any URL"
@@ -1792,7 +1792,7 @@ export function ThemeCatalogSettings({ mode, onBrowseOpenChange }: ThemeCatalogS
             description="Not recommended. Automatically fetch potentially unsafe third-party links."
             value={autoPreviewAnyUrl}
             onChange={setAutoPreviewAnyUrl}
-            disabled={!sableChatWidgets}
+            disabled={!maretrixChatWidgets}
           />
         </>
       )}

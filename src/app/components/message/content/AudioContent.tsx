@@ -67,7 +67,7 @@ export function AudioContent({
     useCallback(async () => {
       const mediaUrl = mxcUrlToHttp(mx, url, useAuthentication);
       if (!mediaUrl) throw new Error('Invalid media URL');
-      // mxcUrlToHttp already returned a `sable-media` URL under Tauri.
+      // mxcUrlToHttp already returned a `maretrix-media` URL under Tauri.
       if (!encInfo && isTauri()) return prepareLoopbackMedia(mediaUrl);
       // Service-worker-authenticated browser media can stream with Range requests.
       if (!encInfo && hasControllingServiceWorker()) return mediaUrl;

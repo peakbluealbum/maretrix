@@ -1632,7 +1632,7 @@ export const RoomInput = forwardRef<HTMLDivElement, RoomInputProps>(
               eventId: res.event_id,
             });
             Sentry.metrics.distribution(
-              'sable.message.send_latency_ms',
+              'maretrix.message.send_latency_ms',
               performance.now() - msgSendStart,
               { attributes: { encrypted: String(isEncrypted) } }
             );
@@ -1641,7 +1641,7 @@ export const RoomInput = forwardRef<HTMLDivElement, RoomInputProps>(
               roomId,
               error: error instanceof Error ? error.message : String(error),
             });
-            Sentry.metrics.count('sable.message.send_error', 1, {
+            Sentry.metrics.count('maretrix.message.send_error', 1, {
               attributes: { encrypted: String(isEncrypted) },
             });
             log.error('failed to send message', { roomId }, error);

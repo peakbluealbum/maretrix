@@ -1,4 +1,4 @@
-const DYNAMIC_ATTR = 'data-sable-dynamic';
+const DYNAMIC_ATTR = 'data-maretrix-dynamic';
 
 // Mirror the current top-bar color into a runtime theme-color meta.
 export function updateThemeColorMeta(color: string | undefined): void {

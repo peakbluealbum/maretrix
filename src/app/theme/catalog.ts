@@ -28,8 +28,8 @@ export type ListThemeCatalogOptions = {
   manifestUrl?: string | null;
 };
 
-const PREVIEW_SUFFIX = '.preview.sable.css';
-const FULL_SUFFIX = '.sable.css';
+const PREVIEW_SUFFIX = '.preview.mrx.css';
+const FULL_SUFFIX = '.mrx.css';
 
 export function themeCatalogManifestUrlFromBase(catalogBaseUrl: string): string | null {
   const trimmed = catalogBaseUrl.trim();

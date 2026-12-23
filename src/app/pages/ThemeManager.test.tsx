@@ -138,7 +138,7 @@ describe('ThemeManager', () => {
   });
 
   it('reloads active CSS when the cached content changes without a URL change', async () => {
-    const themeUrl = 'https://catalog.example/theme.sable.css';
+    const themeUrl = 'https://catalog.example/theme.mrx.css';
     cachedCss = 'body { --sable-primary-main: red; }';
     activeTheme = {
       id: 'test-remote',
@@ -153,23 +153,23 @@ describe('ThemeManager', () => {
       </AuthRouteThemeManager>
     );
 
-    // Legacy Sable saved theme CSS is migrated to `--mrx-*` on load.
+    // Legacy Maretrix saved theme CSS is migrated to `--mrx-*` on load.
     await waitFor(() =>
-      expect(document.getElementById('sable-remote-theme-style')).toHaveTextContent(
+      expect(document.getElementById('maretrix-remote-theme-style')).toHaveTextContent(
         '--mrx-primary-main: red'
       )
     );
     cachedCss = 'body { --sable-primary-main: blue; }';
     cacheUpdateListener?.({ url: themeUrl, contentHash: 'new-hash' });
     await waitFor(() =>
-      expect(document.getElementById('sable-remote-theme-style')).toHaveTextContent(
+      expect(document.getElementById('maretrix-remote-theme-style')).toHaveTextContent(
         '--mrx-primary-main: blue'
       )
     );
   });
 
   it('applies embedded CSS for a restored local tweak when the cache is unavailable', async () => {
-    const tweakUrl = 'sable-import://tweak/restored/full.sable.css';
+    const tweakUrl = 'maretrix-import://tweak/restored/full.mrx.css';
     settings.themeRemoteEnabledTweakFullUrls = [tweakUrl];
     settings.themeRemoteTweakFavorites = [
       {
@@ -187,7 +187,7 @@ describe('ThemeManager', () => {
     );
 
     await waitFor(() =>
-      expect(document.getElementById('sable-remote-tweaks-style')).toHaveTextContent('color: red')
+      expect(document.getElementById('maretrix-remote-tweaks-style')).toHaveTextContent('color: red')
     );
   });
 
@@ -195,7 +195,7 @@ describe('ThemeManager', () => {
     settings.themeRemoteCatalogEnabled = true;
     settings.themeRemoteFavorites = [
       {
-        fullUrl: 'https://catalog.example/theme.sable.css',
+        fullUrl: 'https://catalog.example/theme.mrx.css',
         displayName: 'Theme',
         basename: 'theme',
       },

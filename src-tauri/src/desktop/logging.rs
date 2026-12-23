@@ -7,8 +7,8 @@ const ROTATED_LOG_COUNT: usize = 5;
 fn is_reviewed_verbose_target(target: &str) -> bool {
     target == "app_lib"
         || target.starts_with("app_lib::")
-        || target == "sable"
-        || target.starts_with("sable::")
+        || target == "maretrix"
+        || target.starts_with("maretrix::")
         || target == "tauri"
         || target.starts_with("tauri::")
         || target.starts_with("tauri_runtime_")
@@ -62,7 +62,7 @@ mod tests {
             "app_lib",
             "app_lib::desktop::diagnostics",
             "app_lib::network::loopback_http",
-            "sable",
+            "maretrix",
             "tauri",
             "tauri::manager",
             "tauri_runtime_cef",
@@ -95,7 +95,7 @@ mod tests {
             "webkit2gtk",
             "soup3",
             "taurine", // similar-looking prefixes must not match
-            "sablefish::module",
+            "maretrixfish::module",
         ] {
             for level in [log::Level::Info, log::Level::Debug, log::Level::Trace] {
                 assert!(!allowed(target, level), "{level} from {target} kept");

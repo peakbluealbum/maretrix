@@ -5,8 +5,8 @@ const CACHE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 export const PROFILE_CACHE_FRESH_MS = 10 * 60 * 1000;
 const MAX_CACHED_PROFILES = 1000;
 const MAX_SERIALIZED_LENGTH = 1_500_000;
-const CACHE_KEY_PREFIX = 'sable.userProfiles.v3.';
-const LEGACY_CACHE_KEY_PREFIXES = ['sable.userProfiles.v2.', 'sable.userProfiles.v1.'];
+const CACHE_KEY_PREFIX = 'maretrix.userProfiles.v3.';
+const LEGACY_CACHE_KEY_PREFIXES = ['maretrix.userProfiles.v2.', 'maretrix.userProfiles.v1.'];
 
 type PersistedProfileCache = {
   version: number;

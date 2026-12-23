@@ -134,7 +134,7 @@ export function SyncStatus({ mx }: SyncStatusProps) {
           level: current === SyncState.Error ? 'error' : 'warning',
           data: { previous },
         });
-        Sentry.metrics.count('sable.sync.degraded', 1, {
+        Sentry.metrics.count('maretrix.sync.degraded', 1, {
           attributes: { state: current },
         });
       }

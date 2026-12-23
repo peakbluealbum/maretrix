@@ -5,7 +5,7 @@ import { ensureLoopbackMedia } from '$generated/tauri/commands';
 import { clearLoopbackMediaUrlCache } from './useRenderableMediaUrl';
 
 // Keep in step with LOOPBACK_REBOUND_EVENT in src-tauri/src/network/media_protocol.rs.
-const LOOPBACK_REBOUND_EVENT = 'sable-media://loopback-rebound';
+const LOOPBACK_REBOUND_EVENT = 'maretrix-media://loopback-rebound';
 
 // iOS reclaims the listener's socket while suspended, so the native side rebinds onto a new
 // port and anything holding an older url has to re-resolve.

@@ -6,8 +6,8 @@ import {
 } from 'matrix-widget-api';
 import { EventType } from '$types/matrix-sdk';
 import {
-  MATRIX_SABLE_UNSTABLE_CAPABILITY_MEDIA_PROXY,
-  MATRIX_SABLE_UNSTABLE_CAPABILITY_THUMBNAILS,
+  MATRIX_MARETRIX_UNSTABLE_CAPABILITY_MEDIA_PROXY,
+  MATRIX_MARETRIX_UNSTABLE_CAPABILITY_THUMBNAILS,
 } from '$unstable/prefixes';
 
 export function getCallCapabilities(
@@ -26,8 +26,8 @@ export function getCallCapabilities(
   capabilities.add(MatrixCapabilities.MSC4157UpdateDelayedEvent);
   capabilities.add(MatrixCapabilities.MSC4407SendStickyEvent);
   capabilities.add(MatrixCapabilities.MSC4407ReceiveStickyEvent);
-  capabilities.add(MATRIX_SABLE_UNSTABLE_CAPABILITY_THUMBNAILS);
-  capabilities.add(MATRIX_SABLE_UNSTABLE_CAPABILITY_MEDIA_PROXY);
+  capabilities.add(MATRIX_MARETRIX_UNSTABLE_CAPABILITY_THUMBNAILS);
+  capabilities.add(MATRIX_MARETRIX_UNSTABLE_CAPABILITY_MEDIA_PROXY);
   capabilities.add(`org.matrix.msc2762.timeline:${roomId}`);
   capabilities.add(`org.matrix.msc2762.state:${roomId}`);
 

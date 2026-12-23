@@ -243,7 +243,7 @@ describe('useDeviceVerificationStatus', () => {
     });
 
     await waitFor(() => expect(result.current).toBe(VerificationStatus.Unverified));
-    expect(sentry.metrics.count).toHaveBeenCalledWith('sable.crypto.device_verification_lost', 1, {
+    expect(sentry.metrics.count).toHaveBeenCalledWith('maretrix.crypto.device_verification_lost', 1, {
       attributes: { own_device: true },
     });
   });

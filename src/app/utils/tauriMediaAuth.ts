@@ -58,7 +58,7 @@ export const initTauriMediaSession = (): Promise<void> => {
       void syncTauriMediaSession();
     };
     window.addEventListener('storage', sync);
-    window.addEventListener('sable-session-changed', sync);
+    window.addEventListener('maretrix-session-changed', sync);
     tauriMediaSessionListenersInstalled = true;
   }
 

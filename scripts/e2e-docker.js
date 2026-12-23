@@ -6,7 +6,7 @@ import { readFileSync } from 'fs';
 const { devDependencies } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url)));
 const version = devDependencies['@playwright/test'].replace(/^[^0-9]*/, '');
 const image = `mcr.microsoft.com/playwright:v${version}-noble`;
-const name = 'sable-e2e-browser';
+const name = 'maretrix-e2e-browser';
 const port = 3000;
 
 const waitForServer = () =>

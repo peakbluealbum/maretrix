@@ -64,7 +64,7 @@ import {
 import { CopyIcon } from '@phosphor-icons/react';
 import * as OptionsCss from './Options.css';
 import {
-  MATRIX_SABLE_UNSTABLE_FAVORITE_GIFS,
+  MATRIX_MARETRIX_UNSTABLE_FAVORITE_GIFS,
   MATRIX_UNSTABLE_PER_MESSAGE_PROFILE_PROPERTY_NAME,
 } from '$unstable/prefixes';
 import { useFavoriteGifs } from '$hooks/useFavoriteGifs';
@@ -302,14 +302,14 @@ const MessageFavoriteGifItem = as<
     if (!favorited) {
       setFavorited(true);
       await mx
-        .setAccountData(MATRIX_SABLE_UNSTABLE_FAVORITE_GIFS, {
+        .setAccountData(MATRIX_MARETRIX_UNSTABLE_FAVORITE_GIFS, {
           gifs: [...favoritedContent.gifs, favoriteGif],
         })
         .catch(() => setFavorited(false));
     } else {
       setFavorited(false);
       await mx
-        .setAccountData(MATRIX_SABLE_UNSTABLE_FAVORITE_GIFS, {
+        .setAccountData(MATRIX_MARETRIX_UNSTABLE_FAVORITE_GIFS, {
           gifs: favoritedContent.gifs.filter((v) => v.mediaUrl != url),
         })
         .catch(() => setFavorited(true));

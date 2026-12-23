@@ -59,7 +59,7 @@ import { useSpaceOptionally } from '$hooks/useSpace';
 import { ContainerColor } from '$styles/ContainerColor.css';
 import { useFlattenPowerTagMembers, useGetMemberPowerTag } from '$hooks/useMemberPowerTag';
 import { useRoomCreators } from '$hooks/useRoomCreators';
-import { useSableCosmetics } from '$hooks/useSableCosmetics';
+import { useMaretrixCosmetics } from '$hooks/useMaretrixCosmetics';
 import { formatCompactNumber } from '$utils/formatCompactNumber';
 import * as css from './MembersDrawer.css';
 import { SidebarResizer } from '$pages/client/sidebar/SidebarResizer';
@@ -140,7 +140,7 @@ function MemberItem({
   const avatarUrl = getAvatarUrl(mx, avatarMxcUrl, 128, useAuthentication);
 
   const presence = useUserPresence(member.userId);
-  const { color, font } = useSableCosmetics(member.userId, room);
+  const { color, font } = useMaretrixCosmetics(member.userId, room);
   const MemberAvatar = (
     <div
       style={{

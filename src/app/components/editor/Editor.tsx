@@ -56,8 +56,8 @@ type CustomEditorProps = {
 };
 
 /**
- * Visual shell for the Sable editor. Its interface is engine-neutral: callers
- * interact with a controller and Sable documents, never an editor engine state.
+ * Visual shell for the Maretrix editor. Its interface is engine-neutral: callers
+ * interact with a controller and Maretrix documents, never an editor engine state.
  */
 export const CustomEditor = forwardRef<HTMLDivElement, CustomEditorProps>(
   (

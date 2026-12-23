@@ -27,4 +27,4 @@ export const desktopUpdateLastCheckedAtom = atomWithLocalStorage<string | null>(
 );
 
 export const fakeDesktopUpdate = (): boolean =>
-  localStorage.getItem('sable_fake_desktop_update') === '1';
+  localStorage.getItem('maretrix_fake_desktop_update') === '1';

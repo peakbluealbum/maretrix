@@ -409,9 +409,9 @@ function ProfileExtended({ profile, userId }: Readonly<ProfileProps>) {
 
   // Keys we don't render here nor handle seperately but still need to exclude
   const EXCLUDED_KEYS = new Set([
-    prefix.MATRIX_SABLE_UNSTABLE_ANIMAL_IDENTITY_IS_CAT_PROPERTY_NAME,
-    prefix.MATRIX_SABLE_UNSTABLE_ANIMAL_IDENTITY_HAS_CAT_PROPERTY_NAME,
-    prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_PROPERTY_NAME,
+    prefix.MATRIX_MARETRIX_UNSTABLE_ANIMAL_IDENTITY_IS_CAT_PROPERTY_NAME,
+    prefix.MATRIX_MARETRIX_UNSTABLE_ANIMAL_IDENTITY_HAS_CAT_PROPERTY_NAME,
+    prefix.MATRIX_MARETRIX_UNSTABLE_NAME_COLOR_PROPERTY_NAME,
     LEGACY_WIRE_KEYS.profile.nameColor,
   ]);
 
@@ -473,7 +473,7 @@ function ProfileExtended({ profile, userId }: Readonly<ProfileProps>) {
           on_light: colorOnLight ?? legacyColor,
         });
       }
-      await handleSaveField(prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_PROPERTY_NAME, null);
+      await handleSaveField(prefix.MATRIX_MARETRIX_UNSTABLE_NAME_COLOR_PROPERTY_NAME, null);
       await handleSaveField(LEGACY_WIRE_KEYS.profile.nameColor, null);
     };
     migrate();
@@ -578,7 +578,7 @@ function ProfileExtended({ profile, userId }: Readonly<ProfileProps>) {
                 | MSC4440Bio
                 | undefined
             )?.['m.text']?.[0]?.body ||
-            (profile.extended?.[prefix.MATRIX_SABLE_UNSTABLE_PROFILE_BIOGRAPHY_PROPERTY_NAME] as
+            (profile.extended?.[prefix.MATRIX_MARETRIX_UNSTABLE_PROFILE_BIOGRAPHY_PROPERTY_NAME] as
               | string
               | undefined) ||
             (profile.extended?.[LEGACY_WIRE_KEYS.profile.bio] as string | undefined) ||
@@ -588,7 +588,7 @@ function ProfileExtended({ profile, userId }: Readonly<ProfileProps>) {
             profile.bio
           }
           onSave={(htmlBio, plainTextBio) => {
-            handleSaveField(prefix.MATRIX_SABLE_UNSTABLE_PROFILE_BIOGRAPHY_PROPERTY_NAME, htmlBio);
+            handleSaveField(prefix.MATRIX_MARETRIX_UNSTABLE_PROFILE_BIOGRAPHY_PROPERTY_NAME, htmlBio);
 
             // MSC4440
             handleSaveField(prefix.MATRIX_UNSTABLE_PROFILE_BIOGRAPHY_PROPERTY_NAME, {

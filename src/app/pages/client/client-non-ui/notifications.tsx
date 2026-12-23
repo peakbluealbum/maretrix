@@ -296,7 +296,7 @@ export function MessageNotifications() {
       const arrivalMs = notifyTimerMap.get(eventId);
       if (arrivalMs !== undefined) {
         Sentry.metrics.distribution(
-          'sable.notification.delivery_ms',
+          'maretrix.notification.delivery_ms',
           performance.now() - arrivalMs,
           {
             attributes: {
@@ -383,7 +383,7 @@ export function MessageNotifications() {
               silent: osPayload.options.silent ?? false,
               ...(soundOnNotification ? { sound: IOS_NOTIFICATION_SOUND } : {}),
               extra,
-              actionTypeId: 'sable-message',
+              actionTypeId: 'maretrix-message',
               group: 'matrix_messages',
             }).catch(() => {});
           } else {
@@ -737,8 +737,8 @@ export function NativeNotificationClickRouting() {
   return null;
 }
 
-const SABLE_MESSAGE_ACTION_TYPE = 'sable-message';
-const SABLE_REPLY_ACTION = 'sable-reply';
+const MARETRIX_MESSAGE_ACTION_TYPE = 'maretrix-message';
+const MARETRIX_REPLY_ACTION = 'maretrix-reply';
 
 export function NativeNotificationActionRouting() {
   const mx = useMatrixClient();
@@ -768,8 +768,8 @@ export function NativeNotificationActionRouting() {
     return registerNativeNotificationListener(async (api) => {
       await api.registerActionTypes([
         {
-          id: SABLE_MESSAGE_ACTION_TYPE,
-          actions: [{ id: SABLE_REPLY_ACTION, title: 'Reply', input: true }],
+          id: MARETRIX_MESSAGE_ACTION_TYPE,
+          actions: [{ id: MARETRIX_REPLY_ACTION, title: 'Reply', input: true }],
         },
       ]);
       return api.onAction(route);

@@ -31,7 +31,7 @@ import {
   RenderBody,
   ThumbnailContent,
   UnsupportedContent,
-  UploadedSableCssContent,
+  UploadedMaretrixCssContent,
   VideoContent,
 } from './message';
 import {
@@ -42,8 +42,8 @@ import {
   TweakPreviewUrlCard,
   youtubeUrl,
 } from './url-preview';
-import { isHttpsFullSableCssUrl } from '../theme/previewUrls';
-import { isSableCssAttachmentFileName } from '../theme/processThemeImport';
+import { isHttpsFullMaretrixCssUrl } from '../theme/previewUrls';
+import { isMaretrixCssAttachmentFileName } from '../theme/processThemeImport';
 import { Image, MediaControl, PersistedVolumeVideo } from './media';
 import { ImageViewer } from './image-viewer';
 import { PdfViewer } from './Pdf-viewer';
@@ -98,9 +98,9 @@ const getMediaType = (url: string) => {
   return null;
 };
 
-const isSableChatEmbedCandidate = (url: string): boolean =>
+const isMaretrixChatEmbedCandidate = (url: string): boolean =>
   /^https:\/\//i.test(url) &&
-  (/\.preview\.sable\.css(\?|#|$)/i.test(url) || isHttpsFullSableCssUrl(url));
+  (/\.preview\.mrx\.css(\?|#|$)/i.test(url) || isHttpsFullMaretrixCssUrl(url));
 
 const CAPTION_STYLE: CSSProperties = { marginTop: config.space.S200, maxWidth: '100%' };
 const TEXT_STYLE: CSSProperties = { maxWidth: '100%' };
@@ -132,7 +132,7 @@ function RenderMessageContentInternal({
 
   const [autoplayGifs] = useSetting(settingsAtom, 'autoplayGifs');
   const [captionPosition] = useSetting(settingsAtom, 'captionPosition');
-  const [themeChatSableWidgets] = useSetting(settingsAtom, 'themeChatSableWidgetsEnabled');
+  const [themeChatMaretrixWidgets] = useSetting(settingsAtom, 'themeChatMaretrixWidgetsEnabled');
   const [multiplePreviews] = useSetting(settingsAtom, 'multiplePreviews');
   const [externalGifAutoLoadEncrypted] = useSetting(settingsAtom, 'externalGifAutoLoadEncrypted');
   const externalGif = useMemo(
@@ -181,15 +181,15 @@ function RenderMessageContentInternal({
       );
       if (filteredUrls.length === 0) return undefined;
 
-      const themePreviewUrls = themeChatSableWidgets
+      const themePreviewUrls = themeChatMaretrixWidgets
         ? filteredUrls.filter(
-            (u) => /^https:\/\//i.test(u) && /\.preview\.sable\.css(\?|#|$)/i.test(u)
+            (u) => /^https:\/\//i.test(u) && /\.preview\.mrx\.css(\?|#|$)/i.test(u)
           )
         : [];
       const themeToRender = themePreviewUrls.filter((u) => /^https:\/\//i.test(u));
 
-      const tweakCandidateUrls = themeChatSableWidgets
-        ? filteredUrls.filter((u) => isHttpsFullSableCssUrl(u))
+      const tweakCandidateUrls = themeChatMaretrixWidgets
+        ? filteredUrls.filter((u) => isHttpsFullMaretrixCssUrl(u))
         : [];
 
       const analyzed = filteredUrls.map((url) => ({
@@ -212,7 +212,7 @@ function RenderMessageContentInternal({
             if (themeToRender.includes(url)) return null;
             if (tweakCandidateUrls.includes(url)) return null;
 
-            if (!themeChatSableWidgets && isSableChatEmbedCandidate(url)) return null;
+            if (!themeChatMaretrixWidgets && isMaretrixChatEmbedCandidate(url)) return null;
             if (clientUrlPreview && youtubeUrl(url)) {
               return <ClientPreview key={url} url={url} />;
             }
@@ -224,7 +224,7 @@ function RenderMessageContentInternal({
         </UrlPreviewHolder>
       );
     },
-    [multiplePreviews, themeChatSableWidgets, settingsLinkBaseUrl, clientUrlPreview, urlPreview, ts]
+    [multiplePreviews, themeChatMaretrixWidgets, settingsLinkBaseUrl, clientUrlPreview, urlPreview, ts]
   );
   const renderBundledPreviews = useCallback(
     (bundles: IPreviewUrlResponse[]) => (
@@ -243,7 +243,7 @@ function RenderMessageContentInternal({
   );
   const hasExternalGifMetadata = !!externalGif;
   const messageUrlsPreview =
-    !hasExternalGifMetadata && (urlPreview || themeChatSableWidgets)
+    !hasExternalGifMetadata && (urlPreview || themeChatMaretrixWidgets)
       ? renderUrlsPreview
       : undefined;
   const messageBundlePreview =
@@ -403,8 +403,8 @@ function RenderMessageContentInternal({
               />
             )}
           >
-            {themeChatSableWidgets && isSableCssAttachmentFileName(fileName) && (
-              <UploadedSableCssContent
+            {themeChatMaretrixWidgets && isMaretrixCssAttachmentFileName(fileName) && (
+              <UploadedMaretrixCssContent
                 body={fileName}
                 mimeType={mimeType}
                 url={url}

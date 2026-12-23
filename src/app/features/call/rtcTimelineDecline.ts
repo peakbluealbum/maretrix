@@ -30,7 +30,7 @@ export const parseRtcDeclineFromTimelineEvent = async (
   if (event.isEncrypted()) {
     const decrypted = await decryptRtcTimelineEvent(event, mx);
     if (!decrypted?.content || !decrypted.type) {
-      Sentry.metrics.count('sable.call.signal.decrypt_timeout', 1);
+      Sentry.metrics.count('maretrix.call.signal.decrypt_timeout', 1);
       return undefined;
     }
     eventType = decrypted.type;

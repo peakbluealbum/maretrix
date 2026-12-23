@@ -147,14 +147,14 @@ export const useCallStart = (dm = false) => {
         debugLog.error('call', 'Failed to start call: no embed container', {
           roomId: room.roomId,
         });
-        Sentry.metrics.count('sable.call.start.error', 1, {
+        Sentry.metrics.count('maretrix.call.start.error', 1, {
           attributes: { reason: 'no_container' },
         });
         throw new Error('Failed to start call, No embed container element found!');
       }
       try {
         debugLog.info('call', 'Starting call', { roomId: room.roomId, dm });
-        Sentry.metrics.count('sable.call.start.attempt', 1, {
+        Sentry.metrics.count('maretrix.call.start.attempt', 1, {
           attributes: { dm: String(dm) },
         });
         setCallEmbedStartError(null);
@@ -174,7 +174,7 @@ export const useCallStart = (dm = false) => {
           roomId: room.roomId,
           error: err instanceof Error ? err.message : String(err),
         });
-        Sentry.metrics.count('sable.call.start.error', 1, {
+        Sentry.metrics.count('maretrix.call.start.error', 1, {
           attributes: { reason: 'embed_create_failed' },
         });
         throw err;

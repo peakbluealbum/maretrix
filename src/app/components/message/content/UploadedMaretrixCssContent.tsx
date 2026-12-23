@@ -19,8 +19,8 @@ import {
   type ThemeRemoteTweakFavorite,
 } from '$state/settings';
 import {
-  processUploadedSableCssAttachment,
-  type ProcessedUploadedSableCss,
+  processUploadedMaretrixCssAttachment,
+  type ProcessedUploadedMaretrixCss,
 } from '../../../theme/processThemeImport';
 import { isThirdPartyThemeUrl } from '../../../theme/themeApproval';
 import {
@@ -34,9 +34,9 @@ import {
 } from '../../../theme/themeLibrary';
 import { decryptFile, downloadEncryptedMedia, downloadMedia, mxcUrlToHttp } from '$utils/matrix';
 
-const MAX_SABLE_CSS_ATTACHMENT_BYTES = 1024 * 1024;
+const MAX_MARETRIX_CSS_ATTACHMENT_BYTES = 1024 * 1024;
 
-type UploadedSableCssContentProps = {
+type UploadedMaretrixCssContentProps = {
   body: string;
   mimeType: string;
   url: string;
@@ -44,7 +44,7 @@ type UploadedSableCssContentProps = {
   encInfo?: EncryptedAttachmentInfo;
 };
 
-type SuccessfulUpload = Extract<ProcessedUploadedSableCss, { ok: true }>;
+type SuccessfulUpload = Extract<ProcessedUploadedMaretrixCss, { ok: true }>;
 
 function UploadedTweakCard({ data }: { data: Extract<SuccessfulUpload, { role: 'tweak' }> }) {
   const patchSettings = usePatchSettings();
@@ -53,7 +53,7 @@ function UploadedTweakCard({ data }: { data: Extract<SuccessfulUpload, { role: '
   const isFavorite = favorites.some((favorite) => favorite.fullUrl === data.fullUrl);
   const isEnabled = enabledUrls.includes(data.fullUrl);
   const scopeClass = useMemo(
-    () => `sable-uploaded-tweak--${data.basename.replace(/[^a-zA-Z0-9_-]/g, '-')}`,
+    () => `maretrix-uploaded-tweak--${data.basename.replace(/[^a-zA-Z0-9_-]/g, '-')}`,
     [data.basename]
   );
   const styleBlock = useMemo(
@@ -311,19 +311,19 @@ function UploadedThemeCard({ data }: { data: Extract<SuccessfulUpload, { role: '
   );
 }
 
-export function UploadedSableCssContent({
+export function UploadedMaretrixCssContent({
   body,
   mimeType,
   url,
   size,
   encInfo,
-}: UploadedSableCssContentProps) {
+}: UploadedMaretrixCssContentProps) {
   const mx = useMatrixClient();
   const useAuthentication = useMediaAuthentication();
 
   const [loadState, load] = useAsyncCallback(
     useCallback(async (): Promise<SuccessfulUpload> => {
-      if (typeof size === 'number' && size > MAX_SABLE_CSS_ATTACHMENT_BYTES) {
+      if (typeof size === 'number' && size > MAX_MARETRIX_CSS_ATTACHMENT_BYTES) {
         throw new Error('Theme CSS attachments must be 1 MiB or smaller.');
       }
       const mediaUrl = mxcUrlToHttp(mx, url, useAuthentication);
@@ -333,10 +333,10 @@ export function UploadedSableCssContent({
             decryptFile(encrypted, mimeType, encInfo)
           )
         : await downloadMedia(mediaUrl);
-      if (blob.size > MAX_SABLE_CSS_ATTACHMENT_BYTES) {
+      if (blob.size > MAX_MARETRIX_CSS_ATTACHMENT_BYTES) {
         throw new Error('Theme CSS attachments must be 1 MiB or smaller.');
       }
-      const result = await processUploadedSableCssAttachment(
+      const result = await processUploadedMaretrixCssAttachment(
         await blob.text(),
         body,
         `${url}\n${JSON.stringify(encInfo ?? null)}`

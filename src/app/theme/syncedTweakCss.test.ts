@@ -23,13 +23,13 @@ describe('synced local tweak CSS', () => {
     await expect(
       hydrateSyncedLocalTweakCss([
         {
-          fullUrl: 'sable-import://tweak/one/full.sable.css',
+          fullUrl: 'maretrix-import://tweak/one/full.mrx.css',
           displayName: 'One',
           basename: 'one',
           cssText: 'a {}',
         },
         {
-          fullUrl: 'https://example.test/tweak.sable.css',
+          fullUrl: 'https://example.test/tweak.mrx.css',
           displayName: 'Remote',
           basename: 'remote',
           cssText: 'b {}',
@@ -42,7 +42,7 @@ describe('synced local tweak CSS', () => {
   it('provides embedded CSS as a deterministic local-listing fallback only', () => {
     expect(
       getEmbeddedLocalTweakCss({
-        fullUrl: 'sable-import://tweak/one/full.sable.css',
+        fullUrl: 'maretrix-import://tweak/one/full.mrx.css',
         displayName: 'One',
         basename: 'one',
         cssText: 'a {}',
@@ -50,7 +50,7 @@ describe('synced local tweak CSS', () => {
     ).toBe('a {}');
     expect(
       getEmbeddedLocalTweakCss({
-        fullUrl: 'https://example.test/tweak.sable.css',
+        fullUrl: 'https://example.test/tweak.mrx.css',
         displayName: 'Remote',
         basename: 'remote',
         cssText: 'b {}',
@@ -60,7 +60,7 @@ describe('synced local tweak CSS', () => {
 
   it('resolves embedded local CSS for saved-tweak rendering when cache reads and writes fail', async () => {
     const favorite = {
-      fullUrl: 'sable-import://tweak/one/full.sable.css',
+      fullUrl: 'maretrix-import://tweak/one/full.mrx.css',
       displayName: 'One',
       basename: 'one',
       cssText: 'a {}',
@@ -76,7 +76,7 @@ describe('synced local tweak CSS', () => {
     const callsBefore = getCachedThemeCss.mock.calls.length;
     await expect(
       resolveSavedTweakCss({
-        fullUrl: 'sable-import://tweak/one/full.sable.css',
+        fullUrl: 'maretrix-import://tweak/one/full.mrx.css',
         displayName: 'One',
         basename: 'one',
         cssText: 'new {}',

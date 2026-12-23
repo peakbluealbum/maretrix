@@ -601,7 +601,7 @@ mod tests {
 
         use super::*;
 
-        const USER: &str = "@sable:example.org";
+        const USER: &str = "@maretrix:example.org";
 
         async fn machine(device: &str) -> OlmMachine {
             let user = UserId::parse(USER).unwrap();

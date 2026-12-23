@@ -149,7 +149,7 @@ export function DirectDMsList() {
     if (recentDMs.length > 0 && !firstReadyRef.current) {
       firstReadyRef.current = true;
       Sentry.metrics.distribution(
-        'sable.roomlist.time_to_ready_ms',
+        'maretrix.roomlist.time_to_ready_ms',
         performance.now() - mountTimeRef.current
       );
     }

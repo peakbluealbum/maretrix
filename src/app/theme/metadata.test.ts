@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { ThemeKind } from '$hooks/useTheme';
 
 import {
-  getSableCssPackageKind,
-  parseSableThemeMetadata,
-  parseSableTweakMetadata,
+  getMaretrixCssPackageKind,
+  parseMaretrixThemeMetadata,
+  parseMaretrixTweakMetadata,
 } from './metadata';
 
-describe('parseSableThemeMetadata', () => {
+describe('parseMaretrixThemeMetadata', () => {
   it('reads @sable-theme from a block after an earlier license comment', () => {
     const css = `/* MIT license
  * blah
@@ -21,7 +21,7 @@ kind: light
 */
 :root {}
 `;
-    const meta = parseSableThemeMetadata(css);
+    const meta = parseMaretrixThemeMetadata(css);
     expect(meta.id).toBe('foo');
     expect(meta.name).toBe('Bar Theme');
     expect(meta.kind).toBe(ThemeKind.Light);
@@ -29,14 +29,14 @@ kind: light
 
   it('returns empty when only a non-metadata comment exists', () => {
     const css = `/* just a license */`;
-    expect(parseSableThemeMetadata(css)).toEqual({});
+    expect(parseMaretrixThemeMetadata(css)).toEqual({});
   });
 });
 
-describe('getSableCssPackageKind', () => {
+describe('getMaretrixCssPackageKind', () => {
   it('detects tweak before theme when tweak block appears first', () => {
     expect(
-      getSableCssPackageKind(`/*
+      getMaretrixCssPackageKind(`/*
 @sable-tweak
 id: x
 */
@@ -46,7 +46,7 @@ id: x
 
   it('detects theme when only @sable-theme is present', () => {
     expect(
-      getSableCssPackageKind(`/*
+      getMaretrixCssPackageKind(`/*
 @sable-theme
 id: dark
 */
@@ -55,23 +55,23 @@ id: dark
   });
 
   it('returns unknown when no markers', () => {
-    expect(getSableCssPackageKind('/* license only */')).toBe('unknown');
+    expect(getMaretrixCssPackageKind('/* license only */')).toBe('unknown');
   });
 });
 
-describe('parseSableTweakMetadata', () => {
+describe('parseMaretrixTweakMetadata', () => {
   it('reads description from @sable-tweak block', () => {
     const css = `/*
 @sable-tweak
 id: rounded
 name: Softer corners
 description: Adjusts shadow depth.
-author: Sable
+author: Maretrix
 tags: demo, layout
 */
-body.sable-remote-theme {}
+body.maretrix-remote-theme {}
 `;
-    const meta = parseSableTweakMetadata(css);
+    const meta = parseMaretrixTweakMetadata(css);
     expect(meta.id).toBe('rounded');
     expect(meta.name).toBe('Softer corners');
     expect(meta.description).toBe('Adjusts shadow depth.');

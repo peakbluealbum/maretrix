@@ -200,7 +200,7 @@ describe('SlidingSyncSidebarCache', () => {
   it('heals a cached invite_state on hydrate when required_state shows join', async () => {
     // Simulate a cache corrupted by an older build: persist invite_state
     // alongside a join membership by writing storage directly.
-    const key = `sable.slidingSyncSidebarCache.${encodeURIComponent(userId)}`;
+    const key = `maretrix.slidingSyncSidebarCache.${encodeURIComponent(userId)}`;
     localStorage.setItem(
       key,
       JSON.stringify({

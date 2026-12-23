@@ -223,22 +223,22 @@ describe('useRenderableMediaUrl', () => {
 
     await waitFor(() => expect(result.current).toBe(LOOPBACK_URL));
     expect(tauriApi.invoke).toHaveBeenCalledWith('prepare_loopback_media', {
-      url: `sable-media://${rawAuthUrl}&__sable_media_cache=3&__sable_media_session=anonymous`,
+      url: `maretrix-media://${rawAuthUrl}&__maretrix_media_cache=3&__maretrix_media_session=anonymous`,
     });
-    expect(tauriApi.convertFileSrc).toHaveBeenCalledWith(rawAuthUrl, 'sable-media');
+    expect(tauriApi.convertFileSrc).toHaveBeenCalledWith(rawAuthUrl, 'maretrix-media');
   });
 
-  it('passes through already-rewritten sable-media:// URLs under Tauri', async () => {
+  it('passes through already-rewritten maretrix-media:// URLs under Tauri', async () => {
     tauriApi.isTauri.mockReturnValue(true);
     const { useRenderableMediaUrl } = await import('./useRenderableMediaUrl');
 
     const rewrittenUrl =
-      'sable-media://https://matrix.example.org/_matrix/client/v1/media/thumbnail/example.org/abc123';
+      'maretrix-media://https://matrix.example.org/_matrix/client/v1/media/thumbnail/example.org/abc123';
     const { result } = renderHook(() => useRenderableMediaUrl(rewrittenUrl));
 
     await waitFor(() => expect(result.current).toBe(LOOPBACK_URL));
     expect(tauriApi.invoke).toHaveBeenCalledWith('prepare_loopback_media', {
-      url: `${rewrittenUrl}?__sable_media_cache=3&__sable_media_session=anonymous`,
+      url: `${rewrittenUrl}?__maretrix_media_cache=3&__maretrix_media_session=anonymous`,
     });
     expect(tauriApi.convertFileSrc).not.toHaveBeenCalled();
   });
@@ -288,7 +288,7 @@ describe('useRenderableMediaUrl', () => {
       await import('./useRenderableMediaUrl');
 
     const rawUrl =
-      'sable-media://https://matrix.example.org/_matrix/client/v1/media/thumbnail/example.org/abc123';
+      'maretrix-media://https://matrix.example.org/_matrix/client/v1/media/thumbnail/example.org/abc123';
     const { result } = renderHook(() => useRenderableMediaUrl(rawUrl));
 
     await waitFor(() => expect(result.current).toBe('http://127.0.0.1:45678/capability-old-token'));
@@ -320,7 +320,7 @@ describe('useRenderableMediaUrl', () => {
     const { useRenderableMediaSource } = await import('./useRenderableMediaUrl');
 
     const rawUrl =
-      'sable-media://https://matrix.example.org/_matrix/client/v1/media/thumbnail/example.org/abc123';
+      'maretrix-media://https://matrix.example.org/_matrix/client/v1/media/thumbnail/example.org/abc123';
     const { result } = renderHook(() => useRenderableMediaSource(rawUrl));
 
     expect(result.current).toBeUndefined();
@@ -354,7 +354,7 @@ describe('useRenderableMediaUrl', () => {
 
       const { result } = renderHook(() => useRenderableMediaUrl(RAW));
 
-      expect(result.current).toContain('sable-media://');
+      expect(result.current).toContain('maretrix-media://');
       expect(result.current).not.toContain('127.0.0.1');
       expect(tauriApi.invoke).not.toHaveBeenCalled();
     });
@@ -380,7 +380,7 @@ describe('useRenderableMediaUrl', () => {
 
   describe('useAvatarMediaSource', () => {
     const RAW_URL =
-      'sable-media://https://matrix.example.org/_matrix/client/v1/media/thumbnail/example.org/abc123';
+      'maretrix-media://https://matrix.example.org/_matrix/client/v1/media/thumbnail/example.org/abc123';
     const imageProbes: HTMLImageElement[] = [];
 
     beforeEach(() => {
@@ -431,7 +431,7 @@ describe('useRenderableMediaUrl', () => {
       expect(result.current.error).toBe(false);
       expect(tauriApi.invoke).toHaveBeenCalledTimes(2);
       const retryUrl = tauriApi.invoke.mock.calls[1]?.[1].url ?? '';
-      expect(retryUrl).toContain('__sable_media_retry=1');
+      expect(retryUrl).toContain('__maretrix_media_retry=1');
       vi.useRealTimers();
     });
 

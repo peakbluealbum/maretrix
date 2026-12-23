@@ -18,6 +18,6 @@ describe('getTileUrl', () => {
 
   it('keeps the leaflet placeholders unencoded behind the native scheme', () => {
     hoistedIsTauri.mockReturnValue(true);
-    expect(getTileUrl()).toBe('sable-tiles://localhost/{z}/{x}/{y}.png');
+    expect(getTileUrl()).toBe('maretrix-tiles://localhost/{z}/{x}/{y}.png');
   });
 });

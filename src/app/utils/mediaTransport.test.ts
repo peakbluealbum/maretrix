@@ -102,7 +102,7 @@ describe('fetchMediaBlob', () => {
         ])
       );
       localStorage.setItem('matrixActiveSession', '@bob:example.org');
-      window.dispatchEvent(new Event('sable-session-changed'));
+      window.dispatchEvent(new Event('maretrix-session-changed'));
 
       const bobBlob = new Blob(['bob'], { type: 'image/png' });
       vi.mocked(fetch).mockResolvedValueOnce(new Response(bobBlob, { status: 200 }));
@@ -553,7 +553,7 @@ describe('fetchMediaBlob', () => {
       const { fetchMediaBlob } = await import('./mediaTransport');
       const canonical =
         'https://matrix.example.org/_matrix/client/v1/media/thumbnail/example.org/abc123?width=96';
-      const retried = `${canonical}&__sable_media_retry=2`;
+      const retried = `${canonical}&__maretrix_media_retry=2`;
 
       localStorage.setItem(
         'matrixSessions',
@@ -597,8 +597,8 @@ describe('getStableMediaCacheKeyFragment', () => {
     const { getStableMediaCacheKeyFragment } = await import('./mediaTransport');
 
     const expected = getStableMediaCacheKeyFragment(CANONICAL);
-    expect(getStableMediaCacheKeyFragment(`${CANONICAL}&__sable_media_retry=2`)).toBe(expected);
-    expect(getStableMediaCacheKeyFragment(`${CANONICAL}#__sable_media_retry=2`)).toBe(expected);
+    expect(getStableMediaCacheKeyFragment(`${CANONICAL}&__maretrix_media_retry=2`)).toBe(expected);
+    expect(getStableMediaCacheKeyFragment(`${CANONICAL}#__maretrix_media_retry=2`)).toBe(expected);
   });
 
   it('still separates different media and different thumbnail sizes', async () => {
@@ -615,8 +615,8 @@ describe('getStableMediaCacheKeyFragment', () => {
 
 describe('fetchMediaBlob with Tauri protocol URLs', () => {
   const INNER = 'https://matrix.example.org/_matrix/client/v1/media/download/example.org/abc123';
-  const WRAPPED = `sable-media://localhost/${encodeURIComponent(INNER)}?__sable_media_cache=3&__sable_media_session=%40alice%3Aexample.org`;
-  const WRAPPED_WINDOWS = `http://sable-media.localhost/${encodeURIComponent(INNER)}?__sable_media_cache=3`;
+  const WRAPPED = `maretrix-media://localhost/${encodeURIComponent(INNER)}?__maretrix_media_cache=3&__maretrix_media_session=%40alice%3Aexample.org`;
+  const WRAPPED_WINDOWS = `http://maretrix-media.localhost/${encodeURIComponent(INNER)}?__maretrix_media_cache=3`;
 
   beforeEach(() => {
     vi.resetModules();
@@ -677,7 +677,7 @@ describe('fetchMediaBlob with Tauri protocol URLs', () => {
 describe('fetchMediaBlob for encrypted attachments', () => {
   const INNER =
     'https://matrix.example.org/_matrix/client/v1/media/download/example.org/encrypted01';
-  const WRAPPED = `sable-media://localhost/${encodeURIComponent(INNER)}?__sable_media_cache=3`;
+  const WRAPPED = `maretrix-media://localhost/${encodeURIComponent(INNER)}?__maretrix_media_cache=3`;
 
   beforeEach(() => {
     vi.resetModules();

@@ -24,10 +24,10 @@ fn main() {
                 .and_then(|v| v.as_str())
                 .map(String::from)
         })
-        .unwrap_or_else(|| "Sable".into());
+        .unwrap_or_else(|| "Maretrix".into());
 
     let full_name = if matches!(
-        std::env::var("SABLE_BUILD_FLAVOR").ok().as_deref(),
+        std::env::var("MARETRIX_BUILD_FLAVOR").ok().as_deref(),
         Some("dev" | "nightly")
     ) {
         format!("{} Nightly", base)
@@ -35,12 +35,12 @@ fn main() {
         base.clone()
     };
 
-    println!("cargo:rustc-env=SABLE_PRODUCT_NAME={}", base);
+    println!("cargo:rustc-env=MARETRIX_PRODUCT_NAME={}", base);
     println!(
         "cargo:rustc-env=TAURI_CONFIG={{\"productName\":\"{}\"}}",
         full_name
     );
-    println!("cargo:rerun-if-env-changed=SABLE_BUILD_FLAVOR");
+    println!("cargo:rerun-if-env-changed=MARETRIX_BUILD_FLAVOR");
     // Find libcef.so next to the binary (CEF ships it there).
     if std::env::var_os("CARGO_FEATURE_CEF").is_some()
         && std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("linux")

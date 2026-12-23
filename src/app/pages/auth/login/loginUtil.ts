@@ -91,7 +91,7 @@ export const login = async (
 
       if (err) {
         span.setAttribute('auth.error', err.errcode ?? 'unknown');
-        Sentry.metrics.count('sable.auth.login_failed', 1, {
+        Sentry.metrics.count('maretrix.auth.login_failed', 1, {
           attributes: { errcode: err.errcode ?? 'unknown' },
         });
         if (err.httpStatus === 400) {
