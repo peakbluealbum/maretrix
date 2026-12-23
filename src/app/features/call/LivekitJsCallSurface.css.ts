@@ -46,7 +46,7 @@ globalStyle(
 );
 
 globalStyle(`${surface} .lk-participant-tile[data-lk-speaking='true']`, {
-  boxShadow: 'inset 0 0 0 2px var(--sable-primary-main, #7aa2ff)',
+  boxShadow: 'inset 0 0 0 2px var(--mrx-primary-main, #7aa2ff)',
 });
 
 globalStyle(`${surface} .lk-participant-placeholder`, {
@@ -187,7 +187,7 @@ globalStyle(`${surface} .lk-button:hover:not(:disabled)`, {
 });
 
 globalStyle(`${surface} .lk-button:focus-visible`, {
-  outline: `2px solid var(--sable-primary-main, #7aa2ff)`,
+  outline: `2px solid var(--mrx-primary-main, #7aa2ff)`,
   outlineOffset: 2,
 });
 
@@ -285,7 +285,7 @@ export const AudioParticipant = style({
   transition: 'border-color 120ms ease',
   selectors: {
     '&[data-lk-speaking="true"]': {
-      borderColor: 'var(--sable-primary-main, #7aa2ff)',
+      borderColor: 'var(--mrx-primary-main, #7aa2ff)',
     },
   },
 });

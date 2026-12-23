@@ -146,8 +146,8 @@ function CatalogTweakCard({
       style={{
         padding: toRem(12),
         borderRadius: config.radii.R300,
-        border: `${toRem(1)} solid var(--sable-surface-container-line)`,
-        background: 'var(--sable-surface-container)',
+        border: `${toRem(1)} solid var(--mrx-surface-container-line)`,
+        background: 'var(--mrx-surface-container)',
       }}
     >
       <Box direction="Row" alignItems="Start" justifyContent="SpaceBetween" gap="200">
@@ -1490,7 +1490,7 @@ export function ThemeCatalogSettings({ mode, onBrowseOpenChange }: ThemeCatalogS
                     </Box>
                   )}
                   {catalogQuery.isError && (
-                    <Text size="T300" style={{ color: 'var(--sable-crit-main)' }}>
+                    <Text size="T300" style={{ color: 'var(--mrx-crit-main)' }}>
                       {catalogQuery.error?.message ?? 'Failed to load catalog'}
                     </Text>
                   )}

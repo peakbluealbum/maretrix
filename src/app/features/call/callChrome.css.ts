@@ -71,7 +71,7 @@ export const controlButton = style({
       background: color.Critical.ContainerHover,
     },
     '&:focus-visible': {
-      outline: `2px solid var(--sable-primary-main, #7aa2ff)`,
+      outline: `2px solid var(--mrx-primary-main, #7aa2ff)`,
       outlineOffset: '2px',
     },
     '&:disabled': {

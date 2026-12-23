@@ -1,5 +1,7 @@
 const DB_NAME = 'sable-theme-cache';
 import { fetch } from '$utils/fetch';
+
+import { hasLegacyThemeNamespace, migrateThemeCssNamespace } from './themeCssNamespace';
 const DB_VERSION = 1;
 const STORE = 'themes';
 const UPDATE_CHANNEL = 'sable-theme-cache-updates';
@@ -134,7 +136,17 @@ async function writeCachedThemeEntry(entry: CachedThemeEntry): Promise<void> {
 }
 
 export async function getCachedThemeCss(url: string): Promise<string | undefined> {
-  return (await getCachedThemeEntry(url))?.cssText;
+  const entry = await getCachedThemeEntry(url);
+  if (!entry?.cssText) return entry?.cssText;
+  if (!hasLegacyThemeNamespace(entry.cssText)) return entry.cssText;
+  // One-time saved-theme migration (1.2.0 de-Sable): the legacy Sable
+  // namespace becomes `--mrx-*`. The rewritten text is persisted so the
+  // migration runs once per theme. contentHash is deliberately left as-is:
+  // it hashes the source text fetched from the network and revalidation
+  // compares against that, so keeping it avoids false "updated" churn.
+  const migrated = migrateThemeCssNamespace(entry.cssText);
+  writeCachedThemeEntry({ ...entry, cssText: migrated }).catch(() => undefined);
+  return migrated;
 }
 
 export async function putCachedThemeCss(url: string, cssText: string): Promise<void> {

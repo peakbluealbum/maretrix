@@ -97,7 +97,7 @@ describe('android edge-to-edge inset contract', () => {
 
     expect(indexCss).toContain('@media (display-mode: standalone)');
     expect(indexCss).toContain('@supports (-webkit-touch-callout: none)');
-    expect(indexCss).toContain('var(--sable-ios-pwa-viewport-height, 100dvh)');
+    expect(indexCss).toContain('var(--mrx-ios-pwa-viewport-height, 100dvh)');
     expect(indexTsx).toContain('installIosPwaViewportHeight();');
     expect(iosPwaViewport).toContain("window.matchMedia('(display-mode: standalone)').matches");
     expect(iosPwaViewport).toContain('viewport.height + viewport.offsetTop');
@@ -124,13 +124,13 @@ describe('android edge-to-edge inset contract', () => {
     const roomViewTypingStyles = readWorkspaceFile('src/app/features/room/RoomViewTyping.css.ts');
     const threadDrawerStyles = readWorkspaceFile('src/app/features/room/ThreadDrawer.css.ts');
 
-    expect(indexCss).not.toContain('--sable-inset-top');
-    expect(indexCss).not.toContain('--sable-inset-bottom');
-    expect(pageStyles).not.toContain('--sable-inset-');
-    expect(sidebarStyles).not.toContain('--sable-inset-');
-    expect(roomView).not.toContain('--sable-inset-');
-    expect(roomViewTypingStyles).not.toContain('--sable-inset-');
-    expect(threadDrawerStyles).not.toContain('--sable-inset-');
+    expect(indexCss).not.toContain('--mrx-inset-top');
+    expect(indexCss).not.toContain('--mrx-inset-bottom');
+    expect(pageStyles).not.toContain('--mrx-inset-');
+    expect(sidebarStyles).not.toContain('--mrx-inset-');
+    expect(roomView).not.toContain('--mrx-inset-');
+    expect(roomViewTypingStyles).not.toContain('--mrx-inset-');
+    expect(threadDrawerStyles).not.toContain('--mrx-inset-');
   });
 
   it('keeps web banners viewport-anchored', () => {

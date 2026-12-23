@@ -370,7 +370,7 @@ function RoomBannerEdit({ bannerURI, permissions }: Readonly<ProfileProps>) {
             width: '100%',
             borderRadius: config.radii.R400,
             overflow: 'hidden',
-            backgroundColor: 'var(--sable-surface-container)',
+            backgroundColor: 'var(--mrx-surface-container)',
             position: 'relative',
             display: 'flex',
             alignItems: 'center',

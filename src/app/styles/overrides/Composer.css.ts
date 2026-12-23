@@ -18,7 +18,7 @@ globalStyle(
     backgroundColor: 'transparent',
     boxShadow: 'none',
     padding: '0 !important',
-    color: 'var(--sable-primary-on-container)',
+    color: 'var(--mrx-primary-on-container)',
   }
 );
 
@@ -26,7 +26,7 @@ globalStyle(`${floatingEditor} ${floatingToolbar} button`, {
   borderRadius: '20px',
   backgroundColor: 'transparent',
   border: 'none',
-  color: 'var(--sable-sec-on-container)',
+  color: 'var(--mrx-sec-on-container)',
   padding: '8px',
   cursor: 'pointer',
 });
@@ -36,6 +36,6 @@ globalStyle(`${floatingEditor} ${floatingToolbar} button *`, {
 });
 
 globalStyle(`${floatingEditor} ${floatingToolbar} button:hover`, {
-  backgroundColor: 'var(--sable-surface-container-hover)',
-  color: 'var(--sable-primary-main)',
+  backgroundColor: 'var(--mrx-surface-container-hover)',
+  color: 'var(--mrx-primary-main)',
 });

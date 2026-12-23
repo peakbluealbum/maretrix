@@ -19,7 +19,7 @@ globalStyle(`body ${messageList} [data-message-id]`, {
 });
 
 globalStyle(`body ${messageList} [data-message-id]:hover`, {
-  backgroundColor: 'var(--sable-surface-container-hover) !important',
+  backgroundColor: 'var(--mrx-surface-container-hover) !important',
 });
 
 export const ThreadDrawerHeader = style({

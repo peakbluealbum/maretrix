@@ -86,8 +86,8 @@ export function ThemePreviewCard({
       style={{
         padding: toRem(12),
         borderRadius: config.radii.R300,
-        border: `${toRem(1)} solid var(--sable-surface-container-line)`,
-        background: 'var(--sable-surface-container)',
+        border: `${toRem(1)} solid var(--mrx-surface-container-line)`,
+        background: 'var(--mrx-surface-container)',
         width: '100%',
         maxWidth: '100%',
       }}
@@ -113,7 +113,7 @@ export function ThemePreviewCard({
                       ref={triggerRef}
                       aria-label="Third-party theme"
                       style={{
-                        color: 'var(--sable-warn-on-container)',
+                        color: 'var(--mrx-warn-on-container)',
                         flexShrink: 0,
                         display: 'inline-flex',
                       }}
@@ -205,11 +205,11 @@ export function ThemePreviewCard({
             style={{
               padding: toRem(12),
               borderRadius: config.radii.R300,
-              background: 'var(--sable-bg-container)',
-              border: `${toRem(1)} solid var(--sable-surface-container-line)`,
+              background: 'var(--mrx-bg-container)',
+              border: `${toRem(1)} solid var(--mrx-surface-container-line)`,
             }}
           >
-            <Text size="T300" style={{ color: 'var(--sable-bg-on-container)' }}>
+            <Text size="T300" style={{ color: 'var(--mrx-bg-on-container)' }}>
               Sample text
             </Text>
             <Box direction="Row" gap="200" wrap="Wrap">
@@ -219,8 +219,8 @@ export function ThemePreviewCard({
                   alignItems: 'center',
                   padding: `${toRem(6)} ${toRem(12)}`,
                   borderRadius: config.radii.Pill,
-                  background: 'var(--sable-primary-main)',
-                  color: 'var(--sable-primary-on-main)',
+                  background: 'var(--mrx-primary-main)',
+                  color: 'var(--mrx-primary-on-main)',
                   fontSize: toRem(12),
                   fontWeight: 500,
                 }}
@@ -233,8 +233,8 @@ export function ThemePreviewCard({
                   alignItems: 'center',
                   padding: `${toRem(6)} ${toRem(12)}`,
                   borderRadius: config.radii.Pill,
-                  background: 'var(--sable-surface-container)',
-                  color: 'var(--sable-surface-on-container)',
+                  background: 'var(--mrx-surface-container)',
+                  color: 'var(--mrx-surface-on-container)',
                   fontSize: toRem(12),
                 }}
               >

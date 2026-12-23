@@ -168,7 +168,7 @@ export function SystemBarShell({ children, onPortalContainerChange }: SystemBarS
       <SystemBarStrip
         edge="top"
         size={safeAreaTop}
-        background={topColor ?? 'var(--sable-bg-container)'}
+        background={topColor ?? 'var(--mrx-bg-container)'}
         stripRef={topStripRef}
       />
 
@@ -203,7 +203,7 @@ export function SystemBarShell({ children, onPortalContainerChange }: SystemBarS
         <SystemBarStrip
           edge="bottom"
           size={tauriOs === 'ios' ? iosBottomInset : safeAreaBottom}
-          background={bottomColor ?? 'var(--sable-surface-container)'}
+          background={bottomColor ?? 'var(--mrx-surface-container)'}
           stripRef={bottomStripRef}
           transition={tauriOs === 'ios' ? 'height 0.25s ease-out' : undefined}
         />

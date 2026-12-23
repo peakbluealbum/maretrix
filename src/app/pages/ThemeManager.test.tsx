@@ -148,13 +148,18 @@ describe('ThemeManager', () => {
       </AuthRouteThemeManager>
     );
 
+    // Legacy Sable saved theme CSS is migrated to `--mrx-*` on load.
     await waitFor(() =>
-      expect(document.getElementById('sable-remote-theme-style')).toHaveTextContent('red')
+      expect(document.getElementById('sable-remote-theme-style')).toHaveTextContent(
+        '--mrx-primary-main: red'
+      )
     );
     cachedCss = 'body { --sable-primary-main: blue; }';
     cacheUpdateListener?.({ url: themeUrl, contentHash: 'new-hash' });
     await waitFor(() =>
-      expect(document.getElementById('sable-remote-theme-style')).toHaveTextContent('blue')
+      expect(document.getElementById('sable-remote-theme-style')).toHaveTextContent(
+        '--mrx-primary-main: blue'
+      )
     );
   });
 

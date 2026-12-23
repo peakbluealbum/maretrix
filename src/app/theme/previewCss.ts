@@ -1,19 +1,23 @@
-const PROP_RE = /^\s*(--(?:sable|tc)-[a-zA-Z0-9-]+)\s*:\s*([^;]+?)\s*;?\s*$/;
+import { migrateThemeCssNamespace } from './themeCssNamespace';
+
+const PROP_RE = /^\s*(--(?:mrx|tc)-[a-zA-Z0-9-]+)\s*:\s*([^;]+?)\s*;?\s*$/;
 
 const DANGEROUS_VALUE = /url\s*\(|@import|expression\s*\(|javascript:|\\0|<!--|--!?>|<script/i;
 
 export const PREVIEW_CARD_SAFE_CUSTOM_PROPERTIES: ReadonlySet<string> = new Set([
-  '--sable-bg-container',
-  '--sable-bg-on-container',
-  '--sable-primary-main',
-  '--sable-primary-on-main',
-  '--sable-surface-container',
-  '--sable-surface-container-line',
-  '--sable-surface-on-container',
+  '--mrx-bg-container',
+  '--mrx-bg-on-container',
+  '--mrx-primary-main',
+  '--mrx-primary-on-main',
+  '--mrx-surface-container',
+  '--mrx-surface-container-line',
+  '--mrx-surface-on-container',
 ]);
 
 export function extractSafePreviewCustomProperties(cssText: string): Record<string, string> {
-  const noComments = cssText.replace(/\/\*[\s\S]*?\*\//g, '');
+  // Saved/uploaded CSS may still use the legacy namespace; previews render it
+  // under `--mrx-*` (see themeCssNamespace.ts).
+  const noComments = migrateThemeCssNamespace(cssText).replace(/\/\*[\s\S]*?\*\//g, '');
   const vars: Record<string, string> = {};
   noComments.split(/\r?\n/).forEach((line) => {
     const trimmed = line.trim();

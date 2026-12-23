@@ -294,7 +294,7 @@ export function CallView({ resizable }: CallViewProps) {
             ? `${availableHeight * effectiveHeightRatio}px`
             : `${effectiveHeightRatio * 100}dvh`
           : undefined,
-        borderBottom: `1px solid var(--sable-surface-container-line)`,
+        borderBottom: `1px solid var(--mrx-surface-container-line)`,
         zIndex: 20,
         backgroundColor:
           livekitJsRoom || nativeCallForRoom
@@ -371,7 +371,7 @@ export function CallView({ resizable }: CallViewProps) {
               height: '4px',
               marginTop: '2px',
               borderRadius: '2px',
-              background: 'var(--sable-surface-container-line)',
+              background: 'var(--mrx-surface-container-line)',
               opacity: 0.8,
             }}
           />

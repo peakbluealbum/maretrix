@@ -104,7 +104,7 @@ export function ThemeMigrationBanner() {
             reminder.
           </Text>
           {error && (
-            <Text size="T300" priority="400" style={{ color: 'var(--sable-error)' }}>
+            <Text size="T300" priority="400" style={{ color: 'var(--mrx-error)' }}>
               {error}
             </Text>
           )}

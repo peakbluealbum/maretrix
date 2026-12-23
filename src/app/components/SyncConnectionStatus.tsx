@@ -39,13 +39,13 @@ export function SyncConnectionStatusBanner({ status }: SyncConnectionStatusProps
             WebkitBackdropFilter: 'blur(64px) saturate(160%)',
             backgroundColor: `color-mix(in srgb, ${
               renderedStatus.variant === 'Primary'
-                ? 'var(--sable-primary-main)'
+                ? 'var(--mrx-primary-main)'
                 : renderedStatus.variant === 'Success'
-                  ? 'var(--sable-success-main)'
+                  ? 'var(--mrx-success-main)'
                   : renderedStatus.variant === 'Warning'
-                    ? 'var(--sable-warn-main)'
+                    ? 'var(--mrx-warn-main)'
                     : renderedStatus.variant === 'Critical'
-                      ? 'var(--sable-crit-main)'
+                      ? 'var(--mrx-crit-main)'
                       : 'currentColor'
             } 32%, transparent)`,
           }}
@@ -58,13 +58,13 @@ export function SyncConnectionStatusBanner({ status }: SyncConnectionStatusProps
               boxShadow: '0 8px 32px rgba(0, 0, 0, 0.2)',
               border: `1px solid color-mix(in srgb, ${
                 renderedStatus.variant === 'Primary'
-                  ? 'var(--sable-primary-main)'
+                  ? 'var(--mrx-primary-main)'
                   : renderedStatus.variant === 'Success'
-                    ? 'var(--sable-success-main)'
+                    ? 'var(--mrx-success-main)'
                     : renderedStatus.variant === 'Warning'
-                      ? 'var(--sable-warn-main)'
+                      ? 'var(--mrx-warn-main)'
                       : renderedStatus.variant === 'Critical'
-                        ? 'var(--sable-crit-main)'
+                        ? 'var(--mrx-crit-main)'
                         : 'currentColor'
               } 30%, transparent)`,
               backgroundColor: 'transparent',
@@ -85,13 +85,13 @@ export function SyncConnectionStatusBanner({ status }: SyncConnectionStatusProps
                   height: '2px',
                   backgroundColor:
                     renderedStatus.variant === 'Primary'
-                      ? 'var(--sable-primary-main)'
+                      ? 'var(--mrx-primary-main)'
                       : renderedStatus.variant === 'Success'
-                        ? 'var(--sable-success-main)'
+                        ? 'var(--mrx-success-main)'
                         : renderedStatus.variant === 'Warning'
-                          ? 'var(--sable-warn-main)'
+                          ? 'var(--mrx-warn-main)'
                           : renderedStatus.variant === 'Critical'
-                            ? 'var(--sable-crit-main)'
+                            ? 'var(--mrx-crit-main)'
                             : 'currentColor',
                   width: `${renderedStatus.progress}%`,
                   transition: 'width 0.3s ease-out',
@@ -167,13 +167,13 @@ export function SyncConnectionStatusTitlebar({ status, onClick, icon }: SyncConn
                 height: '2px',
                 backgroundColor:
                   renderedStatus.variant === 'Primary'
-                    ? 'var(--sable-primary-main)'
+                    ? 'var(--mrx-primary-main)'
                     : renderedStatus.variant === 'Success'
-                      ? 'var(--sable-success-main)'
+                      ? 'var(--mrx-success-main)'
                       : renderedStatus.variant === 'Warning'
-                        ? 'var(--sable-warn-main)'
+                        ? 'var(--mrx-warn-main)'
                         : renderedStatus.variant === 'Critical'
-                          ? 'var(--sable-crit-main)'
+                          ? 'var(--mrx-crit-main)'
                           : 'currentColor',
                 width: `${progress}%`,
                 transition: 'width 0.3s ease-out',
