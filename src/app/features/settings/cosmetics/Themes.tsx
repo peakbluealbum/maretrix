@@ -662,9 +662,9 @@ export function Appearance({
             />
 
             <SettingToggle
-              title="Allow Whimsy"
+              title="Extra Effects"
               focusId="show-easter-eggs"
-              description="Lets the interface keep a little mischief turned on."
+              description="Disable to keep the interface from horsing around"
               value={showEasterEggs}
               onChange={setShowEasterEggs}
             />
