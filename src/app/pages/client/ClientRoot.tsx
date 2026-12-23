@@ -52,13 +52,35 @@ import { pushPersistedSessionToSW, pushSessionToSW } from '../../../sw-session';
 import { SyncStatus } from './SyncStatus';
 import { SpecVersions } from './SpecVersions';
 import { AutoDiscovery } from './AutoDiscovery';
-import { useSetting } from '$state/hooks/settings';
-import { settingsAtom } from '$state/settings';
 import { SYSTEM_BAR_REFRESH_EVENT } from '$components/app-shell/SystemBarShell';
 
 const log = createLogger('ClientRoot');
 
 const SESSION_SWITCH_KEY = 'sable-session-switch';
+
+const SPLASH_MESSAGES = [
+  'Horsing around...',
+  'Getting a haircut...',
+  'Brushing tails, rubbing ears...',
+  'Trusting the plan...',
+  'Tip: Never follow a hippie to a second location.',
+  'Effectively accelerating right into a wall...',
+  'Starting a GoFundMe...',
+  'Drawing a circle with GIMP...',
+  'Replacing your preferred text editor with Vim...',
+  'Did you know? My Mare does Trix on it.',
+  "She tuck me in when I'm sleepy...",
+  'Replacing your agent with IBM Bob...',
+  'Maretrix ONLY accepts donations in the form of IBM Bobcoin.',
+  'Adding problematic elements to lost media...',
+  'Thick & Creamy Since 1925',
+  'Pausing my career to be here... This better be good.',
+  'Accepting invitations to Little Saint James...',
+  'Banning Dario Amodei...',
+];
+
+// One random message per page load; every loading mount shows the same one.
+const SPLASH_MESSAGE = SPLASH_MESSAGES[Math.floor(Math.random() * SPLASH_MESSAGES.length)];
 
 const errorMessage = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
@@ -86,9 +108,6 @@ function ClientRootLoading() {
   const activeSessionId = useAtomValue(activeSessionIdAtom);
   const setSessions = useSetAtom(sessionsAtom);
 
-  const [showEasterEggs] = useSetting(settingsAtom, 'showEasterEggs');
-  const [animalKind] = useSetting(settingsAtom, 'animalKind');
-
   const activeSession: Session | undefined =
     sessions.find((session) => session.userId === activeSessionId) ?? sessions[0];
 
@@ -108,14 +127,12 @@ function ClientRootLoading() {
     window.location.reload();
   };
 
-  const loadingAnimal = showEasterEggs && animalKind ? animalKind : 'cats';
-
   return (
     <SplashScreen>
       <Box direction="Column" grow="Yes" alignItems="Center" justifyContent="Center" gap="400">
         <Spinner variant="Secondary" size="600" />
 
-        <Text>{`Petting ${loadingAnimal}`}</Text>
+        <Text>{SPLASH_MESSAGE}</Text>
 
         {activeSession && (
           <Text

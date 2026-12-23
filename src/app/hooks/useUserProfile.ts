@@ -86,7 +86,6 @@ export type UserProfile = {
   heroColorScheme?: Record<string, string>;
   isCat?: boolean;
   hasCats?: boolean;
-  isAnimal?: string;
   hasAnimal?: string;
   animalNeed?: string;
   extended?: Record<string, unknown>;
@@ -199,11 +198,6 @@ const normalizeInfo = (info: Record<string, unknown>): UserProfile => {
     normalized.hasCats = info[
       prefix.MATRIX_SABLE_UNSTABLE_ANIMAL_IDENTITY_HAS_CAT_PROPERTY_NAME
     ] as boolean | undefined;
-  }
-  if (prefix.MATRIX_SABLE_UNSTABLE_ANIMAL_IDENTITY_IS_ANIMAL_PROPERTY_NAME in info) {
-    normalized.isAnimal = info[
-      prefix.MATRIX_SABLE_UNSTABLE_ANIMAL_IDENTITY_IS_ANIMAL_PROPERTY_NAME
-    ] as string;
   }
   if (prefix.MATRIX_SABLE_UNSTABLE_ANIMAL_IDENTITY_HAS_ANIMAL_PROPERTY_NAME in info) {
     normalized.hasAnimal = info[

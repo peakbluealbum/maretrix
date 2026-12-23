@@ -274,7 +274,6 @@ export interface Settings {
 
   // furry stuff
   renderAnimals: boolean;
-  animalKind: string | undefined;
 
   // theme catalog
   themeCatalogOnboardingDone: boolean;
@@ -463,7 +462,6 @@ export const defaultSettings: Settings = {
 
   // furry stuff
   renderAnimals: true,
-  animalKind: undefined,
 
   // theme catalog
   themeCatalogOnboardingDone: false,
