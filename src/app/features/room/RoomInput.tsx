@@ -2377,6 +2377,7 @@ export const RoomInput = forwardRef<HTMLDivElement, RoomInputProps>(
                       onGifSelect={handleGifSelect}
                       initialGifSearch={initialGifSearch}
                       requestClose={closeEmojiBoard}
+                      keepOpenOnSelect
                     />
                   );
                   // Mobile has no room for three triggers next to text.

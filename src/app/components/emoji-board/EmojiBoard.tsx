@@ -468,6 +468,8 @@ type EmojiBoardProps = {
   isFullWidth?: boolean;
   /** Rendered in a bottom sheet, which owns the chrome, height, focus and dismissal. */
   sheet?: boolean;
+  /** Leave the board open after a pick; dismissal is then the parent's trigger/toggle. */
+  keepOpenOnSelect?: boolean;
 };
 
 const getGifName = (v: GifData) => v.title;
@@ -487,6 +489,7 @@ export function EmojiBoard({
   addToRecentEmoji = true,
   isFullWidth,
   sheet = false,
+  keepOpenOnSelect = false,
 }: Readonly<EmojiBoardProps>) {
   const mobileSheetClose = useMobileSheetClose();
   const close = mobileSheetClose ?? requestClose;
@@ -655,12 +658,12 @@ export function EmojiBoard({
       const isSpoiler = targetEl.getAttribute('data-gif-spoiler') === 'true';
       onGifSelect?.(gifData, isSpoiler);
     }
-    if (!evt.altKey && !evt.shiftKey) close();
+    if (!keepOpenOnSelect && !evt.altKey && !evt.shiftKey) close();
   };
 
   const handleTextCustomEmojiSelect = (textEmoji: string) => {
     onCustomEmojiSelect?.(textEmoji, textEmoji);
-    close();
+    if (!keepOpenOnSelect) close();
   };
 
   const handleScrollToGroup = (groupId: string) => {
