@@ -31,4 +31,9 @@ describe('WelcomePage', () => {
     fireEvent.click(details.querySelector('summary') as HTMLElement);
     expect(details.open).toBe(true);
   });
+
+  it('shows the owner-set subtitle', () => {
+    render(<WelcomePage />);
+    expect(screen.getByText('An uncucked Matrix client')).toBeTruthy();
+  });
 });
