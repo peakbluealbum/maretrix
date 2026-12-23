@@ -2,7 +2,12 @@ import { REMOTE_THEME_ID } from '$hooks/useTheme';
 import type { Settings } from '$state/settings';
 import { trimTrailingSlash } from '$utils/common';
 
-const BUILTIN_THEME_IDS = new Set(['light-theme', 'dark-theme']);
+const BUILTIN_THEME_IDS = new Set([
+  'light-theme',
+  'dark-theme',
+  'white-theme',
+  'midnight-theme',
+]);
 
 export function isLegacyThemeId(themeId: string | undefined): boolean {
   if (!themeId || themeId.trim() === '') return false;

@@ -11,10 +11,12 @@ import {
 } from './legacyToCatalogMap';
 
 describe('legacyToCatalogMap', () => {
-  it('treats only light-theme and dark-theme as non-legacy', () => {
+  it('treats built-in ids as non-legacy', () => {
     expect(isLegacyThemeId(undefined)).toBe(false);
     expect(isLegacyThemeId('light-theme')).toBe(false);
     expect(isLegacyThemeId('dark-theme')).toBe(false);
+    expect(isLegacyThemeId('white-theme')).toBe(false);
+    expect(isLegacyThemeId('midnight-theme')).toBe(false);
     expect(isLegacyThemeId('silver-theme')).toBe(true);
   });
 

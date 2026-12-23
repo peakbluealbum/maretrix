@@ -194,3 +194,198 @@
   --mrx-shadow: rgba(0, 0, 0, 0.5);
   --mrx-overlay: rgba(6, 10, 20, 0.85);
 }
+
+/* --- Midnight — neutral dark. Derived from the classic dark palette with the
+   navy background/surface ramp neutralised to charcoal (no blue tint); the
+   scarlet accent and glow are kept. Contrast pass (1.2.0-14): every text pair
+   >= 4.5:1, boundary lines >= 3:1 against their container, focus ring >= 3:1
+   composited over bg/surface. The dark classic fill is too light for a white
+   label (3.79:1), so the label is ink #14060a (5.22:1). --- */
+.midnight-theme {
+  /* Background */
+  --mrx-bg-container: #141414;
+  --mrx-bg-container-hover: #1c1c1c;
+  --mrx-bg-container-active: #252525;
+  --mrx-bg-container-line: #767676;
+  --mrx-bg-on-container: #f4f4f4;
+
+  /* Surface */
+  --mrx-surface-container: #1b1b1b;
+  --mrx-surface-container-hover: #232323;
+  --mrx-surface-container-active: #2c2c2c;
+  --mrx-surface-container-line: #7e7e7e;
+  --mrx-surface-on-container: #f4f4f4;
+
+  /* Surface Variant */
+  --mrx-surface-var-container: #0c0c0c;
+  --mrx-surface-var-container-hover: #121212;
+  --mrx-surface-var-container-active: #181818;
+  --mrx-surface-var-container-line: #6d6d6d;
+  --mrx-surface-var-on-container: #b0b0b0;
+
+  /* Primary — classic scarlet fills; ink label for contrast (see header). */
+  --mrx-primary-main: #ef4056;
+  --mrx-primary-main-hover: #d9384c;
+  --mrx-primary-main-active: #c8102e;
+  --mrx-primary-main-line: #8f0b1f;
+  --mrx-primary-on-main: #14060a;
+  --mrx-primary-container: #3d0c16;
+  --mrx-primary-container-hover: #4a0f1a;
+  --mrx-primary-container-active: #57121f;
+  --mrx-primary-container-line: #641522;
+  --mrx-primary-on-container: #ffd9de;
+
+  /* Accent glow — the classic dark scarlet halo, kept. */
+  --mrx-accent-glow: drop-shadow(0 0 1.5px rgba(239, 64, 86, 0.95))
+    drop-shadow(0 0 7px rgba(239, 64, 86, 0.7));
+
+  /* Secondary — the site's blue-grey (classic); on-main follows the new bg. */
+  --mrx-sec-main: #8a9bbf;
+  --mrx-sec-main-hover: #9aa9c9;
+  --mrx-sec-main-active: #aab7d3;
+  --mrx-sec-main-line: #6f7f9f;
+  --mrx-sec-on-main: #141414;
+  --mrx-sec-container: #1a2540;
+  --mrx-sec-container-hover: #22304f;
+  --mrx-sec-container-active: #2a3a5e;
+  --mrx-sec-container-line: #33456e;
+  --mrx-sec-on-container: #dbe3f2;
+
+  /* Success */
+  --mrx-success-main: #3fbf7f;
+  --mrx-success-main-hover: #4fca8d;
+  --mrx-success-main-active: #5fd59b;
+  --mrx-success-main-line: #2f9f66;
+  --mrx-success-on-main: #04180e;
+  --mrx-success-container: #0f3a28;
+  --mrx-success-container-hover: #14492f;
+  --mrx-success-container-active: #195838;
+  --mrx-success-container-line: #1e6741;
+  --mrx-success-on-container: #c8f2dd;
+
+  /* Warning */
+  --mrx-warn-main: #e0a458;
+  --mrx-warn-main-hover: #e8b273;
+  --mrx-warn-main-active: #f0c08e;
+  --mrx-warn-main-line: #c98c3c;
+  --mrx-warn-on-main: #2b1a06;
+  --mrx-warn-container: #4a2f12;
+  --mrx-warn-container-hover: #573818;
+  --mrx-warn-container-active: #643f1e;
+  --mrx-warn-container-line: #714624;
+  --mrx-warn-on-container: #f7e4cb;
+
+  /* Critical — classic pink-shifted ramp; ink label for contrast. */
+  --mrx-crit-main: #ff5470;
+  --mrx-crit-main-hover: #f04560;
+  --mrx-crit-main-active: #e0364f;
+  --mrx-crit-main-line: #b80e2a;
+  --mrx-crit-on-main: #14060a;
+  --mrx-crit-container: #450f1d;
+  --mrx-crit-container-hover: #521222;
+  --mrx-crit-container-active: #5f1527;
+  --mrx-crit-container-line: #6c182c;
+  --mrx-crit-on-container: #ffdde3;
+
+  /* Other — neutral shadow/overlay; focus ring opacity raised to clear 3:1. */
+  --mrx-focus-ring: rgba(239, 64, 86, 0.8);
+  --mrx-shadow: rgba(0, 0, 0, 0.5);
+  --mrx-overlay: rgba(10, 10, 10, 0.85);
+}
+
+/* --- White — neutral light. Derived from the classic light palette with the
+   pale gray-blue background/surface ramp neutralised to pure grey (no blue
+   tint); the scarlet accent and glow are kept. Contrast pass (1.2.0-14): every
+   text pair >= 4.5:1, boundary lines >= 3:1 against their container, focus
+   ring >= 3:1 composited over bg/surface. --- */
+.white-theme {
+  /* Background */
+  --mrx-bg-container: #f7f7f7;
+  --mrx-bg-container-hover: #efefef;
+  --mrx-bg-container-active: #e5e5e5;
+  --mrx-bg-container-line: #7b7b7b;
+  --mrx-bg-on-container: #1a1a1a;
+
+  /* Surface */
+  --mrx-surface-container: #f0f0f0;
+  --mrx-surface-container-hover: #e8e8e8;
+  --mrx-surface-container-active: #dedede;
+  --mrx-surface-container-line: #767676;
+  --mrx-surface-on-container: #1a1a1a;
+
+  /* Surface Variant */
+  --mrx-surface-var-container: #e6e6e6;
+  --mrx-surface-var-container-hover: #dcdcdc;
+  --mrx-surface-var-container-active: #d0d0d0;
+  --mrx-surface-var-container-line: #6e6e6e;
+  --mrx-surface-var-on-container: #3c3c3c;
+
+  /* Primary — classic light scarlet, unchanged. */
+  --mrx-primary-main: #c8102e;
+  --mrx-primary-main-hover: #b40e29;
+  --mrx-primary-main-active: #a10c24;
+  --mrx-primary-main-line: #8f0b1f;
+  --mrx-primary-on-main: #ffffff;
+  --mrx-primary-container: #f7d5da;
+  --mrx-primary-container-hover: #f2c6cd;
+  --mrx-primary-container-active: #ecb7c0;
+  --mrx-primary-container-line: #e5a7b2;
+  --mrx-primary-on-container: #6d0d1d;
+
+  /* Accent glow — the classic light scarlet halo, kept. */
+  --mrx-accent-glow: drop-shadow(0 0 1.5px rgba(200, 16, 46, 0.75))
+    drop-shadow(0 0 6px rgba(200, 16, 46, 0.35));
+
+  /* Secondary — the site's blue-grey (classic). */
+  --mrx-sec-main: #55688f;
+  --mrx-sec-main-hover: #4b5d81;
+  --mrx-sec-main-active: #425372;
+  --mrx-sec-main-line: #394865;
+  --mrx-sec-on-main: #ffffff;
+  --mrx-sec-container: #dde5f2;
+  --mrx-sec-container-hover: #d1dbea;
+  --mrx-sec-container-active: #c5d1e2;
+  --mrx-sec-container-line: #b7c4d9;
+  --mrx-sec-on-container: #1e2b4c;
+
+  /* Success */
+  --mrx-success-main: #0f7a4d;
+  --mrx-success-main-hover: #0d6e45;
+  --mrx-success-main-active: #0c653f;
+  --mrx-success-main-line: #0b5c39;
+  --mrx-success-on-main: #ffffff;
+  --mrx-success-container: #cde8db;
+  --mrx-success-container-hover: #c0e1d1;
+  --mrx-success-container-active: #b3dac7;
+  --mrx-success-container-line: #a6d2bc;
+  --mrx-success-on-container: #094b2e;
+
+  /* Warning */
+  --mrx-warn-main: #99580f;
+  --mrx-warn-main-hover: #8b500d;
+  --mrx-warn-main-active: #81490c;
+  --mrx-warn-main-line: #77430b;
+  --mrx-warn-on-main: #ffffff;
+  --mrx-warn-container: #f2dfc7;
+  --mrx-warn-container-hover: #edd5b7;
+  --mrx-warn-container-active: #e8cba7;
+  --mrx-warn-container-line: #e3c197;
+  --mrx-warn-on-container: #5b3507;
+
+  /* Critical */
+  --mrx-crit-main: #c62259;
+  --mrx-crit-main-hover: #b31f51;
+  --mrx-crit-main-active: #a51c4b;
+  --mrx-crit-main-line: #961840;
+  --mrx-crit-on-main: #ffffff;
+  --mrx-crit-container: #f6d4e0;
+  --mrx-crit-container-hover: #f2c5d5;
+  --mrx-crit-container-active: #eeb6ca;
+  --mrx-crit-container-line: #e9a7bf;
+  --mrx-crit-on-container: #690f30;
+
+  /* Other — neutral shadow/overlay; focus ring opacity raised to clear 3:1. */
+  --mrx-focus-ring: rgba(200, 16, 46, 0.8);
+  --mrx-shadow: rgba(0, 0, 0, 0.12);
+  --mrx-overlay: rgba(20, 20, 20, 0.45);
+}

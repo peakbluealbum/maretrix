@@ -56,8 +56,23 @@ export const DarkTheme: Theme = {
   classNames: ['sable-remote-theme', 'dark-theme', darkTheme, onDarkFontWeight],
 };
 
+export const WhiteTheme: Theme = {
+  id: 'white-theme',
+  kind: ThemeKind.Light,
+  classNames: ['sable-remote-theme', 'light-theme', 'white-theme', lightTheme, onLightFontWeight],
+};
+
+export const MidnightTheme: Theme = {
+  id: 'midnight-theme',
+  kind: ThemeKind.Dark,
+  classNames: ['sable-remote-theme', 'dark-theme', 'midnight-theme', darkTheme, onDarkFontWeight],
+};
+
 export const useThemes = (): Theme[] => {
-  const themes: Theme[] = useMemo(() => [LightTheme, DarkTheme], []);
+  const themes: Theme[] = useMemo(
+    () => [LightTheme, WhiteTheme, DarkTheme, MidnightTheme],
+    []
+  );
 
   return themes;
 };
@@ -66,7 +81,9 @@ export const useThemeNames = (): Record<string, string> =>
   useMemo(
     () => ({
       [LightTheme.id]: 'Light',
+      [WhiteTheme.id]: 'White',
       [DarkTheme.id]: 'Dark',
+      [MidnightTheme.id]: 'Midnight',
     }),
     []
   );
