@@ -41,6 +41,7 @@ import { confirm } from '$components/confirm/confirm';
 import { AvatarUploadTile } from '$components/avatar-upload-tile/AvatarUploadTile';
 import { accessibleColor } from '$plugins/color';
 import { ThemeKind } from '$hooks/useTheme';
+import { LEGACY_WIRE_KEYS } from '$utils/wireNamespaceMigration';
 
 type ProfileProps = {
   profile: UserProfile;
@@ -411,6 +412,7 @@ function ProfileExtended({ profile, userId }: Readonly<ProfileProps>) {
     prefix.MATRIX_SABLE_UNSTABLE_ANIMAL_IDENTITY_IS_CAT_PROPERTY_NAME,
     prefix.MATRIX_SABLE_UNSTABLE_ANIMAL_IDENTITY_HAS_CAT_PROPERTY_NAME,
     prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_PROPERTY_NAME,
+    LEGACY_WIRE_KEYS.profile.nameColor,
   ]);
 
   // Unknown fields / unimplemented non-matrix-spec fields
@@ -472,6 +474,7 @@ function ProfileExtended({ profile, userId }: Readonly<ProfileProps>) {
         });
       }
       await handleSaveField(prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_PROPERTY_NAME, null);
+      await handleSaveField(LEGACY_WIRE_KEYS.profile.nameColor, null);
     };
     migrate();
   }, [legacyColor, colorOnDark, colorOnLight, handleSaveField]);
@@ -578,6 +581,7 @@ function ProfileExtended({ profile, userId }: Readonly<ProfileProps>) {
             (profile.extended?.[prefix.MATRIX_SABLE_UNSTABLE_PROFILE_BIOGRAPHY_PROPERTY_NAME] as
               | string
               | undefined) ||
+            (profile.extended?.[LEGACY_WIRE_KEYS.profile.bio] as string | undefined) ||
             (profile.extended?.[prefix.MATRIX_COMMET_UNSTABLE_PROFILE_BIO_PROPERTY_NAME] as
               | string
               | undefined) ||

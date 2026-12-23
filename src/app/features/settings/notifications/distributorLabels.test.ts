@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { labelUnifiedPushDistributorOption } from './SystemNotification';
 
-const APP_ID = 'moe.sable.client';
+const APP_ID = 'lol.maretrix.client';
 
 describe('labelUnifiedPushDistributorOption', () => {
   it('names the in-app websocket distributor plainly', () => {
@@ -28,7 +28,7 @@ describe('labelUnifiedPushDistributorOption', () => {
    * installed distributor and labelled ntfy as this app.
    */
   it('never presents someone else as this app', () => {
-    ['io.heckel.ntfy', 'org.unifiedpush.distributor.nextpush', 'moe.sable.next.debug'].forEach(
+    ['io.heckel.ntfy', 'org.unifiedpush.distributor.nextpush', 'lol.maretrix.next.debug'].forEach(
       (distributor) => {
         expect(labelUnifiedPushDistributorOption(distributor, APP_ID)).not.toContain('Built-in');
       }

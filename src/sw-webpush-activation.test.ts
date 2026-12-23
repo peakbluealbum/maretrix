@@ -99,7 +99,7 @@ describe('service worker MSC4174 web push activation', () => {
     );
     fetchMock.mockResolvedValue(new Response('{}', { status: 200 }));
 
-    await dispatchPush({ app_id: 'moe.sable.app', ack_token: '6fc76b70-5fad-4eb7-93ea' });
+    await dispatchPush({ app_id: 'lol.maretrix.app', ack_token: '6fc76b70-5fad-4eb7-93ea' });
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
@@ -107,7 +107,7 @@ describe('service worker MSC4174 web push activation', () => {
     expect(init.method).toBe('POST');
     expect((init.headers as Record<string, string>).Authorization).toBe('Bearer alice-token');
     expect(JSON.parse(init.body as string)).toEqual({
-      app_id: 'moe.sable.app',
+      app_id: 'lol.maretrix.app',
       ack_token: '6fc76b70-5fad-4eb7-93ea',
     });
   });
@@ -122,7 +122,7 @@ describe('service worker MSC4174 web push activation', () => {
     );
     fetchMock.mockResolvedValue(new Response('{}', { status: 200 }));
 
-    await dispatchPush({ app_id: 'moe.sable.app', ack_token: 'token-1' });
+    await dispatchPush({ app_id: 'lol.maretrix.app', ack_token: 'token-1' });
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toContain(ACK_PATH);
@@ -138,7 +138,7 @@ describe('service worker MSC4174 web push activation', () => {
     });
     fetchMock.mockResolvedValue(new Response('{}', { status: 200 }));
 
-    await dispatchPush({ app_id: 'moe.sable.app', ack_token: 'token-2' });
+    await dispatchPush({ app_id: 'lol.maretrix.app', ack_token: 'token-2' });
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
@@ -163,7 +163,7 @@ describe('service worker MSC4174 web push activation', () => {
       .mockResolvedValueOnce(new Response('{"errcode":"M_NOT_FOUND"}', { status: 404 }))
       .mockResolvedValueOnce(new Response('{}', { status: 200 }));
 
-    await dispatchPush({ app_id: 'moe.sable.app', ack_token: 'token-3' });
+    await dispatchPush({ app_id: 'lol.maretrix.app', ack_token: 'token-3' });
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
     const firstInit = fetchMock.mock.calls[0] as unknown as [string, RequestInit];

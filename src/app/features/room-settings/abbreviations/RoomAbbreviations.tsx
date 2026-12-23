@@ -11,14 +11,19 @@ import { useMatrixClient } from '$hooks/useMatrixClient';
 import { usePowerLevels } from '$hooks/usePowerLevels';
 import { useRoomCreators } from '$hooks/useRoomCreators';
 import { useRoomPermissions } from '$hooks/useRoomPermissions';
-import { useStateEvent } from '$hooks/useStateEvent';
 import { useStateEventCallback } from '$hooks/useStateEventCallback';
+import { useWireStateEvent } from '$hooks/useWireStateEvent';
 import { useForceUpdate } from '$hooks/useForceUpdate';
 
 import { AsyncStatus, useAsyncCallback } from '$hooks/useAsyncCallback';
 import type { MatrixError } from '$types/matrix-sdk';
 import type { AbbreviationEntry, RoomAbbreviationsContent } from '$utils/abbreviations';
-import { getAllParents, getStateEvent } from '$utils/room/hierarchy';
+import { getAllParents } from '$utils/room/hierarchy';
+import {
+  getLegacyStateEventType,
+  getWireStateEvent,
+  matchesWireStateEventType,
+} from '$utils/wireNamespaceMigration';
 import { roomToParentsAtom } from '$state/room/roomToParents';
 import { CustomStateEvent } from '$types/matrix/room';
 
@@ -36,7 +41,7 @@ export function RoomAbbreviations({ requestBack, requestClose, isSpace }: Abbrev
   const permissions = useRoomPermissions(creators, powerLevels);
   const userId = mx.getUserId() ?? '';
 
-  const stateEvent = useStateEvent(room, CustomStateEvent.RoomAbbreviations);
+  const stateEvent = useWireStateEvent(room, CustomStateEvent.RoomAbbreviations);
   const content = stateEvent?.getContent<RoomAbbreviationsContent>();
   const entries: AbbreviationEntry[] = Array.isArray(content?.entries) ? content.entries : [];
 
@@ -48,7 +53,7 @@ export function RoomAbbreviations({ requestBack, requestClose, isSpace }: Abbrev
     mx,
     useCallback(
       (event) => {
-        if (event.getType() !== (CustomStateEvent.RoomAbbreviations as string)) return;
+        if (!matchesWireStateEventType(event.getType(), CustomStateEvent.RoomAbbreviations)) return;
         const eventRoomId = event.getRoomId();
         if (eventRoomId && getAllParents(roomToParents, room.roomId).has(eventRoomId)) {
           forceAncestorUpdate();
@@ -65,7 +70,7 @@ export function RoomAbbreviations({ requestBack, requestClose, isSpace }: Abbrev
       (groups, parentId) => {
         const parentRoom = mx.getRoom(parentId);
         if (!parentRoom) return groups;
-        const ev = getStateEvent(parentRoom, CustomStateEvent.RoomAbbreviations);
+        const ev = getWireStateEvent(parentRoom, CustomStateEvent.RoomAbbreviations);
         const c = ev?.getContent<RoomAbbreviationsContent>();
         const parentEntries: AbbreviationEntry[] = Array.isArray(c?.entries) ? c.entries : [];
         if (parentEntries.length > 0) {
@@ -85,7 +90,11 @@ export function RoomAbbreviations({ requestBack, requestClose, isSpace }: Abbrev
     [ancestorGroups]
   );
 
-  const canEdit = permissions.stateEvent(CustomStateEvent.RoomAbbreviations, userId);
+  const legacyAbbreviationsType = getLegacyStateEventType(CustomStateEvent.RoomAbbreviations);
+  const canEdit =
+    permissions.stateEvent(CustomStateEvent.RoomAbbreviations, userId) ||
+    (legacyAbbreviationsType !== undefined &&
+      permissions.stateEvent(legacyAbbreviationsType, userId));
 
   const [saveState, saveAbbreviations] = useAsyncCallback<void, MatrixError, [AbbreviationEntry[]]>(
     useCallback(

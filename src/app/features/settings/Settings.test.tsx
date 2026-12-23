@@ -158,7 +158,7 @@ describe('Settings', () => {
 
     await waitFor(() => {
       expect(writeText).toHaveBeenCalledWith(
-        'https://app.example/settings/appearance?focus=message-link-preview&moe.sable.client.action=settings'
+        'https://app.example/settings/appearance?focus=message-link-preview&lol.maretrix.client.action=settings'
       );
     });
   });
@@ -178,7 +178,7 @@ describe('Settings', () => {
 
     await waitFor(() => {
       expect(writeText).toHaveBeenCalledWith(
-        'https://app.example/#/app/settings/appearance?focus=message-link-preview&moe.sable.client.action=settings'
+        'https://app.example/#/app/settings/appearance?focus=message-link-preview&lol.maretrix.client.action=settings'
       );
     });
   });

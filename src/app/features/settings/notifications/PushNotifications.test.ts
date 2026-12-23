@@ -83,7 +83,7 @@ const clientConfig = {
   pushNotificationDetails: {
     pushNotifyUrl: 'https://sygnal.example.org/_matrix/push/v1/notify',
     vapidPublicKey: VAPID,
-    webPushAppID: 'moe.sable.app.sygnal',
+    webPushAppID: 'lol.maretrix.app.sygnal',
   },
 } as never;
 
@@ -144,7 +144,7 @@ describe('enablePushNotifications', () => {
     expect(message.token).toBe('token');
     expect(message.pusherData.kind).toBe(MSC4174_KIND);
     expect(message.pusherData.pushkey).toBe(P256DH);
-    expect(message.pusherData.app_id).toBe('moe.sable.app.sygnal');
+    expect(message.pusherData.app_id).toBe('lol.maretrix.app.sygnal');
     expect(message.pusherData.data).toMatchObject({
       url: ENDPOINT,
       auth: AUTH,
@@ -160,13 +160,13 @@ describe('enablePushNotifications', () => {
     mx.getPushers.mockResolvedValue({
       pushers: [
         {
-          app_id: 'moe.sable.app.sygnal',
+          app_id: 'lol.maretrix.app.sygnal',
           kind: 'http',
           pushkey: 'old-p256dh',
           device_display_name: 'Test Device',
         },
         {
-          app_id: 'moe.sable.app.sygnal',
+          app_id: 'lol.maretrix.app.sygnal',
           kind: 'http',
           pushkey: 'other-device-p256dh',
           device_display_name: 'Some Other Device',
@@ -180,7 +180,7 @@ describe('enablePushNotifications', () => {
     expect(mx.setPusher).toHaveBeenCalledTimes(1);
     expect(mx.setPusher).toHaveBeenCalledWith({
       kind: null,
-      app_id: 'moe.sable.app.sygnal',
+      app_id: 'lol.maretrix.app.sygnal',
       pushkey: 'old-p256dh',
     });
   });

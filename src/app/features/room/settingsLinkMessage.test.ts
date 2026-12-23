@@ -4,11 +4,11 @@ import { BlockType } from '$components/editor/types';
 import { hasSettingsLinksToRewrite, rewriteSettingsLinks } from './settingsLinkMessage';
 
 const settingsUrl =
-  'https://app.example/settings/account?focus=display-name&moe.sable.client.action=settings';
+  'https://app.example/settings/account?focus=display-name&lol.maretrix.client.action=settings';
 const settingsUrlWithExtraParam =
-  'https://app.example/settings/account?focus=display-name&moe.sable.client.action=settings&hello=world';
+  'https://app.example/settings/account?focus=display-name&lol.maretrix.client.action=settings&hello=world';
 const invalidSettingsUrl =
-  'https://app.example/settings/account?focus=display-name2&moe.sable.client.action=settings';
+  'https://app.example/settings/account?focus=display-name2&lol.maretrix.client.action=settings';
 
 describe('settingsLinkMessage', () => {
   it('detects bare settings links that need outgoing rewriting', () => {

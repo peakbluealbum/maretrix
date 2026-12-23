@@ -39,7 +39,7 @@ const matrixClient = vi.hoisted(() => ({
 
 const nativePushClientConfig = {
   pushNotificationDetails: {
-    nativePushAppID: 'moe.sable.mobile',
+    nativePushAppID: 'lol.maretrix.mobile',
     pushNotifyUrl: 'https://sygnal.example/_matrix/push/v1/notify',
   },
 } as const;
@@ -132,7 +132,7 @@ describe('ensureNativePushRegistered', () => {
     nativePushApi.isPermissionGranted.mockResolvedValue(true);
     nativePushApi.registerForPushNotifications.mockRejectedValue(
       new Error(
-        'Default FirebaseApp is not initialized in this process moe.sable.client. Make sure to call FirebaseApp.initializeApp(Context) first.'
+        'Default FirebaseApp is not initialized in this process lol.maretrix.client. Make sure to call FirebaseApp.initializeApp(Context) first.'
       )
     );
 
@@ -163,7 +163,7 @@ describe('native push pusher registration', () => {
     expect(matrixClient.setPusher).toHaveBeenCalledWith(
       expect.objectContaining({
         kind: 'http',
-        app_id: 'moe.sable.mobile',
+        app_id: 'lol.maretrix.mobile',
         pushkey: 'native-token',
         data: expect.objectContaining({
           url: 'https://sygnal.example/_matrix/push/v1/notify',
@@ -196,8 +196,8 @@ describe('native push pusher registration', () => {
 
     const webPushConfig = {
       pushNotificationDetails: {
-        webPushAppID: 'moe.sable.app.sygnal',
-        nativePushAppID: 'moe.sable.mobile',
+        webPushAppID: 'lol.maretrix.app.sygnal',
+        nativePushAppID: 'lol.maretrix.mobile',
         pushNotifyUrl: 'https://sygnal.example/_matrix/push/v1/notify',
         vapidPublicKey: 'vapid-pub',
       },
@@ -211,12 +211,12 @@ describe('native push pusher registration', () => {
       userId: '@user:example.com',
       deviceId: 'DEVICE',
     });
-    expect(localStorage.getItem('nativePushAppId')).toBe('moe.sable.app.sygnal');
+    expect(localStorage.getItem('nativePushAppId')).toBe('lol.maretrix.app.sygnal');
     expect(localStorage.getItem('nativePushToken')).toBe('p256-key');
     expect(matrixClient.setPusher).toHaveBeenCalledWith(
       expect.objectContaining({
         kind: 'http',
-        app_id: 'moe.sable.app.sygnal',
+        app_id: 'lol.maretrix.app.sygnal',
         pushkey: 'p256-key',
         data: expect.objectContaining({
           url: 'https://sygnal.example/_matrix/push/v1/notify',
@@ -240,8 +240,8 @@ describe('native push pusher registration', () => {
 
     const webPushConfig = {
       pushNotificationDetails: {
-        webPushAppID: 'moe.sable.app.sygnal',
-        nativePushAppID: 'moe.sable.mobile',
+        webPushAppID: 'lol.maretrix.app.sygnal',
+        nativePushAppID: 'lol.maretrix.mobile',
         pushNotifyUrl: 'https://sygnal.example/_matrix/push/v1/notify',
         vapidPublicKey: 'vapid-pub',
       },
@@ -255,12 +255,12 @@ describe('native push pusher registration', () => {
       userId: '@user:example.com',
       deviceId: 'DEVICE',
     });
-    expect(localStorage.getItem('nativePushAppId')).toBe('moe.sable.app.sygnal');
+    expect(localStorage.getItem('nativePushAppId')).toBe('lol.maretrix.app.sygnal');
     expect(localStorage.getItem('nativePushToken')).toBe('p256-key');
     expect(matrixClient.setPusher).toHaveBeenCalledWith(
       expect.objectContaining({
         kind: 'org.matrix.msc4174.webpush',
-        app_id: 'moe.sable.app.sygnal',
+        app_id: 'lol.maretrix.app.sygnal',
         pushkey: 'p256-key',
         data: expect.objectContaining({
           url: 'https://fcm.googleapis.com/fcm/send/endpoint',
@@ -283,13 +283,13 @@ describe('native push pusher registration', () => {
     matrixClient.getPushers.mockResolvedValue({
       pushers: [
         {
-          app_id: 'moe.sable.app.sygnal',
+          app_id: 'lol.maretrix.app.sygnal',
           pushkey: 'old-p256-key',
           device_display_name: 'Pixel',
           kind: 'http',
         },
         {
-          app_id: 'moe.sable.app.sygnal',
+          app_id: 'lol.maretrix.app.sygnal',
           pushkey: 'other-device-key',
           device_display_name: 'Other Phone',
           kind: 'http',
@@ -299,8 +299,8 @@ describe('native push pusher registration', () => {
 
     const webPushConfig = {
       pushNotificationDetails: {
-        webPushAppID: 'moe.sable.app.sygnal',
-        nativePushAppID: 'moe.sable.mobile',
+        webPushAppID: 'lol.maretrix.app.sygnal',
+        nativePushAppID: 'lol.maretrix.mobile',
         vapidPublicKey: 'vapid-pub',
       },
     } as const;
@@ -313,7 +313,7 @@ describe('native push pusher registration', () => {
     expect(matrixClient.setPusher).toHaveBeenCalledTimes(2);
     expect(matrixClient.setPusher).toHaveBeenCalledWith({
       kind: null,
-      app_id: 'moe.sable.app.sygnal',
+      app_id: 'lol.maretrix.app.sygnal',
       pushkey: 'old-p256-key',
     });
   });
@@ -341,7 +341,7 @@ describe('native push pusher registration', () => {
   });
 
   it('removes the stored pusher and unregisters the platform token', async () => {
-    localStorage.setItem('nativePushAppId', 'moe.sable.mobile');
+    localStorage.setItem('nativePushAppId', 'lol.maretrix.mobile');
     localStorage.setItem('nativePushToken', 'native-token');
 
     await expect(
@@ -351,7 +351,7 @@ describe('native push pusher registration', () => {
     expect(matrixClient.setPusher).toHaveBeenCalledWith(
       expect.objectContaining({
         kind: null,
-        app_id: 'moe.sable.mobile',
+        app_id: 'lol.maretrix.mobile',
         pushkey: 'native-token',
       })
     );
@@ -365,13 +365,13 @@ describe('native push pusher registration', () => {
     matrixClient.getPushers.mockResolvedValue({
       pushers: [
         {
-          app_id: 'moe.sable.mobile',
+          app_id: 'lol.maretrix.mobile',
           pushkey: 'stale-native-token',
           device_display_name: 'Pixel',
           kind: 'http',
         },
         {
-          app_id: 'moe.sable.mobile',
+          app_id: 'lol.maretrix.mobile',
           pushkey: 'other-device-token',
           device_display_name: 'Other Phone',
           kind: 'http',
@@ -387,7 +387,7 @@ describe('native push pusher registration', () => {
     expect(matrixClient.setPusher).toHaveBeenCalledWith(
       expect.objectContaining({
         kind: null,
-        app_id: 'moe.sable.mobile',
+        app_id: 'lol.maretrix.mobile',
         pushkey: 'stale-native-token',
       })
     );

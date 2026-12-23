@@ -41,6 +41,7 @@ import { unwrapForwardedContent } from './modals/MessageForward';
 import { LINKINPUTREGEX } from '$components/editor';
 import { MATRIX_TO_BASE } from '$plugins/matrix-to';
 import { copyToClipboard } from '$utils/dom';
+import { getMessageForwardMeta } from '$utils/wireNamespaceMigration';
 import { getAttachmentFilename } from '$utils/download';
 import * as css from './MsgTypeRenderers.css';
 import { isNumber } from 'matrix-js-sdk/lib/utils';
@@ -214,7 +215,7 @@ export function MText({
   );
 
   const isForwarded = useMemo(() => {
-    const forwardMeta = content[prefix.MATRIX_SABLE_UNSTABLE_MESSAGE_FORWARD_META_PROPERTY_NAME];
+    const forwardMeta = getMessageForwardMeta(content as Record<string, unknown>);
     return typeof forwardMeta === 'object';
   }, [content]);
 

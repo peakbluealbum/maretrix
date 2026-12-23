@@ -46,7 +46,7 @@ import { MATRIX_UNSTABLE_MSC4174_WEBPUSH_PUSHER_KIND } from '$unstable/prefixes'
 const UP_PUBLIC_GATEWAY = 'https://matrix.gateway.unifiedpush.org/_matrix/push/v1/notify';
 /** The in-app distributor relays through a public gateway unless one is configured. */
 export const DEFAULT_EMBEDDED_GATEWAY = 'https://ntfy.sh';
-export const DEFAULT_UNIFIED_PUSH_APP_ID = 'moe.sable.up';
+export const DEFAULT_UNIFIED_PUSH_APP_ID = 'lol.maretrix.up';
 const unifiedPushLog = createDebugLogger('unifiedpush');
 
 /**

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { LEGACY_WIRE_KEYS } from '$utils/wireNamespaceMigration';
 import {
   buildSettingsLink,
   getSettingsLinkLabel,
@@ -43,11 +44,29 @@ describe('settingsLink', () => {
     expect(
       parseSettingsLink(
         'https://app.example',
-        'https://app.example/settings/account?focus=display-name&moe.sable.client.action=settings&hello=world'
+        'https://app.example/settings/account?focus=display-name&lol.maretrix.client.action=settings&hello=world'
       )
     ).toEqual({ section: 'account', focus: 'display-name' });
 
     expect(parseSettingsLink('https://app.example', 'https://app.example/home/')).toBeUndefined();
+  });
+
+  it('still parses links that carry the legacy action marker, and builds only the current one', () => {
+    expect(
+      parseSettingsLink(
+        'https://app.example',
+        `https://app.example/settings/account?focus=display-name&${LEGACY_WIRE_KEYS.settingsLinkAction}=${SETTINGS_LINK_ACTION_SETTINGS}`
+      )
+    ).toEqual({ section: 'account', focus: 'display-name' });
+    expect(
+      parseSettingsLink(
+        'https://app.example',
+        `https://app.example/settings/account?focus=display-name&${LEGACY_WIRE_KEYS.settingsLinkAction}=${SETTINGS_LINK_ACTION_SETTINGS}&${SETTINGS_LINK_ACTION_PARAM}=${SETTINGS_LINK_ACTION_SETTINGS}`
+      )
+    ).toBeUndefined();
+    expect(
+      buildSettingsLink('https://app.example', 'account', 'display-name')
+    ).not.toContain(LEGACY_WIRE_KEYS.settingsLinkAction);
   });
 
   it('accepts the incoming inline image height focus ids', () => {
@@ -198,7 +217,7 @@ describe('settingsLink', () => {
     expect(
       parseSettingsLink(
         'https://app.example',
-        'https://app.example/settings/account?focus=status&moe.sable.client.action=settings%22%3ESettings'
+        'https://app.example/settings/account?focus=status&lol.maretrix.client.action=settings%22%3ESettings'
       )
     ).toBeUndefined();
     expect(

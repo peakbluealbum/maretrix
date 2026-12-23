@@ -944,7 +944,7 @@ function BackgroundPushNotificationSetting() {
             description={`Default: ${pushTransportDefaults.unifiedPushAppID ?? 'none'}`}
             name="unifiedPushAppID"
             value={pushTransportOverride.unifiedPushAppID ?? ''}
-            placeholder={pushTransportDefaults.unifiedPushAppID ?? 'moe.sable.up'}
+            placeholder={pushTransportDefaults.unifiedPushAppID ?? DEFAULT_UNIFIED_PUSH_APP_ID}
             onSave={(nextValue) => updatePushTransportOverride({ unifiedPushAppID: nextValue })}
           />
         </>

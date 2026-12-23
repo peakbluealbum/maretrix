@@ -37,6 +37,7 @@ import { useCapabilities } from '$hooks/useCapabilities';
 import { NameColorEditor } from '$features/settings/account/NameColorEditor';
 import { EventTimeline, EventType } from '$types/matrix-sdk';
 import { CustomStateEvent } from '$types/matrix/room';
+import { getLegacyStateEventType, getWireStateEvents } from '$utils/wireNamespaceMigration';
 import { AvatarUploadTile } from '$components/avatar-upload-tile/AvatarUploadTile';
 import type { CustomRoomMemberEventContent } from '$unstable/CustomRoomMemberEventContent';
 import * as prefix from '$unstable/prefixes';
@@ -256,10 +257,12 @@ export function Cosmetics({ requestBack, requestClose }: CosmeticsProps) {
     ?.getStateEvents(EventType.RoomMember, mx.getSafeUserId());
 
   const oldColorState = room.getLiveTimeline().getState(EventTimeline.FORWARDS);
-  const oldColorEvent = oldColorState?.getStateEvents(CustomStateEvent.RoomCosmeticsColor, userId);
-  const localColorOld = (
-    Array.isArray(oldColorEvent) ? oldColorEvent[0] : oldColorEvent
-  )?.getContent()?.color;
+  const oldColorEvent = getWireStateEvents(
+    oldColorState,
+    CustomStateEvent.RoomCosmeticsColor,
+    userId
+  )[0];
+  const localColorOld = oldColorEvent?.getContent()?.color;
   const content = mEvent?.getContent<CustomRoomMemberEventContent>();
   const colorOnDark = content?.[prefix.MATRIX_UNSTABLE_COLORS]?.on_dark ?? localColorOld;
   const colorOnLight = content?.[prefix.MATRIX_UNSTABLE_COLORS]?.on_light ?? localColorOld;
@@ -269,7 +272,14 @@ export function Cosmetics({ requestBack, requestClose }: CosmeticsProps) {
 
   const commands = useCommands(mx, room);
 
-  const getLevel = (eventType: string) => (powerLevels.events ?? {})?.[eventType] ?? 50;
+  const getLevel = (eventType: string) => {
+    const legacyEventType = getLegacyStateEventType(eventType);
+    return (
+      (powerLevels.events ?? {})?.[eventType] ??
+      (legacyEventType ? (powerLevels.events ?? {})?.[legacyEventType] : undefined) ??
+      50
+    );
+  };
 
   const canHaveRoomFont = getLevel(CustomStateEvent.RoomCosmeticsFont) === 0;
 

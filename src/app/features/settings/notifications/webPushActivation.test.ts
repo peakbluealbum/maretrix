@@ -3,7 +3,7 @@ import type { MatrixClient } from '$types/matrix-sdk';
 import { getWebPushPusherState, healDormantWebPushPusher } from './webPushActivation';
 
 const KIND = 'org.matrix.msc4174.webpush';
-const APP_ID = 'moe.sable.app.sygnal';
+const APP_ID = 'lol.maretrix.app.sygnal';
 
 const clientWith = (pushers: unknown[]) =>
   ({

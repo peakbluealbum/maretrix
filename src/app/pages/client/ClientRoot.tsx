@@ -39,6 +39,7 @@ import {
 } from '$state/sessions';
 import { createLogger } from '$utils/debug';
 import { useSyncNicknames } from '$hooks/useNickname';
+import { useWireNamespaceMigration } from '$hooks/useWireNamespaceMigration';
 import { useAppVisibility } from '$hooks/useAppVisibility';
 import { useNetworkRecovery } from '$hooks/useNetworkRecovery';
 import { useLoopbackMediaRecovery } from '$hooks/useLoopbackMediaRecovery';
@@ -367,6 +368,7 @@ export function ClientRoot({ children }: ClientRootProps) {
   );
 
   useSyncNicknames(mx);
+  useWireNamespaceMigration(mx);
   useAppVisibility(mx);
   useNetworkRecovery(mx);
   useSyncOrchestrator(startState.status === AsyncStatus.Success ? mx : undefined);
