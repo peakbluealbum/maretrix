@@ -90,8 +90,8 @@ function TextColorPreferences() {
                 appearance: 'none',
                 height: toRem(6),
                 borderRadius: config.radii.Pill,
-                backgroundColor: 'var(--sable-surface-container-line)',
-                accentColor: 'var(--sable-primary-main)',
+                backgroundColor: 'var(--mrx-surface-container-line)',
+                accentColor: 'var(--mrx-primary-main)',
               }}
             />
           }

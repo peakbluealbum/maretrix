@@ -218,9 +218,9 @@ function ActiveSwipeWrapper({
   const IconComponent = actionMode === 'edit' ? PencilSimple : ArrowBendUpLeftIcon;
   const iconColor =
     actionMode === 'edit'
-      ? 'var(--sable-primary-color, #6e56cf)'
+      ? 'var(--mrx-primary-color, #6e56cf)'
       : actionMode === 'reply'
-        ? 'var(--sable-surface-on-container, #ffffff)'
+        ? 'var(--mrx-surface-on-container, #ffffff)'
         : 'rgba(255, 255, 255, 0.6)';
 
   return (

@@ -9,8 +9,8 @@
   grid-template-columns: 1fr auto auto;
   align-items: stretch;
   position: relative;
-  background: var(--sable-bg-container);
-  border-bottom: 1px solid var(--sable-bg-container-line);
+  background: var(--mrx-bg-container);
+  border-bottom: 1px solid var(--mrx-bg-container-line);
   user-select: none;
   flex-shrink: 0;
 }
@@ -38,7 +38,7 @@
 }
 
 .tauri-titlebar__title {
-  color: var(--sable-bg-on-container);
+  color: var(--mrx-bg-on-container);
   font-size: 12px;
   line-height: 1;
   letter-spacing: 0.02em;
@@ -88,8 +88,8 @@
   line-height: 1;
   padding: 4px 10px;
   border-radius: 999px;
-  color: var(--sable-bg-on-container);
-  background: color-mix(in srgb, var(--sable-bg-on-container) 10%, transparent);
+  color: var(--mrx-bg-on-container);
+  background: color-mix(in srgb, var(--mrx-bg-on-container) 10%, transparent);
   white-space: nowrap;
   max-width: 50vw;
   text-overflow: ellipsis;
@@ -108,7 +108,7 @@
 }
 
 .tauri-titlebar-status__label--primary {
-  background: color-mix(in srgb, var(--sable-primary-main) 16%, transparent);
+  background: color-mix(in srgb, var(--mrx-primary-main) 16%, transparent);
 }
 .tauri-titlebar__control {
   appearance: none;
@@ -125,7 +125,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--sable-bg-on-container);
+  color: var(--mrx-bg-on-container);
   background: transparent;
   cursor: default;
   transition:
@@ -135,12 +135,12 @@
 }
 
 .tauri-titlebar__control:hover {
-  background: color-mix(in srgb, var(--sable-bg-on-container) 14%, transparent);
+  background: color-mix(in srgb, var(--mrx-bg-on-container) 14%, transparent);
   transform: none;
 }
 
 .tauri-titlebar__control:active {
-  background: color-mix(in srgb, var(--sable-bg-on-container) 20%, transparent);
+  background: color-mix(in srgb, var(--mrx-bg-on-container) 20%, transparent);
   transform: none;
 }
 

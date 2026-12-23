@@ -21,9 +21,9 @@ export function ThemeThirdPartyBanner({ hostLabel, kind = 'theme' }: ThemeThirdP
       style={{
         padding: toRem(10),
         borderRadius: config.radii.R300,
-        background: 'var(--sable-warn-container)',
-        border: `${toRem(1)} solid var(--sable-warn-container-line)`,
-        color: 'var(--sable-warn-on-container)',
+        background: 'var(--mrx-warn-container)',
+        border: `${toRem(1)} solid var(--mrx-warn-container-line)`,
+        color: 'var(--mrx-warn-on-container)',
       }}
     >
       <Box direction="Row" gap="200" alignItems="Start">

@@ -2,6 +2,7 @@ import type { ThemeRemoteTweakFavorite } from '$state/settings';
 
 import { getCachedThemeCss, putCachedThemeCss } from './cache';
 import { isLocalImportTweakUrl } from './localImportUrls';
+import { migrateThemeCssNamespace } from './themeCssNamespace';
 
 /**
  * Restores replicated local tweak CSS to the device-local cache. Cache failures
@@ -26,7 +27,11 @@ export async function hydrateSyncedLocalTweakCss(
 export function getEmbeddedLocalTweakCss(
   favorite: ThemeRemoteTweakFavorite | undefined
 ): string | undefined {
-  return favorite && isLocalImportTweakUrl(favorite.fullUrl) ? favorite.cssText : undefined;
+  if (!favorite || !isLocalImportTweakUrl(favorite.fullUrl)) return undefined;
+  // Saved tweak CSS may predate the 1.2.0 `--mrx-*` rename; rewrite on load.
+  return typeof favorite.cssText === 'string'
+    ? migrateThemeCssNamespace(favorite.cssText)
+    : favorite.cssText;
 }
 
 /** Resolve saved tweak CSS from cache, with embedded local CSS as a cache-independent fallback. */

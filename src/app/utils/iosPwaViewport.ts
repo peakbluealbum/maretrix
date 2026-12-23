@@ -1,4 +1,4 @@
-const IOS_PWA_VIEWPORT_HEIGHT = '--sable-ios-pwa-viewport-height';
+const IOS_PWA_VIEWPORT_HEIGHT = '--mrx-ios-pwa-viewport-height';
 const MIN_KEYBOARD_HEIGHT = 100;
 
 const isStandaloneIosPwa = (): boolean =>

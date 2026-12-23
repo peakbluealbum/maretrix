@@ -38,8 +38,8 @@ export function SableChatPreviewPlaceholder({
         boxSizing: 'border-box',
         padding: toRem(12),
         borderRadius: config.radii.R300,
-        border: `${toRem(1)} solid var(--sable-surface-container-line)`,
-        background: 'var(--sable-surface-container)',
+        border: `${toRem(1)} solid var(--mrx-surface-container-line)`,
+        background: 'var(--mrx-surface-container)',
       }}
     >
       <Box direction="Column" gap="100" style={{ minWidth: 0 }}>

@@ -126,7 +126,7 @@ export function NameColorEditor({
                     disabled={disabled ?? false}
                     style={{
                       padding: config.space.S100,
-                      border: `2px solid ${opened ? 'var(--sable-primary-main)' : 'var(--sable-border-focus)'}`,
+                      border: `2px solid ${opened ? 'var(--mrx-primary-main)' : 'var(--mrx-border-focus)'}`,
                     }}
                   >
                     <Box

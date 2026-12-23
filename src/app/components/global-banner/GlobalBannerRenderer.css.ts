@@ -37,9 +37,9 @@ export const Banner = style({
   flexDirection: 'column',
   gap: config.space.S300,
   backgroundColor:
-    'color-mix(in srgb, var(--sable-surface-var-container, #e4e4e7) 78%, transparent)',
+    'color-mix(in srgb, var(--mrx-surface-var-container, #e4e4e7) 78%, transparent)',
   color: color.SurfaceVariant.OnContainer,
-  border: `${config.borderWidth.B300} solid color-mix(in srgb, var(--sable-surface-var-container-line, #71717a) 70%, transparent)`,
+  border: `${config.borderWidth.B300} solid color-mix(in srgb, var(--mrx-surface-var-container-line, #71717a) 70%, transparent)`,
   borderRadius: toRem(16),
   padding: config.space.S400,
   boxShadow: '0 10px 32px rgba(0, 0, 0, 0.22)',
@@ -78,7 +78,7 @@ export const IconContainer = style({
   alignItems: 'center',
   justifyContent: 'center',
   paddingTop: toRem(2),
-  color: 'var(--sable-primary-main)',
+  color: 'var(--mrx-primary-main)',
 });
 
 export const HeaderText = style({

@@ -262,8 +262,8 @@ export function ThemeImportModal({ open, onClose }: ThemeImportModalProps) {
                 boxSizing: 'border-box',
                 padding: toRem(10),
                 borderRadius: toRem(8),
-                border: `${toRem(1)} solid var(--sable-surface-container-line)`,
-                background: 'var(--sable-surface-container)',
+                border: `${toRem(1)} solid var(--mrx-surface-container-line)`,
+                background: 'var(--mrx-surface-container)',
                 color: 'inherit',
                 font: 'inherit',
                 resize: 'vertical',
@@ -304,7 +304,7 @@ export function ThemeImportModal({ open, onClose }: ThemeImportModalProps) {
               </Button>
             </Box>
             {importError && (
-              <Text size="T300" style={{ color: 'var(--sable-error)' }}>
+              <Text size="T300" style={{ color: 'var(--mrx-error)' }}>
                 {importError}
               </Text>
             )}

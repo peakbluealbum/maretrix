@@ -14,6 +14,7 @@ import { useSetting } from '$state/hooks/settings';
 import { settingsAtom } from '$state/settings';
 import { useOptionalClientConfig } from '$hooks/useClientConfig';
 import { getCachedThemeCss, putCachedThemeCss, subscribeThemeCacheUpdates } from '../theme/cache';
+import { migrateThemeCssNamespace } from '../theme/themeCssNamespace';
 import { applyCspNonce } from '$utils/cspNonce';
 import { isLocalImportBundledUrl } from '../theme/localImportUrls';
 import { getEmbeddedLocalTweakCss } from '../theme/syncedTweakCss';
@@ -30,7 +31,7 @@ const REMOTE_TWEAKS_STYLE_ID = 'sable-remote-tweaks-style';
 async function loadRemoteThemeCssText(url: string): Promise<string | undefined> {
   try {
     const cached = await getCachedThemeCss(url);
-    if (cached) return cached;
+    if (cached) return migrateThemeCssNamespace(cached);
   } catch {
     /* IndexedDB unavailable */
   }
@@ -45,7 +46,9 @@ async function loadRemoteThemeCssText(url: string): Promise<string | undefined> 
   } catch {
     /* cache optional */
   }
-  return text;
+  // Legacy Sable CSS is rewritten wherever it enters the app; the cache read
+  // path migrates too, but this guarantees it even on a cache miss.
+  return migrateThemeCssNamespace(text);
 }
 
 function CatalogThemeAutoUpdater() {

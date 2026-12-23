@@ -150,7 +150,7 @@ export function DescriptionEditor({
           maxHeight="200px"
           variant="Background"
           bottom={
-            <Box direction="Column" style={{ backgroundColor: 'var(--sable-bg-container)' }}>
+            <Box direction="Column" style={{ backgroundColor: 'var(--mrx-bg-container)' }}>
               <MarkdownFormattingToolbarBottom controller={editor} />
               <Box
                 style={{ padding: config.space.S200, paddingTop: 0 }}

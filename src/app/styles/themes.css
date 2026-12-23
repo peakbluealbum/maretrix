@@ -3,194 +3,194 @@
 .light-theme {
   /* Background — a very light pale gray-blue rather than pure white, so the
      theme still reads as "light" while sitting inside the navy/scarlet palette. */
-  --sable-bg-container: #eef1f6;
-  --sable-bg-container-hover: #e2e9f3;
-  --sable-bg-container-active: #d3dcea;
-  --sable-bg-container-line: #bfcbe0;
-  --sable-bg-on-container: #16233f;
+  --mrx-bg-container: #eef1f6;
+  --mrx-bg-container-hover: #e2e9f3;
+  --mrx-bg-container-active: #d3dcea;
+  --mrx-bg-container-line: #bfcbe0;
+  --mrx-bg-on-container: #16233f;
 
   /* Surface — one step deeper than the background. */
-  --sable-surface-container: #e6ecf5;
-  --sable-surface-container-hover: #dee6f2;
-  --sable-surface-container-active: #cfd9e9;
-  --sable-surface-container-line: #b7c4db;
-  --sable-surface-on-container: #16233f;
+  --mrx-surface-container: #e6ecf5;
+  --mrx-surface-container-hover: #dee6f2;
+  --mrx-surface-container-active: #cfd9e9;
+  --mrx-surface-container-line: #b7c4db;
+  --mrx-surface-on-container: #16233f;
 
   /* Surface Variant — the most recessed layer. */
-  --sable-surface-var-container: #dbe4f1;
-  --sable-surface-var-container-hover: #d2dcec;
-  --sable-surface-var-container-active: #c5d1e6;
-  --sable-surface-var-container-line: #aab9d3;
-  --sable-surface-var-on-container: #2b3757;
+  --mrx-surface-var-container: #dbe4f1;
+  --mrx-surface-var-container-hover: #d2dcec;
+  --mrx-surface-var-container-active: #c5d1e6;
+  --mrx-surface-var-container-line: #aab9d3;
+  --mrx-surface-var-on-container: #2b3757;
 
   /* Primary — scarlet. NOTE: unlike the dark block (where the brightened
      #ef4056 is needed to clear the dark background), the raw brand scarlet
-     # #c8102e already sits at ~5.2:1 on --sable-bg-container, so it is used
-     as-is. --sable-primary-on-main stays white (~5.9:1 on the fill). */
-  --sable-primary-main: #c8102e;
-  --sable-primary-main-hover: #b40e29;
-  --sable-primary-main-active: #a10c24;
-  --sable-primary-main-line: #8f0b1f;
-  --sable-primary-on-main: #ffffff;
-  --sable-primary-container: #f7d5da;
-  --sable-primary-container-hover: #f2c6cd;
-  --sable-primary-container-active: #ecb7c0;
-  --sable-primary-container-line: #e5a7b2;
-  --sable-primary-on-container: #6d0d1d;
+     # #c8102e already sits at ~5.2:1 on --mrx-bg-container, so it is used
+     as-is. --mrx-primary-on-main stays white (~5.9:1 on the fill). */
+  --mrx-primary-main: #c8102e;
+  --mrx-primary-main-hover: #b40e29;
+  --mrx-primary-main-active: #a10c24;
+  --mrx-primary-main-line: #8f0b1f;
+  --mrx-primary-on-main: #ffffff;
+  --mrx-primary-container: #f7d5da;
+  --mrx-primary-container-hover: #f2c6cd;
+  --mrx-primary-container-active: #ecb7c0;
+  --mrx-primary-container-line: #e5a7b2;
+  --mrx-primary-on-container: #6d0d1d;
 
   /* Accent glow — scarlet halo behind the action icons, as in the dark block. */
-  --sable-accent-glow: drop-shadow(0 0 1.5px rgba(200, 16, 46, 0.75))
+  --mrx-accent-glow: drop-shadow(0 0 1.5px rgba(200, 16, 46, 0.75))
     drop-shadow(0 0 6px rgba(200, 16, 46, 0.35));
 
   /* Secondary — the site's blue-grey. */
-  --sable-sec-main: #55688f;
-  --sable-sec-main-hover: #4b5d81;
-  --sable-sec-main-active: #425372;
-  --sable-sec-main-line: #394865;
-  --sable-sec-on-main: #ffffff;
-  --sable-sec-container: #dde5f2;
-  --sable-sec-container-hover: #d1dbea;
-  --sable-sec-container-active: #c5d1e2;
-  --sable-sec-container-line: #b7c4d9;
-  --sable-sec-on-container: #1e2b4c;
+  --mrx-sec-main: #55688f;
+  --mrx-sec-main-hover: #4b5d81;
+  --mrx-sec-main-active: #425372;
+  --mrx-sec-main-line: #394865;
+  --mrx-sec-on-main: #ffffff;
+  --mrx-sec-container: #dde5f2;
+  --mrx-sec-container-hover: #d1dbea;
+  --mrx-sec-container-active: #c5d1e2;
+  --mrx-sec-container-line: #b7c4d9;
+  --mrx-sec-on-container: #1e2b4c;
 
   /* Success */
-  --sable-success-main: #0f7a4d;
-  --sable-success-main-hover: #0d6e45;
-  --sable-success-main-active: #0c653f;
-  --sable-success-main-line: #0b5c39;
-  --sable-success-on-main: #ffffff;
-  --sable-success-container: #cde8db;
-  --sable-success-container-hover: #c0e1d1;
-  --sable-success-container-active: #b3dac7;
-  --sable-success-container-line: #a6d2bc;
-  --sable-success-on-container: #094b2e;
+  --mrx-success-main: #0f7a4d;
+  --mrx-success-main-hover: #0d6e45;
+  --mrx-success-main-active: #0c653f;
+  --mrx-success-main-line: #0b5c39;
+  --mrx-success-on-main: #ffffff;
+  --mrx-success-container: #cde8db;
+  --mrx-success-container-hover: #c0e1d1;
+  --mrx-success-container-active: #b3dac7;
+  --mrx-success-container-line: #a6d2bc;
+  --mrx-success-on-container: #094b2e;
 
   /* Warning */
-  --sable-warn-main: #99580f;
-  --sable-warn-main-hover: #8b500d;
-  --sable-warn-main-active: #81490c;
-  --sable-warn-main-line: #77430b;
-  --sable-warn-on-main: #ffffff;
-  --sable-warn-container: #f2dfc7;
-  --sable-warn-container-hover: #edd5b7;
-  --sable-warn-container-active: #e8cba7;
-  --sable-warn-container-line: #e3c197;
-  --sable-warn-on-container: #5b3507;
+  --mrx-warn-main: #99580f;
+  --mrx-warn-main-hover: #8b500d;
+  --mrx-warn-main-active: #81490c;
+  --mrx-warn-main-line: #77430b;
+  --mrx-warn-on-main: #ffffff;
+  --mrx-warn-container: #f2dfc7;
+  --mrx-warn-container-hover: #edd5b7;
+  --mrx-warn-container-active: #e8cba7;
+  --mrx-warn-container-line: #e3c197;
+  --mrx-warn-on-container: #5b3507;
 
   /* Critical — shifted toward pink so it stays distinguishable from the
      scarlet primary, same intent as the dark block. */
-  --sable-crit-main: #c62259;
-  --sable-crit-main-hover: #b31f51;
-  --sable-crit-main-active: #a51c4b;
-  --sable-crit-main-line: #961840;
-  --sable-crit-on-main: #ffffff;
-  --sable-crit-container: #f6d4e0;
-  --sable-crit-container-hover: #f2c5d5;
-  --sable-crit-container-active: #eeb6ca;
-  --sable-crit-container-line: #e9a7bf;
-  --sable-crit-on-container: #690f30;
+  --mrx-crit-main: #c62259;
+  --mrx-crit-main-hover: #b31f51;
+  --mrx-crit-main-active: #a51c4b;
+  --mrx-crit-main-line: #961840;
+  --mrx-crit-on-main: #ffffff;
+  --mrx-crit-container: #f6d4e0;
+  --mrx-crit-container-hover: #f2c5d5;
+  --mrx-crit-container-active: #eeb6ca;
+  --mrx-crit-container-line: #e9a7bf;
+  --mrx-crit-on-container: #690f30;
 
   /* Other */
-  --sable-focus-ring: rgba(200, 16, 46, 0.35);
-  --sable-shadow: rgba(13, 21, 38, 0.12);
-  --sable-overlay: rgba(13, 21, 38, 0.45);
+  --mrx-focus-ring: rgba(200, 16, 46, 0.35);
+  --mrx-shadow: rgba(13, 21, 38, 0.12);
+  --mrx-overlay: rgba(13, 21, 38, 0.45);
 }
 
 /* --- Dark (daiwascarlet: dark navy + scarlet, matched to daiwascarlet.com) --- */
 .dark-theme {
   /* Background */
-  --sable-bg-container: #0d1526;
-  --sable-bg-container-hover: #121e35;
-  --sable-bg-container-active: #1a2540;
-  --sable-bg-container-line: #1f2b47;
-  --sable-bg-on-container: #eef1f7;
+  --mrx-bg-container: #0d1526;
+  --mrx-bg-container-hover: #121e35;
+  --mrx-bg-container-active: #1a2540;
+  --mrx-bg-container-line: #1f2b47;
+  --mrx-bg-on-container: #eef1f7;
 
   /* Surface */
-  --sable-surface-container: #121e35;
-  --sable-surface-container-hover: #1a2540;
-  --sable-surface-container-active: #22304f;
-  --sable-surface-container-line: #2a3a5e;
-  --sable-surface-on-container: #eef1f7;
+  --mrx-surface-container: #121e35;
+  --mrx-surface-container-hover: #1a2540;
+  --mrx-surface-container-active: #22304f;
+  --mrx-surface-container-line: #2a3a5e;
+  --mrx-surface-on-container: #eef1f7;
 
   /* Surface Variant */
-  --sable-surface-var-container: #080d1a;
-  --sable-surface-var-container-hover: #0d1526;
-  --sable-surface-var-container-active: #121e35;
-  --sable-surface-var-container-line: #1f2b47;
-  --sable-surface-var-on-container: #8a9bbf;
+  --mrx-surface-var-container: #080d1a;
+  --mrx-surface-var-container-hover: #0d1526;
+  --mrx-surface-var-container-active: #121e35;
+  --mrx-surface-var-container-line: #1f2b47;
+  --mrx-surface-var-on-container: #8a9bbf;
 
   /* Primary — scarlet. NOTE: primary-main is used as *foreground* accent text as
      well as a fill, so it is a slightly brightened scarlet (#ef4056, ~5.4:1 on
-     --sable-bg-container) rather than the raw brand #c8102e, which would sit at
+     --mrx-bg-container) rather than the raw brand #c8102e, which would sit at
      ~2.6:1. The raw brand red is kept for the active/pressed state. */
-  --sable-primary-main: #ef4056;
-  --sable-primary-main-hover: #d9384c;
-  --sable-primary-main-active: #c8102e;
-  --sable-primary-main-line: #8f0b1f;
-  --sable-primary-on-main: #ffffff;
-  --sable-primary-container: #3d0c16;
-  --sable-primary-container-hover: #4a0f1a;
-  --sable-primary-container-active: #57121f;
-  --sable-primary-container-line: #641522;
-  --sable-primary-on-container: #ffd9de;
+  --mrx-primary-main: #ef4056;
+  --mrx-primary-main-hover: #d9384c;
+  --mrx-primary-main-active: #c8102e;
+  --mrx-primary-main-line: #8f0b1f;
+  --mrx-primary-on-main: #ffffff;
+  --mrx-primary-container: #3d0c16;
+  --mrx-primary-container-hover: #4a0f1a;
+  --mrx-primary-container-active: #57121f;
+  --mrx-primary-container-line: #641522;
+  --mrx-primary-on-container: #ffd9de;
 
   /* Accent glow — subtle halo behind the scarlet action icons (composer
      gif/sticker/emoji triggers, call buttons). */
-  --sable-accent-glow: drop-shadow(0 0 1.5px rgba(239, 64, 86, 0.95))
+  --mrx-accent-glow: drop-shadow(0 0 1.5px rgba(239, 64, 86, 0.95))
     drop-shadow(0 0 7px rgba(239, 64, 86, 0.7));
 
   /* Secondary — the site's blue-grey */
-  --sable-sec-main: #8a9bbf;
-  --sable-sec-main-hover: #9aa9c9;
-  --sable-sec-main-active: #aab7d3;
-  --sable-sec-main-line: #6f7f9f;
-  --sable-sec-on-main: #0d1526;
-  --sable-sec-container: #1a2540;
-  --sable-sec-container-hover: #22304f;
-  --sable-sec-container-active: #2a3a5e;
-  --sable-sec-container-line: #33456e;
-  --sable-sec-on-container: #dbe3f2;
+  --mrx-sec-main: #8a9bbf;
+  --mrx-sec-main-hover: #9aa9c9;
+  --mrx-sec-main-active: #aab7d3;
+  --mrx-sec-main-line: #6f7f9f;
+  --mrx-sec-on-main: #0d1526;
+  --mrx-sec-container: #1a2540;
+  --mrx-sec-container-hover: #22304f;
+  --mrx-sec-container-active: #2a3a5e;
+  --mrx-sec-container-line: #33456e;
+  --mrx-sec-on-container: #dbe3f2;
 
   /* Success */
-  --sable-success-main: #3fbf7f;
-  --sable-success-main-hover: #4fca8d;
-  --sable-success-main-active: #5fd59b;
-  --sable-success-main-line: #2f9f66;
-  --sable-success-on-main: #04180e;
-  --sable-success-container: #0f3a28;
-  --sable-success-container-hover: #14492f;
-  --sable-success-container-active: #195838;
-  --sable-success-container-line: #1e6741;
-  --sable-success-on-container: #c8f2dd;
+  --mrx-success-main: #3fbf7f;
+  --mrx-success-main-hover: #4fca8d;
+  --mrx-success-main-active: #5fd59b;
+  --mrx-success-main-line: #2f9f66;
+  --mrx-success-on-main: #04180e;
+  --mrx-success-container: #0f3a28;
+  --mrx-success-container-hover: #14492f;
+  --mrx-success-container-active: #195838;
+  --mrx-success-container-line: #1e6741;
+  --mrx-success-on-container: #c8f2dd;
 
   /* Warning */
-  --sable-warn-main: #e0a458;
-  --sable-warn-main-hover: #e8b273;
-  --sable-warn-main-active: #f0c08e;
-  --sable-warn-main-line: #c98c3c;
-  --sable-warn-on-main: #2b1a06;
-  --sable-warn-container: #4a2f12;
-  --sable-warn-container-hover: #573818;
-  --sable-warn-container-active: #643f1e;
-  --sable-warn-container-line: #714624;
-  --sable-warn-on-container: #f7e4cb;
+  --mrx-warn-main: #e0a458;
+  --mrx-warn-main-hover: #e8b273;
+  --mrx-warn-main-active: #f0c08e;
+  --mrx-warn-main-line: #c98c3c;
+  --mrx-warn-on-main: #2b1a06;
+  --mrx-warn-container: #4a2f12;
+  --mrx-warn-container-hover: #573818;
+  --mrx-warn-container-active: #643f1e;
+  --mrx-warn-container-line: #714624;
+  --mrx-warn-on-container: #f7e4cb;
 
   /* Critical — deliberately shifted toward pink so it is distinguishable from
      the scarlet primary. */
-  --sable-crit-main: #ff5470;
-  --sable-crit-main-hover: #f04560;
-  --sable-crit-main-active: #e0364f;
-  --sable-crit-main-line: #b80e2a;
-  --sable-crit-on-main: #ffffff;
-  --sable-crit-container: #450f1d;
-  --sable-crit-container-hover: #521222;
-  --sable-crit-container-active: #5f1527;
-  --sable-crit-container-line: #6c182c;
-  --sable-crit-on-container: #ffdde3;
+  --mrx-crit-main: #ff5470;
+  --mrx-crit-main-hover: #f04560;
+  --mrx-crit-main-active: #e0364f;
+  --mrx-crit-main-line: #b80e2a;
+  --mrx-crit-on-main: #ffffff;
+  --mrx-crit-container: #450f1d;
+  --mrx-crit-container-hover: #521222;
+  --mrx-crit-container-active: #5f1527;
+  --mrx-crit-container-line: #6c182c;
+  --mrx-crit-on-container: #ffdde3;
 
   /* Other */
-  --sable-focus-ring: rgba(239, 64, 86, 0.5);
-  --sable-shadow: rgba(0, 0, 0, 0.5);
-  --sable-overlay: rgba(6, 10, 20, 0.85);
+  --mrx-focus-ring: rgba(239, 64, 86, 0.5);
+  --mrx-shadow: rgba(0, 0, 0, 0.5);
+  --mrx-overlay: rgba(6, 10, 20, 0.85);
 }

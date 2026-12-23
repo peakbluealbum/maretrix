@@ -53,7 +53,7 @@
     font-size: 16px;
     font-weight: 400;
     /* eslint-disable-next-line css/no-invalid-properties */
-    background-color: var(--sable-bg-container);
+    background-color: var(--mrx-bg-container);
   }
   #root {
     width: 100%;
@@ -67,7 +67,7 @@
       html,
       body,
       #root {
-        height: var(--sable-ios-pwa-viewport-height, 100dvh);
+        height: var(--mrx-ios-pwa-viewport-height, 100dvh);
       }
     }
   }

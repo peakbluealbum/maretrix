@@ -237,7 +237,7 @@ export const UsernameBold = style({
 
 export const PronounPill = style({
   borderRadius: config.radii.Pill,
-  backgroundColor: 'var(--sable-surface-var-container)',
+  backgroundColor: 'var(--mrx-surface-var-container)',
   paddingInline: toRem(5),
   opacity: 0.8,
   fontSize: '0.7rem',
