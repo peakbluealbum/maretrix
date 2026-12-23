@@ -166,7 +166,7 @@ export function WelcomePage() {
           <PageHero
             icon={<img width="70" height="70" src={LogoSVG} alt="Maretrix logo" />}
             title="Welcome to Maretrix"
-            subTitle="daiwascarlet's Matrix client."
+            subTitle="An uncucked Matrix client"
           >
             <Box direction="Column" gap="400">
               {latestRelease ? <ReleaseNotes release={latestRelease} /> : null}
