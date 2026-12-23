@@ -4,7 +4,6 @@ import { trimTrailingSlash } from '$utils/common';
 import { fetch } from '$utils/fetch';
 
 import { putCachedThemeCss } from './cache';
-import { DEFAULT_THEME_CATALOG_BASE } from './catalogDefaults';
 import {
   catalogFullUrlForBasename,
   inferLegacyKindFromBasename,
@@ -46,7 +45,7 @@ async function fetchAndCacheTheme(
 }
 
 function normalizeCatalogBase(catalogBase: string): string {
-  return trimTrailingSlash(catalogBase.length > 0 ? catalogBase : DEFAULT_THEME_CATALOG_BASE);
+  return trimTrailingSlash(catalogBase.trim());
 }
 
 type Assign = 'manual' | 'light' | 'dark';
@@ -98,6 +97,8 @@ export async function runLegacyThemeMigration(
     }
     return { ok: true, partial };
   }
+
+  if (!base) return { ok: false, error: 'No theme catalog is configured.' };
 
   const urlToFetched = new Map<string, FetchOk>();
   const uniqueUrls = [...new Set(tasks.map((t) => t.url))];

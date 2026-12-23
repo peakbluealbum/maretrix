@@ -16,6 +16,8 @@ const settings = {
     basename: string;
     cssText?: string;
   }[],
+  themeRemoteCatalogEnabled: false,
+  themeRemoteFavorites: [] as { fullUrl: string; displayName: string; basename: string }[],
 };
 
 let systemThemeKind = ThemeKind.Light;
@@ -94,6 +96,8 @@ beforeEach(() => {
   settings.reducedMotion = false;
   settings.themeRemoteEnabledTweakFullUrls = [];
   settings.themeRemoteTweakFavorites = [];
+  settings.themeRemoteCatalogEnabled = false;
+  settings.themeRemoteFavorites = [];
   cachedCss = '';
   cacheUpdateListener = undefined;
   document.body.className = '';
@@ -103,6 +107,7 @@ beforeEach(() => {
 afterEach(() => {
   document.body.className = '';
   document.body.style.filter = '';
+  vi.unstubAllGlobals();
 });
 
 describe('ThemeManager', () => {
@@ -184,5 +189,27 @@ describe('ThemeManager', () => {
     await waitFor(() =>
       expect(document.getElementById('sable-remote-tweaks-style')).toHaveTextContent('color: red')
     );
+  });
+
+  it('does not fetch a catalog on startup when no catalog base is configured', async () => {
+    settings.themeRemoteCatalogEnabled = true;
+    settings.themeRemoteFavorites = [
+      {
+        fullUrl: 'https://catalog.example/theme.sable.css',
+        displayName: 'Theme',
+        basename: 'theme',
+      },
+    ];
+    const fetchSpy = vi.fn<typeof fetch>();
+    vi.stubGlobal('fetch', fetchSpy);
+
+    render(
+      <AuthRouteThemeManager>
+        <div>child</div>
+      </AuthRouteThemeManager>
+    );
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 });

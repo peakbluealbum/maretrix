@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_THEME_CATALOG_BASE, themeCatalogListingBaseUrl } from './catalogDefaults';
+import { themeCatalogListingBaseUrl } from './catalogDefaults';
 
 describe('catalogDefaults', () => {
-  it('themeCatalogListingBaseUrl uses default without trailing slash in constant', () => {
-    expect(DEFAULT_THEME_CATALOG_BASE.endsWith('/')).toBe(false);
-    expect(themeCatalogListingBaseUrl()).toBe(`${DEFAULT_THEME_CATALOG_BASE}/`);
+  it('returns empty when no catalog base is configured', () => {
+    expect(themeCatalogListingBaseUrl()).toBe('');
+    expect(themeCatalogListingBaseUrl(null)).toBe('');
+    expect(themeCatalogListingBaseUrl('')).toBe('');
+    expect(themeCatalogListingBaseUrl('   ')).toBe('');
   });
 
   it('themeCatalogListingBaseUrl normalizes configured base', () => {
@@ -13,6 +15,9 @@ describe('catalogDefaults', () => {
       'https://example.com/themes/'
     );
     expect(themeCatalogListingBaseUrl('https://example.com/themes/')).toBe(
+      'https://example.com/themes/'
+    );
+    expect(themeCatalogListingBaseUrl('  https://example.com/themes  ')).toBe(
       'https://example.com/themes/'
     );
   });

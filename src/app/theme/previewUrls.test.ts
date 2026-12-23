@@ -16,9 +16,9 @@ describe('previewUrls', () => {
   it('previewUrlFromFullThemeUrl derives preview asset URL', () => {
     expect(
       previewUrlFromFullThemeUrl(
-        'https://raw.githubusercontent.com/SableClient/themes/main/foo.sable.css'
+        'https://raw.githubusercontent.com/example/themes/main/foo.sable.css'
       )
-    ).toBe('https://raw.githubusercontent.com/SableClient/themes/main/foo.preview.sable.css');
+    ).toBe('https://raw.githubusercontent.com/example/themes/main/foo.preview.sable.css');
     expect(previewUrlFromFullThemeUrl('https://x/y')).toBeUndefined();
   });
 
@@ -31,8 +31,8 @@ describe('previewUrls', () => {
   it('fullUrlFromPreviewUrl derives full URL from preview path', () => {
     expect(
       fullUrlFromPreviewUrl(
-        'https://raw.githubusercontent.com/SableClient/themes/main/foo.preview.sable.css'
+        'https://raw.githubusercontent.com/example/themes/main/foo.preview.sable.css'
       )
-    ).toBe('https://raw.githubusercontent.com/SableClient/themes/main/foo.sable.css');
+    ).toBe('https://raw.githubusercontent.com/example/themes/main/foo.sable.css');
   });
 });

@@ -1,6 +1,6 @@
 /**
  * Parse a raw.githubusercontent.com base URL into API parameters.
- * E.g. https://raw.githubusercontent.com/SableClient/themes/main/themes/
+ * E.g. https://raw.githubusercontent.com/example/themes/main/themes/
  */
 export type GithubRawParts = {
   owner: string;

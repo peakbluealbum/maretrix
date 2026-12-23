@@ -1,13 +1,11 @@
 import { trimTrailingSlash } from '$utils/common';
 
-export const DEFAULT_THEME_CATALOG_BASE =
-  'https://raw.githubusercontent.com/SableClient/themes/main';
-
+/**
+ * Listing base URL for the configured theme catalog, or `''` when none is
+ * configured. 1.2.0 ships no remote catalog default: a base comes only from
+ * `themeCatalogBaseUrl` in config.json.
+ */
 export function themeCatalogListingBaseUrl(configBaseTrimmed?: string | null): string {
-  const base = trimTrailingSlash(
-    configBaseTrimmed && configBaseTrimmed.length > 0
-      ? configBaseTrimmed
-      : DEFAULT_THEME_CATALOG_BASE
-  );
-  return `${base}/`;
+  const base = trimTrailingSlash(configBaseTrimmed?.trim() ?? '');
+  return base.length > 0 ? `${base}/` : '';
 }

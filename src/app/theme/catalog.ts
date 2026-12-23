@@ -162,14 +162,16 @@ export async function fetchThemeCatalogBundle(
   baseUrl: string,
   options?: ListThemeCatalogOptions
 ): Promise<ThemeCatalogBundle> {
+  const trimmedBase = baseUrl.trim();
   const manifestUrl =
-    options?.manifestUrl?.trim() || themeCatalogManifestUrlFromBase(baseUrl) || undefined;
+    options?.manifestUrl?.trim() || themeCatalogManifestUrlFromBase(trimmedBase) || undefined;
+  if (!manifestUrl && !trimmedBase) return { themes: [], tweaks: [] };
   if (manifestUrl) {
     const fromManifest = await fetchCatalogBundleFromManifest(manifestUrl);
     if (fromManifest !== null) return fromManifest;
   }
 
-  const parts = parseGithubRawBaseUrl(baseUrl);
+  const parts = parseGithubRawBaseUrl(trimmedBase);
   if (!parts) return { themes: [], tweaks: [] };
   const themes = await listThemePairsFromGithub(parts);
   const tweaks = await listTweakEntriesFromGithub(parts);
