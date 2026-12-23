@@ -53,6 +53,7 @@ import { getMxIdServer } from '$utils/mxIdHelper';
 import { TextViewerContent } from '$components/text-viewer';
 import { areColorsTooSimilar, shadeColor } from '$utils/shadeColor';
 import { ThemeKind, useTheme } from '$hooks/useTheme';
+import { LEGACY_WIRE_KEYS } from '$utils/wireNamespaceMigration';
 import { heroMenuItemStyle } from './heroMenuItemStyle';
 import { CreatorChip } from './CreatorChip';
 import { UserInviteAlert, UserBanAlert, UserModeration, UserKickAlert } from './UserModeration';
@@ -69,6 +70,7 @@ import { usePersonaCosmetics } from '$hooks/usePerMessageProfile';
 
 const KNOWN_KEYS = new Set([
   prefix.MATRIX_SABLE_UNSTABLE_PROFILE_BIOGRAPHY_PROPERTY_NAME,
+  LEGACY_WIRE_KEYS.profile.bio,
   prefix.MATRIX_COMMET_UNSTABLE_PROFILE_BIO_PROPERTY_NAME,
   prefix.MATRIX_UNSTABLE_PROFILE_BANNER_PROPERTY_NAME,
   prefix.MATRIX_COMMET_UNSTABLE_PROFILE_STATUS_PROPERTY_NAME,
@@ -77,6 +79,9 @@ const KNOWN_KEYS = new Set([
   prefix.MATRIX_STABLE_PROFILE_TIMEZONE_PROPERTY_NAME,
   prefix.MATRIX_UNSTABLE_COLORS,
   prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_PROPERTY_NAME,
+  LEGACY_WIRE_KEYS.profile.nameColor,
+  LEGACY_WIRE_KEYS.profile.nameColorDark,
+  LEGACY_WIRE_KEYS.profile.nameColorLight,
   'avatar_url',
   'displayname',
   prefix.MATRIX_SABLE_UNSTABLE_ANIMAL_IDENTITY_IS_CAT_PROPERTY_NAME,
@@ -137,6 +142,7 @@ function UserExtendedSection({
   const bioContent = useMemo(() => {
     let rawBio =
       profile.extended?.[prefix.MATRIX_SABLE_UNSTABLE_PROFILE_BIOGRAPHY_PROPERTY_NAME] ||
+      profile.extended?.[LEGACY_WIRE_KEYS.profile.bio] ||
       profile.extended?.[prefix.MATRIX_COMMET_UNSTABLE_PROFILE_BIO_PROPERTY_NAME] ||
       profile.bio;
 

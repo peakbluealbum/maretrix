@@ -142,12 +142,12 @@ describe('mergePushConfig', () => {
   it('keeps config.json defaults until a user override exists', () => {
     expect(
       mergePushConfig(
-        { unifiedPushGatewayUrl: 'https://up.default.example', unifiedPushAppID: 'moe.sable.up' },
+        { unifiedPushGatewayUrl: 'https://up.default.example', unifiedPushAppID: 'lol.maretrix.up' },
         { unifiedPushGatewayUrl: 'https://up.user.example' }
       )
     ).toEqual({
       unifiedPushGatewayUrl: 'https://up.user.example',
-      unifiedPushAppID: 'moe.sable.up',
+      unifiedPushAppID: 'lol.maretrix.up',
     });
   });
 });

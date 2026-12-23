@@ -57,6 +57,7 @@ import { RenderMessageContent } from '$components/RenderMessageContent';
 import { ClientSideHoverFreeze } from '$components/ClientSideHoverFreeze';
 import { UserAvatar } from '$components/user-avatar';
 import type { GetContentCallback } from '$types/matrix/room';
+import { getMessageForwardMeta } from '$utils/wireNamespaceMigration';
 
 import { getMxIdLocalPart, mxcUrlToHttp } from '$utils/matrix';
 import {
@@ -663,7 +664,7 @@ export function useTimelineEventRenderer({
 
         const getContent = (() => editedNewContent ?? safeContent) as GetContentCallback;
 
-        const forwardContent = safeContent['moe.sable.message.forward'] as
+        const forwardContent = getMessageForwardMeta(safeContent) as
           | {
               original_timestamp?: unknown;
               original_room_id?: string;
@@ -1078,7 +1079,7 @@ export function useTimelineEventRenderer({
 
         const getContent = (() => editedNewContent ?? safeContent) as GetContentCallback;
 
-        const forwardContent = safeContent['moe.sable.message.forward'] as
+        const forwardContent = getMessageForwardMeta(safeContent) as
           | {
               original_timestamp?: unknown;
               original_room_id?: string;

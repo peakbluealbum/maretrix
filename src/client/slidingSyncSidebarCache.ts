@@ -8,6 +8,7 @@ import {
 } from '$types/matrix-sdk';
 import { CustomAccountDataEvent } from '$types/matrix/accountData';
 import { CustomStateEvent } from '$types/matrix/room';
+import { LEGACY_WIRE_KEYS } from '$utils/wireNamespaceMigration';
 
 const CACHE_VERSION = 1;
 export const SIDEBAR_CACHE_KEY_PREFIX = 'sable.slidingSyncSidebarCache.';
@@ -54,6 +55,7 @@ const CACHED_STATE_TYPES = new Set<string>([
   CustomStateEvent.PowerLevelTags,
   CustomStateEvent.RoomWidget,
   CustomStateEvent.RoomAbbreviations,
+  LEGACY_WIRE_KEYS.state.abbreviations,
   CustomStateEvent.RoomBanner,
 ]);
 

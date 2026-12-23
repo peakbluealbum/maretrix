@@ -4,10 +4,11 @@ import type { Room } from '$types/matrix-sdk';
 
 import type { RoomAbbreviationsContent } from '$utils/abbreviations';
 import { buildAbbreviationsMap } from '$utils/abbreviations';
-import { getAllParents, getStateEvent } from '$utils/room/hierarchy';
+import { getAllParents } from '$utils/room/hierarchy';
+import { getWireStateEvent, matchesWireStateEventType } from '$utils/wireNamespaceMigration';
 import { roomToParentsAtom } from '$state/room/roomToParents';
 import { useMatrixClient } from './useMatrixClient';
-import { useStateEvent } from './useStateEvent';
+import { useWireStateEvent } from './useWireStateEvent';
 import { useStateEventCallback } from './useStateEventCallback';
 import { useForceUpdate } from './useForceUpdate';
 import { CustomStateEvent } from '$types/matrix/room';
@@ -20,7 +21,7 @@ export const useRoomAbbreviationsContext = () => useContext(RoomAbbreviationsCon
 
 /** Read the room's abbreviations state event and return a term→definition map. */
 export const useRoomAbbreviations = (room: Room): Map<string, string> => {
-  const stateEvent = useStateEvent(room, CustomStateEvent.RoomAbbreviations);
+  const stateEvent = useWireStateEvent(room, CustomStateEvent.RoomAbbreviations);
   if (!stateEvent) return EMPTY_MAP;
   const content = stateEvent.getContent<RoomAbbreviationsContent>();
   if (!Array.isArray(content?.entries) || content.entries.length === 0) return EMPTY_MAP;
@@ -41,7 +42,7 @@ export const useMergedAbbreviations = (room: Room): Map<string, string> => {
     mx,
     useCallback(
       (event) => {
-        if (event.getType() !== (CustomStateEvent.RoomAbbreviations as string)) return;
+        if (!matchesWireStateEventType(event.getType(), CustomStateEvent.RoomAbbreviations)) return;
         const eventRoomId = event.getRoomId();
         if (!eventRoomId) return;
         if (
@@ -62,14 +63,14 @@ export const useMergedAbbreviations = (room: Room): Map<string, string> => {
     const ancestorEntries = allParentIds.flatMap((parentId) => {
       const parentRoom = mx.getRoom(parentId);
       if (!parentRoom) return [];
-      const content = getStateEvent(
+      const content = getWireStateEvent(
         parentRoom,
         CustomStateEvent.RoomAbbreviations
       )?.getContent<RoomAbbreviationsContent>();
       return Array.isArray(content?.entries) ? content.entries : [];
     });
 
-    const roomContent = getStateEvent(
+    const roomContent = getWireStateEvent(
       room,
       CustomStateEvent.RoomAbbreviations
     )?.getContent<RoomAbbreviationsContent>();

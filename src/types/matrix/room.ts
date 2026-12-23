@@ -15,10 +15,10 @@ export const CustomStateEvent = {
   PoniesRoomEmotes: 'im.ponies.room_emotes',
   PowerLevelTags: 'in.cinny.room.power_level_tags',
   RoomWidget: 'im.vector.modular.widgets',
-  RoomCosmeticsColor: 'moe.sable.room.cosmetics.color',
-  RoomCosmeticsFont: 'moe.sable.room.cosmetics.font',
-  RoomCosmeticsPronouns: 'moe.sable.room.cosmetics.pronouns',
-  RoomAbbreviations: 'moe.sable.room.abbreviations',
+  RoomCosmeticsColor: prefix.MATRIX_SABLE_UNSTABLE_STATE_COSMETICS_MEMBER_COLOR_PROPERTY_NAME,
+  RoomCosmeticsFont: prefix.MATRIX_SABLE_UNSTABLE_STATE_COSMETICS_MEMBER_FONT_PROPERTY_NAME,
+  RoomCosmeticsPronouns: prefix.MATRIX_SABLE_UNSTABLE_STATE_COSMETICS_MEMBER_PRONOUNS_PROPERTY_NAME,
+  RoomAbbreviations: prefix.MATRIX_SABLE_UNSTABLE_STATE_ROOM_ABBREVIATIONS_PROPERTY_NAME,
   RoomBanner: 'page.codeberg.everypizza.room.banner',
 } as const;
 export type CustomStateEvent = (typeof CustomStateEvent)[keyof typeof CustomStateEvent];

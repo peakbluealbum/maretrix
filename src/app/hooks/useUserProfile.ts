@@ -18,6 +18,7 @@ import { useIsInactivePanel } from './useRoom';
 import { CustomStateEvent } from '$types/matrix/room';
 import * as prefix from '$unstable/prefixes';
 import { PROFILE_CACHE_FRESH_MS } from '$client/userProfileCache';
+import { getWireStateEvents, LEGACY_WIRE_KEYS } from '$utils/wireNamespaceMigration';
 
 const MAX_CONCURRENT_PROFILE_REQUESTS = 4;
 const PROFILE_REQUEST_DWELL_MS = 150;
@@ -104,14 +105,18 @@ const normalizeInfo = (info: Record<string, unknown>): UserProfile => {
     prefix.MATRIX_STABLE_PROFILE_TIMEZONE_PROPERTY_NAME,
     prefix.MATRIX_UNSTABLE_PROFILE_TIMEZONE_PROPERTY_NAME,
     prefix.MATRIX_SABLE_UNSTABLE_PROFILE_BIOGRAPHY_PROPERTY_NAME,
+    LEGACY_WIRE_KEYS.profile.bio,
     prefix.MATRIX_COMMET_UNSTABLE_PROFILE_BIO_PROPERTY_NAME,
     prefix.MATRIX_UNSTABLE_PROFILE_BIOGRAPHY_PROPERTY_NAME,
     prefix.MATRIX_UNSTABLE_PROFILE_BANNER_PROPERTY_NAME,
     prefix.MATRIX_COMMET_UNSTABLE_PROFILE_STATUS_PROPERTY_NAME,
     prefix.MATRIX_UNSTABLE_COLORS,
     prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_PROPERTY_NAME,
+    LEGACY_WIRE_KEYS.profile.nameColor,
     prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_LIGHT_PROPERTY_NAME,
+    LEGACY_WIRE_KEYS.profile.nameColorLight,
     prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_DARK_PROPERTY_NAME,
+    LEGACY_WIRE_KEYS.profile.nameColorDark,
     prefix.MATRIX_COMMET_UNSTABLE_PROFILE_COLOR_SCHEME_PROPERTY_NAME,
     prefix.MATRIX_SABLE_UNSTABLE_ANIMAL_IDENTITY_HAS_CAT_PROPERTY_NAME,
     prefix.MATRIX_SABLE_UNSTABLE_ANIMAL_IDENTITY_IS_CAT_PROPERTY_NAME,
@@ -149,11 +154,13 @@ const normalizeInfo = (info: Record<string, unknown>): UserProfile => {
   if (
     prefix.MATRIX_UNSTABLE_PROFILE_BIOGRAPHY_PROPERTY_NAME in info ||
     prefix.MATRIX_SABLE_UNSTABLE_PROFILE_BIOGRAPHY_PROPERTY_NAME in info ||
+    LEGACY_WIRE_KEYS.profile.bio in info ||
     prefix.MATRIX_COMMET_UNSTABLE_PROFILE_BIO_PROPERTY_NAME in info
   ) {
     normalized.bio =
       msc4440Bio?.['m.text']?.[0]?.body ||
       (info[prefix.MATRIX_SABLE_UNSTABLE_PROFILE_BIOGRAPHY_PROPERTY_NAME] as string | undefined) ||
+      (info[LEGACY_WIRE_KEYS.profile.bio] as string | undefined) ||
       (info[prefix.MATRIX_COMMET_UNSTABLE_PROFILE_BIO_PROPERTY_NAME] as string | undefined);
   }
   if (prefix.MATRIX_COMMET_UNSTABLE_PROFILE_STATUS_PROPERTY_NAME in info) {
@@ -166,20 +173,27 @@ const normalizeInfo = (info: Record<string, unknown>): UserProfile => {
       | string
       | undefined;
   }
-  if (prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_PROPERTY_NAME in info) {
-    normalized.nameColor = info[prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_PROPERTY_NAME] as
-      | string
-      | undefined;
+  if (
+    prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_PROPERTY_NAME in info ||
+    LEGACY_WIRE_KEYS.profile.nameColor in info
+  ) {
+    normalized.nameColor = (info[prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_PROPERTY_NAME] ??
+      info[LEGACY_WIRE_KEYS.profile.nameColor]) as string | undefined;
   }
-  if (prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_DARK_PROPERTY_NAME in info) {
-    normalized.nameColorDark = info[prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_DARK_PROPERTY_NAME] as
-      | string
-      | undefined;
+  if (
+    prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_DARK_PROPERTY_NAME in info ||
+    LEGACY_WIRE_KEYS.profile.nameColorDark in info
+  ) {
+    normalized.nameColorDark = (info[prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_DARK_PROPERTY_NAME] ??
+      info[LEGACY_WIRE_KEYS.profile.nameColorDark]) as string | undefined;
   }
-  if (prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_LIGHT_PROPERTY_NAME in info) {
-    normalized.nameColorLight = info[
+  if (
+    prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_LIGHT_PROPERTY_NAME in info ||
+    LEGACY_WIRE_KEYS.profile.nameColorLight in info
+  ) {
+    normalized.nameColorLight = (info[
       prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_LIGHT_PROPERTY_NAME
-    ] as string | undefined;
+    ] ?? info[LEGACY_WIRE_KEYS.profile.nameColorLight]) as string | undefined;
   }
   if (prefix.MATRIX_UNSTABLE_COLORS in info) {
     normalized.nameColors = info[prefix.MATRIX_UNSTABLE_COLORS] as ColorSet | undefined;
@@ -366,25 +380,21 @@ export const useUserProfile = (
         const roomColorObject = roomColorContent?.[prefix.MATRIX_UNSTABLE_COLORS];
         const roomColorNew =
           themeKind === ThemeKind.Light ? roomColorObject?.on_light : roomColorObject?.on_dark;
-        const localEvent = state?.getStateEvents(CustomStateEvent.RoomCosmeticsColor, userId);
-        const localColorOld = (Array.isArray(localEvent) ? localEvent[0] : localEvent)?.getContent()
-          ?.color;
+        const localEvent = getWireStateEvents(state, CustomStateEvent.RoomCosmeticsColor, userId)[0];
+        const localColorOld = localEvent?.getContent()?.color;
         localColor = roomColorNew ?? localColorOld;
       }
 
       if (renderRoomFonts) {
-        const localFontEvent = state?.getStateEvents(CustomStateEvent.RoomCosmeticsFont, userId);
-        localFont = (
-          Array.isArray(localFontEvent) ? localFontEvent[0] : localFontEvent
-        )?.getContent()?.font;
+        const localFontEvent = getWireStateEvents(state, CustomStateEvent.RoomCosmeticsFont, userId)[0];
+        localFont = localFontEvent?.getContent()?.font;
       }
-      const localPronounEvent = state?.getStateEvents(
-        CustomStateEvent.RoomCosmeticsPronouns as string,
+      const localPronounEvent = getWireStateEvents(
+        state,
+        CustomStateEvent.RoomCosmeticsPronouns,
         userId
-      );
-      localPronouns = (
-        Array.isArray(localPronounEvent) ? localPronounEvent[0] : localPronounEvent
-      )?.getContent()?.pronouns;
+      )[0];
+      localPronouns = localPronounEvent?.getContent()?.pronouns;
 
       const parents = state?.getStateEvents(EventType.SpaceParent);
       if (parents && parents.length > 0) {
@@ -400,27 +410,22 @@ export const useUserProfile = (
           const spaceColorObject = spaceColorContent?.[prefix.MATRIX_UNSTABLE_COLORS];
           const spaceColorNew =
             themeKind === ThemeKind.Light ? spaceColorObject?.on_light : spaceColorObject?.on_dark;
-          const spaceEvent = pState?.getStateEvents(CustomStateEvent.RoomCosmeticsColor, userId);
-          const spaceColorOld = (
-            Array.isArray(spaceEvent) ? spaceEvent[0] : spaceEvent
-          )?.getContent()?.color;
+          const spaceEvent = getWireStateEvents(pState, CustomStateEvent.RoomCosmeticsColor, userId)[0];
+          const spaceColorOld = spaceEvent?.getContent()?.color;
           spaceColor = spaceColorNew ?? spaceColorOld;
         }
 
         if (renderRoomFonts) {
-          const spaceFontEvent = pState?.getStateEvents(CustomStateEvent.RoomCosmeticsFont, userId);
-          spaceFont = (
-            Array.isArray(spaceFontEvent) ? spaceFontEvent[0] : spaceFontEvent
-          )?.getContent()?.font;
+          const spaceFontEvent = getWireStateEvents(pState, CustomStateEvent.RoomCosmeticsFont, userId)[0];
+          spaceFont = spaceFontEvent?.getContent()?.font;
         }
 
-        const spacePronounEvent = pState?.getStateEvents(
-          CustomStateEvent.RoomCosmeticsPronouns as string,
+        const spacePronounEvent = getWireStateEvents(
+          pState,
+          CustomStateEvent.RoomCosmeticsPronouns,
           userId
-        );
-        spacePronouns = (
-          Array.isArray(spacePronounEvent) ? spacePronounEvent[0] : spacePronounEvent
-        )?.getContent()?.pronouns;
+        )[0];
+        spacePronouns = spacePronounEvent?.getContent()?.pronouns;
       }
     }
 

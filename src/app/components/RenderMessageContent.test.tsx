@@ -99,7 +99,7 @@ afterEach(() => {
 describe('RenderMessageContent', () => {
   it('does not render url previews for settings links', () => {
     renderMessage(
-      'https://app.example/settings/account?focus=status&moe.sable.client.action=settings'
+      'https://app.example/settings/account?focus=status&lol.maretrix.client.action=settings'
     );
 
     expect(screen.queryByTestId('url-preview-holder')).not.toBeInTheDocument();

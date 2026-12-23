@@ -1,4 +1,5 @@
 import { getAppPathFromHref, getSettingsPath, withOriginBaseUrl } from '$pages/pathUtils';
+import { LEGACY_WIRE_KEYS } from '$utils/wireNamespaceMigration';
 import { isSettingsSectionId, settingsSections, type SettingsSectionId } from './routes';
 
 export type SettingsLink = {
@@ -6,7 +7,7 @@ export type SettingsLink = {
   focus?: string;
 };
 
-export const SETTINGS_LINK_ACTION_PARAM = 'moe.sable.client.action';
+export const SETTINGS_LINK_ACTION_PARAM = 'lol.maretrix.client.action';
 export const SETTINGS_LINK_ACTION_SETTINGS = 'settings';
 const SETTINGS_FOCUS_ID_PATTERN = /^[a-z0-9-]+$/;
 const SETTINGS_LINK_FORBIDDEN_QUERY_VALUE_PATTERN = /["<>]/;
@@ -325,7 +326,10 @@ const parseSettingsLinkQuery = (
     return undefined;
   }
 
-  const actionValues = params.getAll(SETTINGS_LINK_ACTION_PARAM);
+  const actionValues = [
+    ...params.getAll(SETTINGS_LINK_ACTION_PARAM),
+    ...params.getAll(LEGACY_WIRE_KEYS.settingsLinkAction),
+  ];
   if (actionValues.length > 1) {
     return undefined;
   }
@@ -344,6 +348,7 @@ const parseSettingsLinkQuery = (
 const withSettingsLinkAction = (path: string): string => {
   const [pathname, search = ''] = path.split('?');
   const params = new URLSearchParams(search);
+  params.delete(LEGACY_WIRE_KEYS.settingsLinkAction);
   params.set(SETTINGS_LINK_ACTION_PARAM, SETTINGS_LINK_ACTION_SETTINGS);
 
   return `${pathname}?${params.toString()}`;

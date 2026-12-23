@@ -915,7 +915,7 @@ describe('UnifiedPushNotifications', () => {
 
     await expect(
       tryEnableUnifiedPush(matrixClient as never, {
-        webPushAppID: 'moe.sable.app',
+        webPushAppID: 'lol.maretrix.app',
         vapidPublicKey: 'gateway-vapid',
       })
     ).resolves.toMatchObject({
@@ -931,7 +931,7 @@ describe('UnifiedPushNotifications', () => {
     expect(matrixClient.setPusher).toHaveBeenCalledWith(
       expect.objectContaining({
         kind: 'org.matrix.msc4174.webpush',
-        app_id: 'moe.sable.app',
+        app_id: 'lol.maretrix.app',
         pushkey: 'p256-key',
         data: expect.objectContaining({
           url: 'https://fcm.googleapis.com/fcm/send/device',
@@ -955,7 +955,7 @@ describe('UnifiedPushNotifications', () => {
     });
 
     await tryEnableUnifiedPush(matrixClient as never, {
-      webPushAppID: 'moe.sable.app',
+      webPushAppID: 'lol.maretrix.app',
       vapidPublicKey: 'gateway-vapid',
       unifiedPushEmbeddedServerUrl: 'https://ntfy.sh',
     });
@@ -1040,7 +1040,7 @@ describe('UnifiedPushNotifications', () => {
     });
 
     await tryEnableUnifiedPush(matrixClient as never, {
-      webPushAppID: 'moe.sable.app',
+      webPushAppID: 'lol.maretrix.app',
       pushNotifyUrl: 'https://sygnal.example/_matrix/push/v1/notify',
       vapidPublicKey: 'gateway-vapid',
     });
@@ -1053,7 +1053,7 @@ describe('UnifiedPushNotifications', () => {
     expect(matrixClient.setPusher).toHaveBeenCalledWith(
       expect.objectContaining({
         kind: 'http',
-        app_id: 'moe.sable.app',
+        app_id: 'lol.maretrix.app',
         pushkey: 'p256-key',
         data: expect.objectContaining({
           url: 'https://sygnal.example/_matrix/push/v1/notify',
@@ -1069,13 +1069,13 @@ describe('UnifiedPushNotifications', () => {
     await listenForUnifiedPushMessages(() => makeSettings() as never);
 
     pushHandler({
-      message: JSON.stringify({ app_id: 'moe.sable.app', ack_token: 'token-123' }),
+      message: JSON.stringify({ app_id: 'lol.maretrix.app', ack_token: 'token-123' }),
     });
 
     await vi.waitFor(() =>
       expect(acknowledgeWebPushPusher).toHaveBeenCalledWith(
         matrixClient,
-        'moe.sable.app',
+        'lol.maretrix.app',
         'token-123'
       )
     );
@@ -1086,7 +1086,7 @@ describe('UnifiedPushNotifications', () => {
     await listenForUnifiedPushMessages(() => makeSettings() as never);
 
     pushHandler({
-      message: JSON.stringify({ app_id: 'moe.sable.app', ack_token: 'token-456' }),
+      message: JSON.stringify({ app_id: 'lol.maretrix.app', ack_token: 'token-456' }),
     });
 
     await vi.waitFor(() => expect(acknowledgeWebPushPusher).toHaveBeenCalledOnce());

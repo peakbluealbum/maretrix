@@ -225,10 +225,10 @@ describe('UnifiedPush distributor state helpers', () => {
 
   it('keeps a saved distributor the scan did not list instead of adopting the only other one', async () => {
     localStorage.setItem('unifiedpush_distributor', 'org.unifiedpush.distributor.ntfy');
-    unifiedPushApi.listDistributors.mockResolvedValue(['moe.sable.client']);
+    unifiedPushApi.listDistributors.mockResolvedValue(['lol.maretrix.client']);
 
     await expect(loadUnifiedPushDistributorState()).resolves.toEqual({
-      distributors: ['moe.sable.client'],
+      distributors: ['lol.maretrix.client'],
       selectedDistributor: '',
     });
     expect(unifiedPushApi.setDistributor).not.toHaveBeenCalled();

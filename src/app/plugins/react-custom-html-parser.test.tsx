@@ -195,10 +195,10 @@ describe('react custom html parser', () => {
         {renderLink({
           tagName: 'a',
           attributes: {
-            href: 'https://app.example/settings/appearance?focus=message-link-preview&moe.sable.client.action=settings',
+            href: 'https://app.example/settings/appearance?focus=message-link-preview&lol.maretrix.client.action=settings',
           },
           content:
-            'https://app.example/settings/appearance?focus=message-link-preview&moe.sable.client.action=settings',
+            'https://app.example/settings/appearance?focus=message-link-preview&lol.maretrix.client.action=settings',
         } as never)}
       </div>
     );
@@ -213,14 +213,14 @@ describe('react custom html parser', () => {
 
   it('renders same-origin settings links as internal app links with settings metadata', () => {
     renderParsedHtml(
-      '<a href="https://app.example/settings/appearance?focus=message-link-preview&amp;moe.sable.client.action=settings">Appearance</a>',
+      '<a href="https://app.example/settings/appearance?focus=message-link-preview&amp;lol.maretrix.client.action=settings">Appearance</a>',
       { sanitize: false }
     );
 
     const link = screen.getByRole('link', { name: 'Appearance / Message Link Preview' });
     expect(link).toHaveAttribute(
       'href',
-      'https://app.example/settings/appearance?focus=message-link-preview&moe.sable.client.action=settings'
+      'https://app.example/settings/appearance?focus=message-link-preview&lol.maretrix.client.action=settings'
     );
     expect(link).toHaveAttribute('data-settings-link-section', 'appearance');
     expect(link).toHaveAttribute('data-settings-link-focus', 'message-link-preview');
@@ -231,14 +231,14 @@ describe('react custom html parser', () => {
 
   it('renders marked cross-instance settings links as internal app links with settings metadata', () => {
     renderParsedHtml(
-      '<a href="https://other.example/#/client/settings/account?focus=status&amp;moe.sable.client.action=settings">Account</a>',
+      '<a href="https://other.example/#/client/settings/account?focus=status&amp;lol.maretrix.client.action=settings">Account</a>',
       { sanitize: false }
     );
 
     const link = screen.getByRole('link', { name: 'Account / Status' });
     expect(link).toHaveAttribute(
       'href',
-      'https://other.example/#/client/settings/account?focus=status&moe.sable.client.action=settings'
+      'https://other.example/#/client/settings/account?focus=status&lol.maretrix.client.action=settings'
     );
     expect(link).toHaveAttribute('data-settings-link-section', 'account');
     expect(link).toHaveAttribute('data-settings-link-focus', 'status');
@@ -251,7 +251,7 @@ describe('react custom html parser', () => {
       undefined
     ) as (ir: never) => JSX.Element;
     const malformedToken =
-      'https://app.example/settings/account?focus=status&moe.sable.client.action=settings">Settings';
+      'https://app.example/settings/account?focus=status&lol.maretrix.client.action=settings">Settings';
 
     render(
       <div>
