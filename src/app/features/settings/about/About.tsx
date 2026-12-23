@@ -264,13 +264,14 @@ export function About({ requestBack, requestClose }: Readonly<AboutProps>) {
                       <Text size="H3">Maretrix</Text>
                       <Text size="T200">{`v${APP_VERSION}${devLabel}${buildLabel}`}</Text>
                     </Box>
-                    <Text>daiwascarlet&apos;s Matrix client.</Text>
+                    <Text>An uncucked Matrix client</Text>
                     <Text size="T200">
-                      A modified fork of Sable, licensed AGPL-3.0. Upstream copyright and licence
-                      notices, and the third-party credits below, are preserved.
+                      Feature complete, lightweight, stylish Matrix you actually want to use.
+                      Licensed AGPL-3.0.
                     </Text>
                     <Text size="T200">
-                      Made with the help of AI, because I&apos;m not a self-righteous asshole
+                      Proudly made with AI assistance, because I&apos;m not a delusional, luddite
+                      asshole.
                     </Text>
                   </Box>
 
@@ -388,6 +389,30 @@ export function About({ requestBack, requestClose }: Readonly<AboutProps>) {
                       paddingLeft: config.space.S400,
                     }}
                   >
+                    <li>
+                      <Text size="T300">
+                        <a
+                          href="https://github.com/SableClient/Sable"
+                          rel="noreferrer noopener"
+                          target="_blank"
+                        >
+                          Sable
+                        </a>
+                        {', © '}
+                        <a href="https://github.com/7w1" rel="noreferrer noopener" target="_blank">
+                          7w1
+                        </a>
+                        {', is used under the terms of '}
+                        <a
+                          href="https://github.com/SableClient/Sable/blob/dev/LICENSE"
+                          rel="noreferrer noopener"
+                          target="_blank"
+                        >
+                          AGPL v3
+                        </a>
+                        .
+                      </Text>
+                    </li>
                     <li>
                       <Text size="T300">
                         <a
