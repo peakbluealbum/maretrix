@@ -1,7 +1,146 @@
 import { Box, Button, Text, config, toRem } from 'folds';
-import { Code, Globe, menuIcon } from '$components/icons/phosphor';
+import { CaretRight, Code, Globe, menuIcon } from '$components/icons/phosphor';
 import { Page, PageHero, PageHeroSection } from '$components/page';
 import LogoSVG from '$public/res/svg/logo.svg';
+import {
+  latestRelease,
+  type ChangelogBlock,
+  type ChangelogInline,
+  type ReleaseSection,
+} from './changelog';
+import * as css from './WelcomePage.css';
+
+function InlineRuns({ runs }: { runs: ChangelogInline[] }) {
+  return (
+    <>
+      {runs.map((run, index) => {
+        const key = `${run.type}-${index}`;
+        switch (run.type) {
+          case 'text':
+            return run.text;
+          case 'strong':
+            return (
+              <strong key={key}>
+                <InlineRuns runs={run.children} />
+              </strong>
+            );
+          case 'emphasis':
+            return (
+              <em key={key}>
+                <InlineRuns runs={run.children} />
+              </em>
+            );
+          case 'code':
+            return (
+              <code key={key} className={css.ReleaseNotesCode}>
+                {run.text}
+              </code>
+            );
+          case 'link':
+            return (
+              <a key={key} href={run.href} target="_blank" rel="noreferrer noopener">
+                <InlineRuns runs={run.children} />
+              </a>
+            );
+          default:
+            return null;
+        }
+      })}
+    </>
+  );
+}
+
+function inlineText(runs: ChangelogInline[]): string {
+  return runs
+    .map((run) => {
+      switch (run.type) {
+        case 'text':
+        case 'code':
+          return run.text;
+        case 'strong':
+        case 'emphasis':
+        case 'link':
+          return inlineText(run.children);
+        default:
+          return '';
+      }
+    })
+    .join('');
+}
+
+function uniqueKeys<T>(items: T[], keyOf: (item: T) => string): { key: string; item: T }[] {
+  const seen = new Map<string, number>();
+  return items.map((item) => {
+    const base = keyOf(item);
+    const occurrence = seen.get(base) ?? 0;
+    seen.set(base, occurrence + 1);
+    return { key: `${base}#${occurrence}`, item };
+  });
+}
+
+function blockKey(block: ChangelogBlock): string {
+  switch (block.type) {
+    case 'heading':
+      return `heading:${block.text}`;
+    case 'paragraph':
+      return `paragraph:${inlineText(block.runs).slice(0, 48)}`;
+    case 'list':
+      return `list:${block.items[0] ? inlineText(block.items[0]).slice(0, 48) : ''}`;
+    default:
+      return 'block';
+  }
+}
+
+function ReleaseNotesBlock({ block }: { block: ChangelogBlock }) {
+  switch (block.type) {
+    case 'heading':
+      return (
+        <Text as="h3" className={css.ReleaseNotesHeading} size="B400" priority="400">
+          {block.text}
+        </Text>
+      );
+    case 'paragraph':
+      return (
+        <Text as="p" className={css.ReleaseNotesParagraph} size="T400" priority="400">
+          <InlineRuns runs={block.runs} />
+        </Text>
+      );
+    case 'list':
+      return (
+        <ul className={css.ReleaseNotesList}>
+          {uniqueKeys(block.items, (item) => inlineText(item).slice(0, 64)).map(({ key, item }) => (
+            <li key={key}>
+              <Text as="span" size="T400" priority="400">
+                <InlineRuns runs={item} />
+              </Text>
+            </li>
+          ))}
+        </ul>
+      );
+    default:
+      return null;
+  }
+}
+
+function ReleaseNotes({ release }: { release: ReleaseSection }) {
+  return (
+    <details className={css.ReleaseNotesDetails}>
+      <summary className={css.ReleaseNotesSummary}>
+        <CaretRight className={css.ReleaseNotesChevron} size={16} aria-hidden />
+        <Text as="span" size="B400" priority="400">
+          Release notes — v{release.version}
+        </Text>
+      </summary>
+      <div className={css.ReleaseNotesBody}>
+        <Box direction="Column" gap="200">
+          {uniqueKeys(release.blocks, blockKey).map(({ key, item }) => (
+            <ReleaseNotesBlock key={key} block={item} />
+          ))}
+        </Box>
+      </div>
+    </details>
+  );
+}
 
 /**
  * Post-login landing page.
@@ -10,6 +149,9 @@ import LogoSVG from '$public/res/svg/logo.svg';
  * the source (AGPL §13 — this build is a modified network service), and the terms the
  * instance is run under. Upstream Sable shows two buttons here; the same shape is kept
  * so the layout does not drift.
+ *
+ * The latest release's section from `CHANGELOG.md` sits above the buttons in a collapsed
+ * `<details>` block; the markdown is bundled at build time, never fetched.
  */
 export function WelcomePage() {
   return (
@@ -26,43 +168,46 @@ export function WelcomePage() {
             title="Welcome to Maretrix"
             subTitle="daiwascarlet's Matrix client."
           >
-            <Box justifyContent="Center">
-              <Box grow="Yes" style={{ maxWidth: toRem(300) }} direction="Column" gap="300">
-                <Button
-                  as="a"
-                  href="https://daiwascarlet.com"
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  before={menuIcon(Globe)}
-                >
-                  <Text as="span" size="B400" truncate>
-                    daiwascarlet.com
-                  </Text>
-                </Button>
-                <Button
-                  as="a"
-                  href="https://github.com/peakbluealbum/maretrix"
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  fill="Soft"
-                  before={menuIcon(Code)}
-                >
-                  <Text as="span" size="B400" truncate>
-                    Source Code
-                  </Text>
-                </Button>
-                <Button
-                  as="a"
-                  href="https://daiwascarlet.com/tos.html"
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  fill="Soft"
-                  before={menuIcon(Globe)}
-                >
-                  <Text as="span" size="B400" truncate>
-                    Terms of Service
-                  </Text>
-                </Button>
+            <Box direction="Column" gap="400">
+              {latestRelease ? <ReleaseNotes release={latestRelease} /> : null}
+              <Box justifyContent="Center">
+                <Box grow="Yes" style={{ maxWidth: toRem(300) }} direction="Column" gap="300">
+                  <Button
+                    as="a"
+                    href="https://daiwascarlet.com"
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    before={menuIcon(Globe)}
+                  >
+                    <Text as="span" size="B400" truncate>
+                      daiwascarlet.com
+                    </Text>
+                  </Button>
+                  <Button
+                    as="a"
+                    href="https://github.com/peakbluealbum/maretrix"
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    fill="Soft"
+                    before={menuIcon(Code)}
+                  >
+                    <Text as="span" size="B400" truncate>
+                      Source Code
+                    </Text>
+                  </Button>
+                  <Button
+                    as="a"
+                    href="https://daiwascarlet.com/tos.html"
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    fill="Soft"
+                    before={menuIcon(Globe)}
+                  >
+                    <Text as="span" size="B400" truncate>
+                      Terms of Service
+                    </Text>
+                  </Button>
+                </Box>
               </Box>
             </Box>
           </PageHero>
