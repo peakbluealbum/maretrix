@@ -61,6 +61,7 @@ function CatalogThemeAutoUpdater() {
   const [darkUrl] = useSetting(settingsAtom, 'themeRemoteDarkFullUrl');
   const [enabledTweakUrls] = useSetting(settingsAtom, 'themeRemoteEnabledTweakFullUrls');
   const inFlightRef = useRef<Promise<unknown> | null>(null);
+  const catalogBase = themeCatalogListingBaseUrl(clientConfig.themeCatalogBaseUrl?.trim());
 
   const installedThemeUrls = useMemo(
     () =>
@@ -88,10 +89,10 @@ function CatalogThemeAutoUpdater() {
   );
 
   const checkForUpdates = useCallback(() => {
-    if (!catalogEnabled || !clientConfig || inFlightRef.current) return;
+    if (!catalogEnabled || !catalogBase || inFlightRef.current) return;
     if (installedThemeUrls.length === 0 && installedTweakUrls.length === 0) return;
     const task = updateInstalledCatalogPackages({
-      catalogBase: themeCatalogListingBaseUrl(clientConfig.themeCatalogBaseUrl?.trim()),
+      catalogBase,
       manifestUrl: clientConfig.themeCatalogManifestUrl?.trim() || undefined,
       installedThemeUrls,
       installedTweakUrls,
@@ -102,7 +103,7 @@ function CatalogThemeAutoUpdater() {
         if (inFlightRef.current === task) inFlightRef.current = null;
       });
     inFlightRef.current = task;
-  }, [catalogEnabled, clientConfig, installedThemeUrls, installedTweakUrls]);
+  }, [catalogBase, catalogEnabled, clientConfig, installedThemeUrls, installedTweakUrls]);
 
   useEffect(() => {
     checkForUpdates();

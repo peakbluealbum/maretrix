@@ -10,7 +10,6 @@ import { defaultSettings, settingsAtom } from '$state/settings';
 import { ModalOverlay } from '$components/modal-overlay/ModalOverlay';
 
 import { usePatchSettings } from '$features/settings/cosmetics/themeSettingsPatch';
-import { DEFAULT_THEME_CATALOG_BASE } from '../../theme/catalogDefaults';
 import { needsLegacyThemeMigration } from '../../theme/legacyToCatalogMap';
 import { runLegacyThemeMigration } from '../../theme/migrateLegacyThemes';
 
@@ -25,8 +24,12 @@ export function ThemeMigrationBanner() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const catalogBase = trimTrailingSlash(clientConfig?.themeCatalogBaseUrl?.trim() ?? '');
+  const hasCatalog = catalogBase.length > 0;
+
   const visible = useMemo(
     () =>
+      hasCatalog &&
       needsLegacyThemeMigration({
         ...defaultSettings,
         themeMigrationDismissed: themeMigrationDismissed ?? false,
@@ -34,11 +37,7 @@ export function ThemeMigrationBanner() {
         lightThemeId,
         darkThemeId,
       }),
-    [themeMigrationDismissed, themeId, lightThemeId, darkThemeId]
-  );
-
-  const catalogBase = trimTrailingSlash(
-    clientConfig?.themeCatalogBaseUrl?.trim() || DEFAULT_THEME_CATALOG_BASE
+    [hasCatalog, themeMigrationDismissed, themeId, lightThemeId, darkThemeId]
   );
 
   const dismiss = useCallback(() => {

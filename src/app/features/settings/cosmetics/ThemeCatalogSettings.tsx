@@ -231,6 +231,7 @@ export function ThemeCatalogSettings({ mode, onBrowseOpenChange }: ThemeCatalogS
   const queryClient = useQueryClient();
   const configBase = clientConfig.themeCatalogBaseUrl?.trim();
   const catalogBase = themeCatalogListingBaseUrl(configBase);
+  const hasCatalog = catalogBase.length > 0;
   const catalogManifestUrl = clientConfig.themeCatalogManifestUrl?.trim() || undefined;
 
   const isAppearanceMode = mode === 'appearance';
@@ -246,7 +247,7 @@ export function ThemeCatalogSettings({ mode, onBrowseOpenChange }: ThemeCatalogS
     }
   }, [browseOpen, isAppearanceMode, onBrowseOpenChange]);
 
-  const isRemoteMode = isAppearanceMode && browseOpen;
+  const isRemoteMode = isAppearanceMode && browseOpen && hasCatalog;
   const isChatMode = isAppearanceMode && !browseOpen;
   const showAssignmentChrome = mode === 'local' || (isAppearanceMode && !browseOpen);
   const showSavedLibrary = !(isAppearanceMode && browseOpen);
@@ -314,7 +315,7 @@ export function ThemeCatalogSettings({ mode, onBrowseOpenChange }: ThemeCatalogS
   );
 
   const checkInstalledCatalogUpdates = useCallback(async () => {
-    if (catalogUpdateStatus === 'checking') return;
+    if (catalogUpdateStatus === 'checking' || !hasCatalog) return;
     setCatalogUpdateStatus('checking');
     setCatalogUpdateMessage('Checking installed catalog themes and tweaks…');
     try {
@@ -362,6 +363,7 @@ export function ThemeCatalogSettings({ mode, onBrowseOpenChange }: ThemeCatalogS
     catalogUpdateStatus,
     enabledTweakFullUrls,
     favorites,
+    hasCatalog,
     queryClient,
     tweakFavorites,
   ]);
@@ -389,7 +391,7 @@ export function ThemeCatalogSettings({ mode, onBrowseOpenChange }: ThemeCatalogS
   const catalogQuery = useQuery({
     queryKey: ['theme-catalog-bundle', catalogBase, catalogManifestUrl ?? ''],
     queryFn: () => fetchThemeCatalogBundle(catalogBase, { manifestUrl: catalogManifestUrl }),
-    enabled: isRemoteMode,
+    enabled: isRemoteMode && hasCatalog,
     staleTime: 5 * 60_000,
   });
 
@@ -1130,7 +1132,7 @@ export function ThemeCatalogSettings({ mode, onBrowseOpenChange }: ThemeCatalogS
                   type="button"
                   variant={catalogUpdateStatus === 'failed' ? 'Critical' : 'Secondary'}
                   radii="Pill"
-                  disabled={catalogUpdateStatus === 'checking'}
+                  disabled={!hasCatalog || catalogUpdateStatus === 'checking'}
                   onClick={() => {
                     checkInstalledCatalogUpdates().catch(() => undefined);
                   }}
@@ -1364,25 +1366,31 @@ export function ThemeCatalogSettings({ mode, onBrowseOpenChange }: ThemeCatalogS
 
       {isAppearanceMode && !browseOpen && (
         <>
-          <SequenceCard className={SequenceCardStyle} variant="SurfaceVariant" direction="Column">
-            <SettingTile
-              title="Browse catalog"
-              focusId="theme-browse-remote"
-              description="Download themes and tweaks from the community catalog."
-              after={
-                <Button
-                  variant="Secondary"
-                  fill="Soft"
-                  outlined
-                  size="300"
-                  radii="300"
-                  onClick={() => setBrowseOpen(true)}
-                >
-                  <Text size="B300">Browse catalog…</Text>
-                </Button>
-              }
-            />
-          </SequenceCard>
+          {hasCatalog && (
+            <SequenceCard
+              className={SequenceCardStyle}
+              variant="SurfaceVariant"
+              direction="Column"
+            >
+              <SettingTile
+                title="Browse catalog"
+                focusId="theme-browse-remote"
+                description="Download themes and tweaks from the configured theme catalog."
+                after={
+                  <Button
+                    variant="Secondary"
+                    fill="Soft"
+                    outlined
+                    size="300"
+                    radii="300"
+                    onClick={() => setBrowseOpen(true)}
+                  >
+                    <Text size="B300">Browse catalog…</Text>
+                  </Button>
+                }
+              />
+            </SequenceCard>
+          )}
           <SequenceCard className={SequenceCardStyle} variant="SurfaceVariant" direction="Column">
             <SettingTile
               title="Import a theme or tweak"

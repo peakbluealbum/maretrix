@@ -8,19 +8,19 @@ import {
 describe('themeCatalogManifestUrlFromBase', () => {
   it('resolves catalog.json beside raw root', () => {
     expect(
-      themeCatalogManifestUrlFromBase('https://raw.githubusercontent.com/SableClient/themes/main/')
-    ).toBe('https://raw.githubusercontent.com/SableClient/themes/main/catalog.json');
+      themeCatalogManifestUrlFromBase('https://raw.githubusercontent.com/example/themes/main/')
+    ).toBe('https://raw.githubusercontent.com/example/themes/main/catalog.json');
     expect(
-      themeCatalogManifestUrlFromBase('https://raw.githubusercontent.com/SableClient/themes/main')
-    ).toBe('https://raw.githubusercontent.com/SableClient/themes/main/catalog.json');
+      themeCatalogManifestUrlFromBase('https://raw.githubusercontent.com/example/themes/main')
+    ).toBe('https://raw.githubusercontent.com/example/themes/main/catalog.json');
   });
 
   it('resolves under nested path', () => {
     expect(
       themeCatalogManifestUrlFromBase(
-        'https://raw.githubusercontent.com/SableClient/themes/main/dist/themes/'
+        'https://raw.githubusercontent.com/example/themes/main/dist/themes/'
       )
-    ).toBe('https://raw.githubusercontent.com/SableClient/themes/main/dist/themes/catalog.json');
+    ).toBe('https://raw.githubusercontent.com/example/themes/main/dist/themes/catalog.json');
   });
 });
 
@@ -32,7 +32,7 @@ describe('listThemePairsFromCatalog', () => {
   });
 
   it('loads pairs from catalog.json manifest when present', async () => {
-    const base = 'https://raw.githubusercontent.com/SableClient/themes/main/';
+    const base = 'https://raw.githubusercontent.com/example/themes/main/';
     globalThis.fetch = vi.fn<typeof fetch>().mockResolvedValue({
       ok: true,
       json: async () => ({
@@ -41,9 +41,9 @@ describe('listThemePairsFromCatalog', () => {
           {
             basename: 'rose-pine',
             previewUrl:
-              'https://raw.githubusercontent.com/SableClient/themes/main/themes/rose-pine.preview.sable.css',
+              'https://raw.githubusercontent.com/example/themes/main/themes/rose-pine.preview.sable.css',
             fullUrl:
-              'https://raw.githubusercontent.com/SableClient/themes/main/themes/rose-pine.sable.css',
+              'https://raw.githubusercontent.com/example/themes/main/themes/rose-pine.sable.css',
           },
         ],
       }),
@@ -55,7 +55,7 @@ describe('listThemePairsFromCatalog', () => {
     expect(pairs[0]?.basename).toBe('rose-pine');
     expect(globalThis.fetch).toHaveBeenCalledTimes(1);
     expect(globalThis.fetch).toHaveBeenCalledWith(
-      'https://raw.githubusercontent.com/SableClient/themes/main/catalog.json',
+      'https://raw.githubusercontent.com/example/themes/main/catalog.json',
       expect.objectContaining({ mode: 'cors' })
     );
   });
@@ -75,7 +75,7 @@ describe('listThemePairsFromCatalog', () => {
     } as unknown as Response);
 
     const pairs = await listThemePairsFromCatalog(
-      'https://raw.githubusercontent.com/SableClient/themes/main/',
+      'https://raw.githubusercontent.com/example/themes/main/',
       {
         manifestUrl: 'https://pages.example.com/catalog.json',
       }
@@ -95,7 +95,7 @@ describe('listThemePairsFromCatalog', () => {
     } as unknown as Response);
 
     const pairs = await listThemePairsFromCatalog(
-      'https://raw.githubusercontent.com/SableClient/themes/main/'
+      'https://raw.githubusercontent.com/example/themes/main/'
     );
     expect(pairs).toEqual([]);
     expect(globalThis.fetch).toHaveBeenCalledTimes(1);
@@ -114,29 +114,29 @@ describe('listThemePairsFromCatalog', () => {
             path: 'themes/rose-pine.preview.sable.css',
             type: 'file',
             download_url:
-              'https://raw.githubusercontent.com/SableClient/themes/main/themes/rose-pine.preview.sable.css',
+              'https://raw.githubusercontent.com/example/themes/main/themes/rose-pine.preview.sable.css',
           },
           {
             name: 'rose-pine.sable.css',
             path: 'themes/rose-pine.sable.css',
             type: 'file',
             download_url:
-              'https://raw.githubusercontent.com/SableClient/themes/main/themes/rose-pine.sable.css',
+              'https://raw.githubusercontent.com/example/themes/main/themes/rose-pine.sable.css',
           },
         ],
       } as unknown as Response);
 
-    const base = 'https://raw.githubusercontent.com/SableClient/themes/main/';
+    const base = 'https://raw.githubusercontent.com/example/themes/main/';
     const pairs = await listThemePairsFromCatalog(base);
 
     expect(pairs).toHaveLength(1);
     expect(pairs[0]?.basename).toBe('rose-pine');
     expect(globalThis.fetch).toHaveBeenCalledWith(
-      'https://raw.githubusercontent.com/SableClient/themes/main/catalog.json',
+      'https://raw.githubusercontent.com/example/themes/main/catalog.json',
       expect.objectContaining({ mode: 'cors' })
     );
     expect(globalThis.fetch).toHaveBeenCalledWith(
-      'https://api.github.com/repos/SableClient/themes/contents/themes?ref=main',
+      'https://api.github.com/repos/example/themes/contents/themes?ref=main',
       expect.objectContaining({ headers: { Accept: 'application/vnd.github+json' } })
     );
   });
@@ -156,19 +156,19 @@ describe('listThemePairsFromCatalog', () => {
       } as unknown as Response);
 
     await listThemePairsFromCatalog(
-      'https://raw.githubusercontent.com/SableClient/themes/main/dist/themes/'
+      'https://raw.githubusercontent.com/example/themes/main/dist/themes/'
     );
 
     expect(globalThis.fetch).toHaveBeenCalledWith(
-      'https://raw.githubusercontent.com/SableClient/themes/main/dist/themes/catalog.json',
+      'https://raw.githubusercontent.com/example/themes/main/dist/themes/catalog.json',
       expect.anything()
     );
     expect(globalThis.fetch).toHaveBeenCalledWith(
-      'https://api.github.com/repos/SableClient/themes/contents/dist/themes/themes?ref=main',
+      'https://api.github.com/repos/example/themes/contents/dist/themes/themes?ref=main',
       expect.anything()
     );
     expect(globalThis.fetch).toHaveBeenCalledWith(
-      'https://api.github.com/repos/SableClient/themes/contents/dist/themes/tweaks?ref=main',
+      'https://api.github.com/repos/example/themes/contents/dist/themes/tweaks?ref=main',
       expect.anything()
     );
   });
@@ -195,12 +195,12 @@ describe('listThemePairsFromCatalog', () => {
           {
             basename: 'rounded',
             fullUrl:
-              'https://raw.githubusercontent.com/SableClient/themes/main/tweaks/rounded.sable.css',
+              'https://raw.githubusercontent.com/example/themes/main/tweaks/rounded.sable.css',
           },
         ],
       }),
     } as unknown as Response);
-    const base = 'https://raw.githubusercontent.com/SableClient/themes/main/';
+    const base = 'https://raw.githubusercontent.com/example/themes/main/';
     const bundle = await fetchThemeCatalogBundle(base);
     expect(bundle.themes).toEqual([]);
     expect(bundle.tweaks).toHaveLength(1);
@@ -225,14 +225,32 @@ describe('listThemePairsFromCatalog', () => {
             path: 'tweaks/rounded.sable.css',
             type: 'file',
             download_url:
-              'https://raw.githubusercontent.com/SableClient/themes/main/tweaks/rounded.sable.css',
+              'https://raw.githubusercontent.com/example/themes/main/tweaks/rounded.sable.css',
           },
         ],
       } as unknown as Response);
-    const base = 'https://raw.githubusercontent.com/SableClient/themes/main/';
+    const base = 'https://raw.githubusercontent.com/example/themes/main/';
     const bundle = await fetchThemeCatalogBundle(base);
     expect(bundle.themes).toEqual([]);
     expect(bundle.tweaks).toHaveLength(1);
     expect(bundle.tweaks[0]?.basename).toBe('rounded');
+  });
+});
+
+describe('fetchThemeCatalogBundle without a catalog base', () => {
+  const origFetch = globalThis.fetch;
+
+  afterEach(() => {
+    globalThis.fetch = origFetch;
+  });
+
+  it('does not fetch when no base and no manifest are configured', async () => {
+    const mock = vi.fn<typeof fetch>();
+    globalThis.fetch = mock;
+
+    const bundle = await fetchThemeCatalogBundle('');
+
+    expect(bundle).toEqual({ themes: [], tweaks: [] });
+    expect(mock).not.toHaveBeenCalled();
   });
 });

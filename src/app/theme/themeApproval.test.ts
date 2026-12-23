@@ -8,7 +8,7 @@ import {
 
 describe('themeApproval', () => {
   describe('isApprovedCatalogHostUrl', () => {
-    const officialUrl = 'https://raw.githubusercontent.com/SableClient/themes/main/foo.sable.css';
+    const officialUrl = 'https://raw.githubusercontent.com/example/themes/main/foo.sable.css';
 
     it('undefined or empty ⇒ no approvals', () => {
       expect(isApprovedCatalogHostUrl(officialUrl, undefined)).toBe(false);
@@ -18,7 +18,7 @@ describe('themeApproval', () => {
     it('matching prefix ⇒ approved', () => {
       expect(
         isApprovedCatalogHostUrl(officialUrl, [
-          'https://raw.githubusercontent.com/SableClient/themes/',
+          'https://raw.githubusercontent.com/example/themes/',
         ])
       ).toBe(true);
     });

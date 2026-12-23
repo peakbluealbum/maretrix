@@ -20,4 +20,22 @@ describe('processPastedOrUploadedCss', () => {
       cssText,
     });
   });
+
+  it('imports a local theme file that uses the --mrx-* namespace', async () => {
+    const cssText =
+      '/*\n@sable-theme\nname: Local Register\nkind: dark\n*/\n.dark { --mrx-primary-main: #c8102e; }';
+    const result = await processPastedOrUploadedCss(cssText);
+
+    expect(result).toMatchObject({
+      ok: true,
+      role: 'theme',
+      importedLocal: true,
+      displayName: 'Local Register',
+      kind: 'dark',
+      previewCssForCard: cssText,
+    });
+    expect(result.ok && result.role === 'theme' ? result.previewCssForCard : '').toContain(
+      '--mrx-primary-main'
+    );
+  });
 });
