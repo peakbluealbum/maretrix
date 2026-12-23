@@ -186,7 +186,7 @@ type AboutProps = {
 export function About({ requestBack, requestClose }: Readonly<AboutProps>) {
   const mx = useMatrixClient();
   const devLabel = IS_RELEASE_TAG ? '' : '-dev';
-  const buildLabel = BUILD_HASH ? ` (${BUILD_HASH})` : '';
+  const buildLabel = !IS_RELEASE_TAG && BUILD_HASH ? ` (${BUILD_HASH})` : '';
   const openShallowRoute = useOpenShallowRoute();
   const openBugReport = () => openShallowRoute(getBugReportPath());
   const updatePhase = useAtomValue(updatePhaseAtom);

@@ -39,6 +39,11 @@ env:
   # Matches devEngines in package.json and the Dockerfile pin.
   NODE_VERSION: '24.18.0'
   RUST_VERSION: '1.99.1'
+  # Tag builds are releases: About and the bug-report version read IS_RELEASE_TAG (from
+  # vite.config.ts) so they print `v1.2.0` with no `-dev` and no `(hash)`. Set it here for tag
+  # pushes only; the Docker build has no .git, so `git describe --exact-match` cannot supply it.
+  # Empty on dispatch so dev smoke builds keep their `-dev (hash)` label as today.
+  VITE_IS_RELEASE_TAG: ${{ github.ref_type == 'tag' && 'true' || '' }}
 
 jobs:
   # Creates the release up front so parallel platform jobs attach to one release

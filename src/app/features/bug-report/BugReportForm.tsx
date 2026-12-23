@@ -41,7 +41,7 @@ export function buildGitHubUrl(
   fields: Record<string, string>
 ): string {
   const devLabel = IS_RELEASE_TAG ? '' : '-dev';
-  const buildLabel = BUILD_HASH ? ` (${BUILD_HASH})` : '';
+  const buildLabel = !IS_RELEASE_TAG && BUILD_HASH ? ` (${BUILD_HASH})` : '';
   const version = `v${APP_VERSION}${devLabel}${buildLabel}`;
 
   const params: Record<string, string> = { title };
@@ -145,7 +145,7 @@ export function BugReportForm({ onDone }: { onDone: () => void }) {
         debugLogger.attachLogsToSentry(100);
       }
 
-      const version = `v${APP_VERSION}${IS_RELEASE_TAG ? '' : '-dev'}${BUILD_HASH ? ` (${BUILD_HASH})` : ''}`;
+      const version = `v${APP_VERSION}${IS_RELEASE_TAG ? '' : '-dev'}${!IS_RELEASE_TAG && BUILD_HASH ? ` (${BUILD_HASH})` : ''}`;
 
       // Build a fully self-contained message so all fields are visible
       // directly in the Sentry issue detail without digging into sub-sections.
