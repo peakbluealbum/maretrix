@@ -58,7 +58,7 @@ describe('callRingtone', () => {
     expect(
       resolveOutgoingRingbackToneUrl({
         callRingbackTone: 'silent',
-        callRingtoneId: 'sable-default',
+        callRingtoneId: 'maretrix-default',
       })
     ).toBeNull();
   });

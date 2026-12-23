@@ -41,9 +41,9 @@ describe('listThemePairsFromCatalog', () => {
           {
             basename: 'rose-pine',
             previewUrl:
-              'https://raw.githubusercontent.com/example/themes/main/themes/rose-pine.preview.sable.css',
+              'https://raw.githubusercontent.com/example/themes/main/themes/rose-pine.preview.mrx.css',
             fullUrl:
-              'https://raw.githubusercontent.com/example/themes/main/themes/rose-pine.sable.css',
+              'https://raw.githubusercontent.com/example/themes/main/themes/rose-pine.mrx.css',
           },
         ],
       }),
@@ -67,8 +67,8 @@ describe('listThemePairsFromCatalog', () => {
         themes: [
           {
             basename: 'x',
-            previewUrl: 'https://cdn.example/p.preview.sable.css',
-            fullUrl: 'https://cdn.example/p.sable.css',
+            previewUrl: 'https://cdn.example/p.preview.mrx.css',
+            fullUrl: 'https://cdn.example/p.mrx.css',
           },
         ],
       }),
@@ -110,18 +110,18 @@ describe('listThemePairsFromCatalog', () => {
         ok: true,
         json: async () => [
           {
-            name: 'rose-pine.preview.sable.css',
-            path: 'themes/rose-pine.preview.sable.css',
+            name: 'rose-pine.preview.mrx.css',
+            path: 'themes/rose-pine.preview.mrx.css',
             type: 'file',
             download_url:
-              'https://raw.githubusercontent.com/example/themes/main/themes/rose-pine.preview.sable.css',
+              'https://raw.githubusercontent.com/example/themes/main/themes/rose-pine.preview.mrx.css',
           },
           {
-            name: 'rose-pine.sable.css',
-            path: 'themes/rose-pine.sable.css',
+            name: 'rose-pine.mrx.css',
+            path: 'themes/rose-pine.mrx.css',
             type: 'file',
             download_url:
-              'https://raw.githubusercontent.com/example/themes/main/themes/rose-pine.sable.css',
+              'https://raw.githubusercontent.com/example/themes/main/themes/rose-pine.mrx.css',
           },
         ],
       } as unknown as Response);
@@ -195,7 +195,7 @@ describe('listThemePairsFromCatalog', () => {
           {
             basename: 'rounded',
             fullUrl:
-              'https://raw.githubusercontent.com/example/themes/main/tweaks/rounded.sable.css',
+              'https://raw.githubusercontent.com/example/themes/main/tweaks/rounded.mrx.css',
           },
         ],
       }),
@@ -221,11 +221,11 @@ describe('listThemePairsFromCatalog', () => {
         ok: true,
         json: async () => [
           {
-            name: 'rounded.sable.css',
-            path: 'tweaks/rounded.sable.css',
+            name: 'rounded.mrx.css',
+            path: 'tweaks/rounded.mrx.css',
             type: 'file',
             download_url:
-              'https://raw.githubusercontent.com/example/themes/main/tweaks/rounded.sable.css',
+              'https://raw.githubusercontent.com/example/themes/main/tweaks/rounded.mrx.css',
           },
         ],
       } as unknown as Response);

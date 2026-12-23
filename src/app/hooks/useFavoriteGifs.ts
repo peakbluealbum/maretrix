@@ -3,7 +3,7 @@ import type { AccountDataEvents } from 'matrix-js-sdk';
 import type { GifData } from '$components/emoji-board/types';
 import { isAllowedKlipyMediaUrl } from '$utils/externalGif';
 import { decodeLegacyKlipyMxc } from '$utils/klipy';
-import { MATRIX_SABLE_UNSTABLE_FAVORITE_GIFS } from '../../unstable/prefixes';
+import { MATRIX_MARETRIX_UNSTABLE_FAVORITE_GIFS } from '../../unstable/prefixes';
 import { useAccountData } from './useAccountData';
 
 type FavoriteGif = Omit<GifData, 'id'>;
@@ -69,8 +69,8 @@ export const normalizeFavoriteGifs = (value: unknown): FavoriteGif[] => {
 };
 
 export const useFavoriteGifs =
-  (): AccountDataEvents[typeof MATRIX_SABLE_UNSTABLE_FAVORITE_GIFS] => {
-    const favoritedGifsData = useAccountData(MATRIX_SABLE_UNSTABLE_FAVORITE_GIFS);
+  (): AccountDataEvents[typeof MATRIX_MARETRIX_UNSTABLE_FAVORITE_GIFS] => {
+    const favoritedGifsData = useAccountData(MATRIX_MARETRIX_UNSTABLE_FAVORITE_GIFS);
     const gifs = useMemo(
       () => normalizeFavoriteGifs(favoritedGifsData?.getContent()),
       [favoritedGifsData]

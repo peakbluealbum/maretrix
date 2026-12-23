@@ -13,18 +13,18 @@ const unblurEffect = {
 
 // media blur
 globalStyle(
-  `.sable-blur-media img:not([class*="Avatar"]):not([class*="Emoticon"]), .sable-blur-media video`,
+  `.maretrix-blur-media img:not([class*="Avatar"]):not([class*="Emoticon"]), .maretrix-blur-media video`,
   blurEffect
 );
 globalStyle(
-  `.sable-blur-media img:not([class*="Avatar"]):not([class*="Emoticon"]):hover, .sable-blur-media video:hover`,
+  `.maretrix-blur-media img:not([class*="Avatar"]):not([class*="Emoticon"]):hover, .maretrix-blur-media video:hover`,
   unblurEffect
 );
 
 // avatar blur
-globalStyle(`.sable-blur-avatars [class*="Avatar"]`, blurEffect);
-globalStyle(`.sable-blur-avatars [class*="Avatar"]:hover`, unblurEffect);
+globalStyle(`.maretrix-blur-avatars [class*="Avatar"]`, blurEffect);
+globalStyle(`.maretrix-blur-avatars [class*="Avatar"]:hover`, unblurEffect);
 
 // emote blur
-globalStyle(`.sable-blur-emotes [class*="Emoticon"]`, blurEffect);
-globalStyle(`.sable-blur-emotes [class*="Emoticon"]:hover`, unblurEffect);
+globalStyle(`.maretrix-blur-emotes [class*="Emoticon"]`, blurEffect);
+globalStyle(`.maretrix-blur-emotes [class*="Emoticon"]:hover`, unblurEffect);

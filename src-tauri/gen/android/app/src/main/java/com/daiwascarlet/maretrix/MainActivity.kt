@@ -151,7 +151,7 @@ class MainActivity : TauriActivity() {
           handlingBack = true
           // If the web app didn't consume the back press, background the app.
           wv.evaluateJavascript(
-            "(typeof window.__sableAndroidBack === 'function' && window.__sableAndroidBack() === true)"
+            "(typeof window.__maretrixAndroidBack === 'function' && window.__maretrixAndroidBack() === true)"
           ) { result ->
             handlingBack = false
             if (result != "true") moveTaskToBack(true)

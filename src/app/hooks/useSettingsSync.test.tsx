@@ -71,9 +71,9 @@ function makeWrapper(store: ReturnType<typeof createStore>) {
   };
 }
 
-function makeSableSettingsEvent(content: unknown) {
+function makeMaretrixSettingsEvent(content: unknown) {
   return {
-    getType: () => CustomAccountDataEvent.SableSettings,
+    getType: () => CustomAccountDataEvent.MaretrixSettings,
     getContent: () => content,
   };
 }
@@ -148,7 +148,7 @@ describe('useSettingsSyncEffect — sync enabled on mount', () => {
   });
 
   it('best-effort hydrates embedded local tweak CSS without delaying settings application', async () => {
-    const tweakUrl = 'sable-import://tweak/restored/full.sable.css';
+    const tweakUrl = 'maretrix-import://tweak/restored/full.mrx.css';
     mockMx.getAccountData.mockReturnValueOnce({
       getContent: () => ({
         v: SETTINGS_SYNC_VERSION,
@@ -173,7 +173,7 @@ describe('useSettingsSyncEffect — sync enabled on mount', () => {
   });
 
   it('keeps an oversized source-only local tweak on initial remote settings load', () => {
-    const oversizedUrl = 'sable-import://tweak/oversized/full.sable.css';
+    const oversizedUrl = 'maretrix-import://tweak/oversized/full.mrx.css';
     mockMx.getAccountData.mockReturnValueOnce({
       getContent: () => ({
         v: SETTINGS_SYNC_VERSION,
@@ -246,13 +246,13 @@ describe('useSettingsSyncEffect — debounced upload', () => {
       string,
       Record<string, unknown>,
     ];
-    expect(type).toBe(CustomAccountDataEvent.SableSettings);
+    expect(type).toBe(CustomAccountDataEvent.MaretrixSettings);
     expect(content.v).toBe(SETTINGS_SYNC_VERSION);
     expect(typeof content.synctoken).toBe('string');
   });
 
   it('backfills legacy local tweak CSS from cache into the upload payload', async () => {
-    const tweakUrl = 'sable-import://tweak/legacy/full.sable.css';
+    const tweakUrl = 'maretrix-import://tweak/legacy/full.mrx.css';
     getCachedThemeCss.mockResolvedValueOnce('.legacy { color: purple; }');
     const store = makeStore({
       settingsSyncEnabled: true,
@@ -283,7 +283,7 @@ describe('useSettingsSyncEffect — debounced upload', () => {
       settingsSyncEnabled: true,
       themeRemoteTweakFavorites: [
         {
-          fullUrl: 'sable-import://tweak/legacy/full.sable.css',
+          fullUrl: 'maretrix-import://tweak/legacy/full.mrx.css',
           displayName: 'Legacy',
           basename: 'legacy',
         },
@@ -306,7 +306,7 @@ describe('useSettingsSyncEffect — debounced upload', () => {
       settingsSyncEnabled: true,
       themeRemoteTweakFavorites: [
         {
-          fullUrl: 'sable-import://tweak/legacy/full.sable.css',
+          fullUrl: 'maretrix-import://tweak/legacy/full.mrx.css',
           displayName: 'Legacy',
           basename: 'legacy',
         },
@@ -396,7 +396,7 @@ describe('useSettingsSyncEffect — echo-token loop prevention', () => {
     const echoToken = uploadedContent?.synctoken as string;
 
     // Simulate the homeserver echoing our own event back.
-    const echoEvent = makeSableSettingsEvent({
+    const echoEvent = makeMaretrixSettingsEvent({
       v: SETTINGS_SYNC_VERSION,
       synctoken: echoToken,
       settings: { twitterEmoji: false }, // different — must be ignored
@@ -426,7 +426,7 @@ describe('useSettingsSyncEffect — echo-token loop prevention', () => {
     const before = Date.now();
     act(() => {
       callbackHolder.current?.(
-        makeSableSettingsEvent({
+        makeMaretrixSettingsEvent({
           v: SETTINGS_SYNC_VERSION,
           synctoken: echoToken,
           settings: {},
@@ -445,9 +445,9 @@ describe('useSettingsSyncEffect — echo-token loop prevention', () => {
   it('applies an event from another device and hydrates its embedded local tweak CSS', async () => {
     const store = makeStore({ settingsSyncEnabled: true, twitterEmoji: true });
     renderHook(() => useSettingsSyncEffect(), { wrapper: makeWrapper(store) });
-    const tweakUrl = 'sable-import://tweak/live/full.sable.css';
+    const tweakUrl = 'maretrix-import://tweak/live/full.mrx.css';
 
-    const remoteEvent = makeSableSettingsEvent({
+    const remoteEvent = makeMaretrixSettingsEvent({
       v: SETTINGS_SYNC_VERSION,
       settings: {
         twitterEmoji: false,
@@ -467,7 +467,7 @@ describe('useSettingsSyncEffect — echo-token loop prevention', () => {
   });
 
   it('keeps an oversized source-only local tweak on a live remote update', () => {
-    const oversizedUrl = 'sable-import://tweak/oversized-live/full.sable.css';
+    const oversizedUrl = 'maretrix-import://tweak/oversized-live/full.mrx.css';
     const store = makeStore({
       settingsSyncEnabled: true,
       themeRemoteTweakFavorites: [
@@ -483,7 +483,7 @@ describe('useSettingsSyncEffect — echo-token loop prevention', () => {
     renderHook(() => useSettingsSyncEffect(), { wrapper: makeWrapper(store) });
     act(() => {
       callbackHolder.current?.(
-        makeSableSettingsEvent({
+        makeMaretrixSettingsEvent({
           v: SETTINGS_SYNC_VERSION,
           settings: { themeRemoteTweakFavorites: [], themeRemoteEnabledTweakFullUrls: [] },
         })

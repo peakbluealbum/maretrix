@@ -34,7 +34,7 @@ import { randomNumberBetween } from '$utils/common';
 import { sanitizeCustomHtml } from '$utils/sanitize';
 import { getReactCustomHtmlParser, scaleSystemEmoji } from '$plugins/react-custom-html-parser';
 import { useRoomEvent } from '$hooks/useRoomEvent';
-import { useSableCosmetics } from '$hooks/useSableCosmetics';
+import { useMaretrixCosmetics } from '$hooks/useMaretrixCosmetics';
 import { useMediaAuthentication } from '$hooks/useMediaAuthentication';
 import { useIgnoredUsers } from '$hooks/useIgnoredUsers';
 import { nicknamesAtom } from '$state/nicknames';
@@ -295,7 +295,7 @@ export const Reply = as<'div', ReplyProps>(
 
     const parseMemberEvent = useMemberEventParser();
 
-    const { color: usernameColor, font: usernameFont } = useSableCosmetics(sender ?? '', room);
+    const { color: usernameColor, font: usernameFont } = useMaretrixCosmetics(sender ?? '', room);
     const activeTheme = useActiveTheme();
 
     const accessibleNameColor = useAccessibleNameColor(activeTheme.kind);

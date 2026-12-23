@@ -356,7 +356,7 @@ export class CallEmbed {
             room_id: this.roomId,
             sender: myUserId,
             content: { membership },
-            event_id: `$sable:${Date.now()}`,
+            event_id: `$maretrix:${Date.now()}`,
             origin_server_ts: Date.now(),
             unsigned: {},
           } as unknown as IRoomEvent;
@@ -491,7 +491,7 @@ export class CallEmbed {
     syncStyles();
 
     const updateInjectedCSS = () => {
-      const styleId = 'sable-call-embed-styles';
+      const styleId = 'maretrix-call-embed-styles';
       let styleEl = doc.getElementById(styleId);
       if (!styleEl) {
         styleEl = doc.createElement('style');
@@ -566,14 +566,14 @@ export class CallEmbed {
           background: transparent !important;
         }
         
-        /* Completely dismantle Element Call's grouping pills to match Sable's discrete buttons */
+        /* Completely dismantle Element Call's grouping pills to match Maretrix's discrete buttons */
         [data-testid="footer-container"] [class*="_container_"] {
           background-color: transparent !important;
           border: none !important;
           gap: ${resolveCssVar(config.space.S100)} !important;
         }
         
-        /* Explicitly style normal primary (muted) buttons to use Sable's colors and disable Compound's overlays */
+        /* Explicitly style normal primary (muted) buttons to use Maretrix's colors and disable Compound's overlays */
         [class*="button_"][data-kind="primary"]:not([class*="_destructive_"]), button[data-kind="primary"]:not([class*="_destructive_"]) {
           background-color: ${resolveCssVar(color.Primary.Container)} !important;
           border: 1px solid ${resolveCssVar(color.Primary.ContainerLine)} !important;
@@ -625,7 +625,7 @@ export class CallEmbed {
           background-color: ${resolveCssVar(color.Critical.MainActive)} !important;
         }
         
-        /* Fix secondary buttons inside the footer to have Sable's exact container styling */
+        /* Fix secondary buttons inside the footer to have Maretrix's exact container styling */
         [data-testid="footer-container"] button[data-kind="secondary"],
         [data-testid="footer-container"] button[aria-haspopup="menu"] {
           background: ${resolveCssVar(color.SurfaceVariant.Container)} !important;

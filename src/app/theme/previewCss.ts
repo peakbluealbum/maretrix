@@ -38,7 +38,7 @@ export function extractSafePreviewCustomProperties(cssText: string): Record<stri
 
 export function buildPreviewStyleBlock(
   vars: Record<string, string>,
-  scopeClass = 'sable-theme-preview'
+  scopeClass = 'maretrix-theme-preview'
 ): string {
   const body = Object.entries(vars)
     .map(([k, v]) => `  ${k}: ${v};`)

@@ -1,4 +1,4 @@
-const SLIDING_SYNC_LOGIN_KEY = 'sable.login.slidingSync';
+const SLIDING_SYNC_LOGIN_KEY = 'maretrix.login.slidingSync';
 
 export const getPendingSlidingSyncLogin = (): boolean => {
   try {

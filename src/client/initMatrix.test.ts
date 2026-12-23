@@ -358,7 +358,7 @@ describe('newSlidingSyncConnId', () => {
 
 describe('supportsSlidingSync', () => {
   const baseUrl = 'https://matrix.example.org';
-  const versionsKey = `sable.versionsCache.${baseUrl}|${alice.userId}`;
+  const versionsKey = `maretrix.versionsCache.${baseUrl}|${alice.userId}`;
 
   const makeMx = (
     doesServerSupportUnstableFeature: (feature: string) => Promise<boolean>

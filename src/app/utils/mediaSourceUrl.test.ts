@@ -6,13 +6,13 @@ const SOURCE = 'https://matrix.example.com/_matrix/client/v1/media/download/exam
 
 describe('getTauriMediaSourceUrl', () => {
   it('unwraps the Android protocol URL to its Matrix media source', () => {
-    const url = `https://sable-media.localhost/${encodeURIComponent(SOURCE)}?__sable_media_cache=3`;
+    const url = `https://maretrix-media.localhost/${encodeURIComponent(SOURCE)}?__maretrix_media_cache=3`;
 
     expect(getTauriMediaSourceUrl(url)).toBe(SOURCE);
   });
 
   it('unwraps the Linux and macOS protocol URL to its Matrix media source', () => {
-    const url = `sable-media://localhost/${encodeURIComponent(SOURCE)}?__sable_media_cache=3`;
+    const url = `maretrix-media://localhost/${encodeURIComponent(SOURCE)}?__maretrix_media_cache=3`;
 
     expect(getTauriMediaSourceUrl(url)).toBe(SOURCE);
   });

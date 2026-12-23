@@ -17,7 +17,7 @@ export type Theme = {
   remoteFullUrl?: string;
 };
 
-export const REMOTE_THEME_ID = 'sable-remote-theme';
+export const REMOTE_THEME_ID = 'maretrix-remote-theme';
 
 const isRemoteLoadedThemeUrl = (u: string | undefined): u is string => {
   if (!u) return false;
@@ -33,13 +33,13 @@ function parseRemoteKind(value: 'light' | 'dark' | undefined, fallback: ThemeKin
 
 function makeRemoteTheme(url: string, kind: ThemeKind): Theme {
   const fw = kind === ThemeKind.Dark ? onDarkFontWeight : onLightFontWeight;
-  const kindClass = kind === ThemeKind.Dark ? 'sable-remote-kind-dark' : 'sable-remote-kind-light';
+  const kindClass = kind === ThemeKind.Dark ? 'maretrix-remote-kind-dark' : 'maretrix-remote-kind-light';
   const legacyCssTheme = kind === ThemeKind.Dark ? 'dark-theme' : 'light-theme';
   const veTheme = kind === ThemeKind.Dark ? darkTheme : lightTheme;
   return {
     id: REMOTE_THEME_ID,
     kind,
-    classNames: ['sable-remote-theme', kindClass, legacyCssTheme, veTheme, fw],
+    classNames: ['maretrix-remote-theme', kindClass, legacyCssTheme, veTheme, fw],
     remoteFullUrl: url.trim(),
   };
 }
@@ -47,25 +47,25 @@ function makeRemoteTheme(url: string, kind: ThemeKind): Theme {
 export const LightTheme: Theme = {
   id: 'light-theme',
   kind: ThemeKind.Light,
-  classNames: ['sable-remote-theme', 'light-theme', lightTheme, onLightFontWeight],
+  classNames: ['maretrix-remote-theme', 'light-theme', lightTheme, onLightFontWeight],
 };
 
 export const DarkTheme: Theme = {
   id: 'dark-theme',
   kind: ThemeKind.Dark,
-  classNames: ['sable-remote-theme', 'dark-theme', darkTheme, onDarkFontWeight],
+  classNames: ['maretrix-remote-theme', 'dark-theme', darkTheme, onDarkFontWeight],
 };
 
 export const WhiteTheme: Theme = {
   id: 'white-theme',
   kind: ThemeKind.Light,
-  classNames: ['sable-remote-theme', 'light-theme', 'white-theme', lightTheme, onLightFontWeight],
+  classNames: ['maretrix-remote-theme', 'light-theme', 'white-theme', lightTheme, onLightFontWeight],
 };
 
 export const MidnightTheme: Theme = {
   id: 'midnight-theme',
   kind: ThemeKind.Dark,
-  classNames: ['sable-remote-theme', 'dark-theme', 'midnight-theme', darkTheme, onDarkFontWeight],
+  classNames: ['maretrix-remote-theme', 'dark-theme', 'midnight-theme', darkTheme, onDarkFontWeight],
 };
 
 export const useThemes = (): Theme[] => {

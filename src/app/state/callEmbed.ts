@@ -19,7 +19,7 @@ export const callEmbedAtom = atom<CallEmbed | undefined, [CallEmbed | undefined]
     if (prevCallEmbed) {
       if (embedCreatedAt !== null) {
         Sentry.metrics.distribution(
-          'sable.call.embed_lifetime_ms',
+          'maretrix.call.embed_lifetime_ms',
           performance.now() - embedCreatedAt,
           { attributes: { reason: callEmbed === undefined ? 'disposed' : 'replaced' } }
         );

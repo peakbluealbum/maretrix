@@ -40,8 +40,8 @@ vi.mock('$hooks/useRoomEvent', () => ({
   useRoomEvent: (...args: unknown[]) => mockUseRoomEvent(args[0], args[1], args[2]),
 }));
 
-vi.mock('$hooks/useSableCosmetics', () => ({
-  useSableCosmetics: () => ({ color: undefined, font: undefined }),
+vi.mock('$hooks/useMaretrixCosmetics', () => ({
+  useMaretrixCosmetics: () => ({ color: undefined, font: undefined }),
 }));
 
 vi.mock('$hooks/useTheme', () => ({

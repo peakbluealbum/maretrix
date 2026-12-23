@@ -1,12 +1,12 @@
-const SABLE_LOCAL_THEME_PREFIX = 'sable-import://theme/';
-const SABLE_LOCAL_TWEAK_PREFIX = 'sable-import://tweak/';
+const MARETRIX_LOCAL_THEME_PREFIX = 'maretrix-import://theme/';
+const MARETRIX_LOCAL_TWEAK_PREFIX = 'maretrix-import://tweak/';
 
 export function isLocalImportThemeUrl(url: string): boolean {
-  return url.startsWith(SABLE_LOCAL_THEME_PREFIX);
+  return url.startsWith(MARETRIX_LOCAL_THEME_PREFIX);
 }
 
 export function isLocalImportTweakUrl(url: string): boolean {
-  return url.startsWith(SABLE_LOCAL_TWEAK_PREFIX);
+  return url.startsWith(MARETRIX_LOCAL_TWEAK_PREFIX);
 }
 
 export function isLocalImportBundledUrl(url: string): boolean {
@@ -22,13 +22,13 @@ export function makeLocalImportTweakId(): string {
 }
 
 export function localImportFullUrl(id: string): string {
-  return `${SABLE_LOCAL_THEME_PREFIX}${id}/full.sable.css`;
+  return `${MARETRIX_LOCAL_THEME_PREFIX}${id}/full.mrx.css`;
 }
 
 export function localImportPreviewUrl(id: string): string {
-  return `${SABLE_LOCAL_THEME_PREFIX}${id}/preview.sable.css`;
+  return `${MARETRIX_LOCAL_THEME_PREFIX}${id}/preview.mrx.css`;
 }
 
 export function localImportTweakFullUrl(id: string): string {
-  return `${SABLE_LOCAL_TWEAK_PREFIX}${id}/full.sable.css`;
+  return `${MARETRIX_LOCAL_TWEAK_PREFIX}${id}/full.mrx.css`;
 }

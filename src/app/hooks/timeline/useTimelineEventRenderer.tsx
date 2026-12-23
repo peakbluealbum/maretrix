@@ -90,13 +90,13 @@ import type { ForwardedMessageProps } from '$features/room/message';
 import { EncryptedContent, Message, Reactions } from '$features/room/message';
 import type { TimelineFocusItem } from '$hooks/timeline/useTimelineSync';
 
-import { useSableCosmetics } from '$hooks/useSableCosmetics';
+import { useMaretrixCosmetics } from '$hooks/useMaretrixCosmetics';
 import { useRoomMemberHydration } from '$hooks/useRoomMemberHydration';
 import { M_POLL_START } from 'matrix-js-sdk';
 import type { Persona } from '$app/persona';
 
 function DecoratedUser({ room, userId, userName, pmp }: DecoratedUserProps) {
-  const { color, font } = useSableCosmetics(userId, room ?? ({} as Room));
+  const { color, font } = useMaretrixCosmetics(userId, room ?? ({} as Room));
 
   const openUserRoomProfile = useOpenUserRoomProfile();
   const handleUserClick: MouseEventHandler = useCallback(

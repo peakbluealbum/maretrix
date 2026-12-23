@@ -12,12 +12,12 @@ use tauri_plugin_http::reqwest::Url;
 
 use super::response::sniff_media_content_type;
 
-// How the webview spells this protocol: `sable-media://` on iOS/macOS, and
-// `http(s)://sable-media.localhost/` on Windows/Android respectively.
+// How the webview spells this protocol: `maretrix-media://` on iOS/macOS, and
+// `http(s)://maretrix-media.localhost/` on Windows/Android respectively.
 const MEDIA_PROTOCOL_PREFIXES: [&str; 3] = [
-    "sable-media://",
-    "http://sable-media.localhost/",
-    "https://sable-media.localhost/",
+    "maretrix-media://",
+    "http://maretrix-media.localhost/",
+    "https://maretrix-media.localhost/",
 ];
 
 #[derive(Clone)]
@@ -194,8 +194,8 @@ mod tests {
     }
 
     #[test]
-    fn normalize_key_strips_sable_media_prefix() {
-        let input = "sable-media://localhost/https%3A%2F%2Fmatrix.example.org%2F_matrix%2Fclient%2Fv1%2Fmedia%2Fdownload%2Fmatrix.org%2Fabc123";
+    fn normalize_key_strips_maretrix_media_prefix() {
+        let input = "maretrix-media://localhost/https%3A%2F%2Fmatrix.example.org%2F_matrix%2Fclient%2Fv1%2Fmedia%2Fdownload%2Fmatrix.org%2Fabc123";
         let result = normalize_key(input);
         assert_eq!(
             result,
@@ -206,9 +206,9 @@ mod tests {
     #[test]
     fn normalize_key_strips_android_prefix() {
         // Android serves the protocol over https, which used to fall through to the bare-URL
-        // branch: the params were then keyed by the sable-media URL, never matched at fetch
+        // branch: the params were then keyed by the maretrix-media URL, never matched at fetch
         // time, and encrypted media was served as ciphertext.
-        let input = "https://sable-media.localhost/https%3A%2F%2Fmatrix.example.org%2F_matrix%2Fclient%2Fv1%2Fmedia%2Fdownload%2Fmatrix.org%2Fabc123%3Fallow_redirect%3Dtrue?__sable_media_cache=3&__sable_media_session=%40a%3Aexample.org";
+        let input = "https://maretrix-media.localhost/https%3A%2F%2Fmatrix.example.org%2F_matrix%2Fclient%2Fv1%2Fmedia%2Fdownload%2Fmatrix.org%2Fabc123%3Fallow_redirect%3Dtrue?__maretrix_media_cache=3&__maretrix_media_session=%40a%3Aexample.org";
         let result = normalize_key(input);
         assert_eq!(
             result,
@@ -218,7 +218,7 @@ mod tests {
 
     #[test]
     fn normalize_key_strips_windows_prefix() {
-        let input = "http://sable-media.localhost/https%3A%2F%2Fmatrix.example.org%2F_matrix%2Fclient%2Fv1%2Fmedia%2Fthumbnail%2Fmatrix.org%2Fxyz%3Fwidth%3D96%26height%3D96";
+        let input = "http://maretrix-media.localhost/https%3A%2F%2Fmatrix.example.org%2F_matrix%2Fclient%2Fv1%2Fmedia%2Fthumbnail%2Fmatrix.org%2Fxyz%3Fwidth%3D96%26height%3D96";
         let result = normalize_key(input);
         assert_eq!(
             result,
@@ -239,7 +239,7 @@ mod tests {
         for input in [
             format!("{bare}#retry=1"),
             format!(
-                "https://sable-media.localhost/{}?__sable_media_session=%40a%3Aexample.org",
+                "https://maretrix-media.localhost/{}?__maretrix_media_session=%40a%3Aexample.org",
                 percent_encoding::utf8_percent_encode(
                     &format!("{bare}#retry=1"),
                     percent_encoding::NON_ALPHANUMERIC

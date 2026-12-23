@@ -60,8 +60,9 @@ shipping: bug fixes, the iOS timeline, and whatever the protocol grows next.
 - My homeserver as the default, so a fresh install lands somewhere real.
 - Pronouns, "animal identity" cosmetics and PluralKit are removed, not hidden behind a flag.
 
-> Leave `moe.sable.*` and `--sable-*` alone — they're upstream contracts, not cruft.
-> [docs/upstream-contracts.md](docs/upstream-contracts.md) explains why.
+> The Matrix wire namespace is `lol.maretrix.*` and the theme namespace is `--mrx-*`; the
+> `@sableclient/*` packages and upstream attribution stay Sable's.
+> [docs/upstream-contracts.md](docs/upstream-contracts.md) explains what is frozen and why.
 
 ## iOS builds
 

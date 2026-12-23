@@ -59,7 +59,7 @@ export function iosApp(): boolean {
 }
 
 export function isNightly(): boolean {
-  return SABLE_BUILD_FLAVOR === 'dev';
+  return MARETRIX_BUILD_FLAVOR === 'dev';
 }
 
 export function versionLabel(opts?: { includeNightly?: boolean }): string {
@@ -90,7 +90,7 @@ export function isDesktopUpdaterEnabled(): boolean {
 }
 
 export function isGeolocationEnabled(): boolean {
-  return SABLE_GEOLOCATION_ENABLED;
+  return MARETRIX_GEOLOCATION_ENABLED;
 }
 
 export function isMobileTauri(): boolean {
@@ -185,5 +185,5 @@ function osSpec(): string {
 }
 
 export function deviceDisplayName(): string {
-  return `${SABLE_PRODUCT_NAME} ${formFactor()}${variantLabel()} on ${osSpec()}`;
+  return `${MARETRIX_PRODUCT_NAME} ${formFactor()}${variantLabel()} on ${osSpec()}`;
 }

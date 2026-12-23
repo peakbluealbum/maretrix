@@ -1,8 +1,8 @@
 // Separate from mediaUrl.ts to avoid a cycle: mediaUrl.ts imports from mediaTransport.ts.
 
-const TAURI_MEDIA_PROTOCOL = 'sable-media://';
+const TAURI_MEDIA_PROTOCOL = 'maretrix-media://';
 const TAURI_MEDIA_LOCALHOST = 'localhost';
-const TAURI_MEDIA_LOCALHOST_HOST = 'sable-media.localhost';
+const TAURI_MEDIA_LOCALHOST_HOST = 'maretrix-media.localhost';
 
 export const getTauriMediaSourceUrl = (mediaUrl: string): string | undefined => {
   if (mediaUrl.startsWith(TAURI_MEDIA_PROTOCOL)) {

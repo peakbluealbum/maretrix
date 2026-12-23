@@ -32,7 +32,7 @@ import { EncryptedContent, Pronouns } from '$features/room/message';
 import { useMatrixClient } from '$hooks/useMatrixClient';
 import { useMatrixEventRenderer } from '$hooks/useMatrixEventRenderer';
 import { useMediaAuthentication } from '$hooks/useMediaAuthentication';
-import { useSableCosmetics } from '$hooks/useSableCosmetics';
+import { useMaretrixCosmetics } from '$hooks/useMaretrixCosmetics';
 import { useRoomCreators } from '$hooks/useRoomCreators';
 import { usePowerLevels } from '$hooks/usePowerLevels';
 import { useGetMemberPowerTag, getPowerTagIconSrc } from '$hooks/useMemberPowerTag';
@@ -405,7 +405,7 @@ export function MessagePreview({
   }, [event]);
 
   const userProfile = useUserProfile(sender, room, profile, false, false);
-  const { color, font } = useSableCosmetics(sender, room, false, false);
+  const { color, font } = useMaretrixCosmetics(sender, room, false, false);
   const powerLevels = usePowerLevels(room);
   const creators = useRoomCreators(room);
   const getMemberPowerTag = useGetMemberPowerTag(room, creators, powerLevels);

@@ -22,19 +22,19 @@ export const buildCachedProfilePayload = (cachedData: UserProfile | undefined) =
 
   if (cleanExtended) {
     delete cleanExtended[prefix.MATRIX_UNSTABLE_PROFILE_PRONOUNS_PROPERTY_NAME];
-    delete cleanExtended[prefix.MATRIX_SABLE_UNSTABLE_PROFILE_BIOGRAPHY_PROPERTY_NAME];
+    delete cleanExtended[prefix.MATRIX_MARETRIX_UNSTABLE_PROFILE_BIOGRAPHY_PROPERTY_NAME];
     delete cleanExtended[prefix.MATRIX_COMMET_UNSTABLE_PROFILE_BIO_PROPERTY_NAME];
     delete cleanExtended[prefix.MATRIX_COMMET_UNSTABLE_PROFILE_STATUS_PROPERTY_NAME];
     delete cleanExtended[prefix.MATRIX_UNSTABLE_PROFILE_TIMEZONE_PROPERTY_NAME];
     delete cleanExtended[prefix.MATRIX_STABLE_PROFILE_TIMEZONE_PROPERTY_NAME];
     delete cleanExtended[prefix.MATRIX_UNSTABLE_PROFILE_BANNER_PROPERTY_NAME];
-    delete cleanExtended[prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_PROPERTY_NAME];
-    delete cleanExtended[prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_DARK_PROPERTY_NAME];
-    delete cleanExtended[prefix.MATRIX_SABLE_UNSTABLE_NAME_COLOR_LIGHT_PROPERTY_NAME];
+    delete cleanExtended[prefix.MATRIX_MARETRIX_UNSTABLE_NAME_COLOR_PROPERTY_NAME];
+    delete cleanExtended[prefix.MATRIX_MARETRIX_UNSTABLE_NAME_COLOR_DARK_PROPERTY_NAME];
+    delete cleanExtended[prefix.MATRIX_MARETRIX_UNSTABLE_NAME_COLOR_LIGHT_PROPERTY_NAME];
     delete cleanExtended.avatar_url;
     delete cleanExtended.displayname;
-    delete cleanExtended[prefix.MATRIX_SABLE_UNSTABLE_ANIMAL_IDENTITY_HAS_CAT_PROPERTY_NAME];
-    delete cleanExtended[prefix.MATRIX_SABLE_UNSTABLE_ANIMAL_IDENTITY_IS_CAT_PROPERTY_NAME];
+    delete cleanExtended[prefix.MATRIX_MARETRIX_UNSTABLE_ANIMAL_IDENTITY_HAS_CAT_PROPERTY_NAME];
+    delete cleanExtended[prefix.MATRIX_MARETRIX_UNSTABLE_ANIMAL_IDENTITY_IS_CAT_PROPERTY_NAME];
   }
 
   return {

@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { TelemetryConsentBanner } from './TelemetryConsentBanner';
 import { GlobalBannerRenderer } from '$components/global-banner/GlobalBannerRenderer';
 
-const SENTRY_KEY = 'sable_sentry_enabled';
+const SENTRY_KEY = 'maretrix_sentry_enabled';
 const TEST_DSN = 'https://examplePublicKey@o0.ingest.sentry.io/0';
 
 function renderTestBanner() {
@@ -51,8 +51,8 @@ describe('TelemetryConsentBanner', () => {
   it('renders the banner when DSN is configured and no preference is saved', () => {
     vi.stubEnv('VITE_SENTRY_DSN', TEST_DSN);
     renderTestBanner();
-    expect(screen.getByRole('region', { name: /help improve sable/i })).toBeInTheDocument();
-    expect(screen.getByText(/help improve sable/i)).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: /help improve maretrix/i })).toBeInTheDocument();
+    expect(screen.getByText(/help improve maretrix/i)).toBeInTheDocument();
   });
 
   // ── accessibility ─────────────────────────────────────────────────────────

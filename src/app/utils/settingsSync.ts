@@ -159,7 +159,7 @@ export const exportSettingsAsJson = (settings: Settings): void => {
     new Blob([JSON.stringify({ v: SETTINGS_SYNC_VERSION, settings }, null, 2)], {
       type: 'application/json',
     }),
-    `sable-settings-${Date.now()}.json`,
+    `maretrix-settings-${Date.now()}.json`,
     'application/json'
   );
 };

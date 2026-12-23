@@ -54,7 +54,7 @@ describe('useExploreServers', () => {
       await result.current.addServer('matrix.org');
     });
 
-    expect(mockMx.setAccountData).toHaveBeenCalledWith(CustomAccountDataEvent.SableAddedServers, {
+    expect(mockMx.setAccountData).toHaveBeenCalledWith(CustomAccountDataEvent.MaretrixAddedServers, {
       servers: ['matrix.org'],
     });
     expect(result.current.servers).toEqual(['matrix.org']);
@@ -97,7 +97,7 @@ describe('useExploreServers', () => {
       await result.current.removeServer('matrix.org');
     });
 
-    expect(mockMx.setAccountData).toHaveBeenCalledWith(CustomAccountDataEvent.SableAddedServers, {
+    expect(mockMx.setAccountData).toHaveBeenCalledWith(CustomAccountDataEvent.MaretrixAddedServers, {
       servers: ['example.org'],
     });
     expect(result.current.servers).toEqual(['example.org']);
@@ -108,7 +108,7 @@ describe('useExploreServers', () => {
 
     act(() => {
       callbackHolder.current?.({
-        getType: () => CustomAccountDataEvent.SableAddedServers,
+        getType: () => CustomAccountDataEvent.MaretrixAddedServers,
         getContent: () => ({ servers: ['example.org'] }),
       });
     });

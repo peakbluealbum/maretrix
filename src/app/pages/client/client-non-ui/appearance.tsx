@@ -32,9 +32,9 @@ export function PrivacyBlurFeature() {
   const [blurEmotes] = useSetting(settingsAtom, 'privacyBlurEmotes');
 
   useEffect(() => {
-    document.body.classList.toggle('sable-blur-media', blurMedia);
-    document.body.classList.toggle('sable-blur-avatars', blurAvatars);
-    document.body.classList.toggle('sable-blur-emotes', blurEmotes);
+    document.body.classList.toggle('maretrix-blur-media', blurMedia);
+    document.body.classList.toggle('maretrix-blur-avatars', blurAvatars);
+    document.body.classList.toggle('maretrix-blur-emotes', blurEmotes);
   }, [blurMedia, blurAvatars, blurEmotes]);
 
   return null;

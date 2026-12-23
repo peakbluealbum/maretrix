@@ -320,7 +320,7 @@ mod tests {
     #[tokio::test]
     async fn store_exists_does_not_create_a_missing_store() {
         let dir =
-            std::env::temp_dir().join(format!("sable-store-exists-missing-{}", std::process::id()));
+            std::env::temp_dir().join(format!("maretrix-store-exists-missing-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
 
         assert!(!store_exists_at(&dir).await.unwrap());
@@ -330,7 +330,7 @@ mod tests {
     #[tokio::test]
     async fn store_exists_only_accepts_the_crypto_database_file() {
         let dir =
-            std::env::temp_dir().join(format!("sable-store-exists-present-{}", std::process::id()));
+            std::env::temp_dir().join(format!("maretrix-store-exists-present-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(store_db_path(&dir), b"placeholder").unwrap();
@@ -345,7 +345,7 @@ mod tests {
         let user: &matrix_sdk::ruma::UserId = "@gossip:example.org".try_into().unwrap();
         let device: &matrix_sdk::ruma::DeviceId = "GOSSIPDEVICE".into();
 
-        let dir = std::env::temp_dir().join(format!("sable-gossip-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("maretrix-gossip-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
 
         let (machine, _) = open_machine(&dir, None, user.as_str(), device.as_str())
@@ -360,7 +360,7 @@ mod tests {
 
     #[tokio::test]
     async fn engine_plumbing() {
-        let dir = std::env::temp_dir().join(format!("sable-engine-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("maretrix-engine-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
 
@@ -424,7 +424,7 @@ mod tests {
 
     #[tokio::test]
     async fn identity_reads_and_room_key_round_trip() {
-        let dir = std::env::temp_dir().join(format!("sable-engine-1c-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("maretrix-engine-1c-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
 

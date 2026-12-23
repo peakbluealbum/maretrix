@@ -64,7 +64,7 @@ const isTauriDebug = process.env.TAURI_ENV_DEBUG === 'true';
 const tauriBuildMinify = !isTauriDebug ? 'esbuild' : false;
 const desktopUpdaterEnabled = process.env.VITE_DESKTOP_UPDATER_ENABLED !== 'false';
 // FOSS builds drop tauri-plugin-geolocation, so its commands are not registered.
-const geolocationEnabled = process.env.SABLE_FOSS !== '1';
+const geolocationEnabled = process.env.MARETRIX_FOSS !== '1';
 const sentryUploadEnabled = Boolean(
   process.env.SENTRY_AUTH_TOKEN && process.env.SENTRY_ORG && process.env.SENTRY_PROJECT
 );
@@ -154,7 +154,7 @@ function serverMatrixSdkCryptoWasm() {
 }
 
 export default defineConfig(({ command }) => {
-  const buildFlavor = process.env.SABLE_BUILD_FLAVOR || (command === 'serve' ? 'dev' : 'stable');
+  const buildFlavor = process.env.MARETRIX_BUILD_FLAVOR || (command === 'serve' ? 'dev' : 'stable');
 
   return {
     clearScreen: false,
@@ -166,10 +166,10 @@ export default defineConfig(({ command }) => {
       APP_VERSION: JSON.stringify(appVersion),
       BUILD_HASH: JSON.stringify(buildHash ?? ''),
       IS_RELEASE_TAG: JSON.stringify(isReleaseTag),
-      SABLE_PRODUCT_NAME: JSON.stringify(baseProductName),
-      SABLE_BUILD_FLAVOR: JSON.stringify(buildFlavor),
+      MARETRIX_PRODUCT_NAME: JSON.stringify(baseProductName),
+      MARETRIX_BUILD_FLAVOR: JSON.stringify(buildFlavor),
       DESKTOP_UPDATER_ENABLED: JSON.stringify(desktopUpdaterEnabled),
-      SABLE_GEOLOCATION_ENABLED: JSON.stringify(geolocationEnabled),
+      MARETRIX_GEOLOCATION_ENABLED: JSON.stringify(geolocationEnabled),
       TAURI_SSO_SCHEME: JSON.stringify(tauriSsoScheme),
     },
     resolve: {
@@ -237,7 +237,7 @@ export default defineConfig(({ command }) => {
         manifest: false,
         injectManifest: {
           // element-call is a self-contained embedded app; exclude its large assets
-          // from the SW precache manifest (they are not part of the Sable shell).
+          // from the SW precache manifest (they are not part of the Maretrix shell).
           globIgnores: ['public/element-call/**', 'assets/lottie-*.js'],
           // The app's own crypto WASM and main bundle exceed the 2 MiB default.
           maximumFileSizeToCacheInBytes: 10 * 1024 * 1024, // 10 MiB

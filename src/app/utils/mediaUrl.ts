@@ -4,7 +4,7 @@ import { webviewStripsCustomProtocolCache } from './platform';
 import { getCurrentMediaSessionScope } from './mediaTransport';
 import { getTauriMediaSourceUrl } from './mediaSourceUrl';
 
-const TAURI_MEDIA_CACHE_VERSION = '__sable_media_cache=3';
+const TAURI_MEDIA_CACHE_VERSION = '__maretrix_media_cache=3';
 const TAURI_MEDIA_PATH_PREFIXES = [
   '/_matrix/client/v1/media/',
   '/_matrix/media/v3/download/',
@@ -16,8 +16,8 @@ const TAURI_MEDIA_PATH_PREFIXES = [
 export const rewriteAuthenticatedMediaUrl = (httpUrl: string | null): string | null => {
   if (!httpUrl) return null;
   if (!isTauri()) return httpUrl;
-  const sourceUrl = httpUrl.startsWith('sable-media://')
-    ? httpUrl.slice('sable-media://'.length)
+  const sourceUrl = httpUrl.startsWith('maretrix-media://')
+    ? httpUrl.slice('maretrix-media://'.length)
     : httpUrl;
   let parsedUrl: URL;
   try {
@@ -33,18 +33,18 @@ export const rewriteAuthenticatedMediaUrl = (httpUrl: string | null): string | n
     return httpUrl;
   }
   if (httpUrl.includes(TAURI_MEDIA_CACHE_VERSION)) return httpUrl;
-  const mediaUrl = httpUrl.startsWith('sable-media://')
+  const mediaUrl = httpUrl.startsWith('maretrix-media://')
     ? httpUrl
-    : convertFileSrc(httpUrl, 'sable-media');
+    : convertFileSrc(httpUrl, 'maretrix-media');
   // Session-scoped so the cacheable response is never shared across accounts.
   const sessionScope = encodeURIComponent(getCurrentMediaSessionScope());
   const separator = mediaUrl.includes('?') ? '&' : '?';
-  return `${mediaUrl}${separator}${TAURI_MEDIA_CACHE_VERSION}&__sable_media_session=${sessionScope}`;
+  return `${mediaUrl}${separator}${TAURI_MEDIA_CACHE_VERSION}&__maretrix_media_session=${sessionScope}`;
 };
 
 // Kept in step with MEDIA_RETRY_MARKER in mediaTransport.ts, which strips it from cache keys.
-const MEDIA_RETRY_MARKER = '__sable_media_retry';
-const TAURI_MEDIA_OUTER_QUERY_PARAMS = ['__sable_media_cache', '__sable_media_session'];
+const MEDIA_RETRY_MARKER = '__maretrix_media_retry';
+const TAURI_MEDIA_OUTER_QUERY_PARAMS = ['__maretrix_media_cache', '__maretrix_media_session'];
 
 // Embeds a retry revision as a fragment on the inner http(s) target (stripping the
 // outer cache/session markers, which the rewrite re-adds). The fragment makes Rust's
@@ -96,7 +96,7 @@ export const addMediaRetryRevision = (mediaUrl: string, revision: number): strin
     : addWebMediaRetryRevision(mediaUrl, revision);
 };
 
-// A media element cannot play from the `sable-media` scheme (MEDIA_ERR_SRC_NOT_SUPPORTED),
+// A media element cannot play from the `maretrix-media` scheme (MEDIA_ERR_SRC_NOT_SUPPORTED),
 // so video/audio sources go through the loopback HTTP origin.
 export const prepareLoopbackMedia = async (source: string): Promise<string> => {
   if (!isTauri()) return source;

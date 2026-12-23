@@ -15,9 +15,9 @@ export function HealthMonitor() {
   useEffect(() => {
     const id = window.setInterval(() => {
       const { cacheSize, inflightCount } = getRenderableMediaUrlStats();
-      Sentry.metrics.gauge('sable.media.blob_cache_size', cacheSize);
+      Sentry.metrics.gauge('maretrix.media.blob_cache_size', cacheSize);
       if (inflightCount > 0) {
-        Sentry.metrics.gauge('sable.media.inflight_requests', inflightCount);
+        Sentry.metrics.gauge('maretrix.media.inflight_requests', inflightCount);
         if (inflightCount >= 10) {
           Sentry.addBreadcrumb({
             category: 'media',

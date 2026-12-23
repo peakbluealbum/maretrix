@@ -73,7 +73,7 @@ matrix-sdk = { version = "0.18", default-features = false, features = [
   "e2e-encryption",
   "sqlite",
 ], optional = true }
-# `qrcode` is off by default upstream; Sable already supports QR device
+# `qrcode` is off by default upstream; Maretrix already supports QR device
 # verification, so the engine needs it for parity with the wasm backend.
 matrix-sdk-crypto = { version = "0.18", features = [
   "qrcode",
@@ -97,7 +97,7 @@ tauri-plugin-dialog = "2"
 # Debug-only in practice: only initialized under #[cfg(debug_assertions)] in
 # lib.rs, so the release build never calls into it.
 # default-features = false drops the plugin's `wry` feature (which enables
-# `tauri/wry`); Sable's own `wry` feature already enables `tauri/wry` for wry
+# `tauri/wry`); Maretrix's own `wry` feature already enables `tauri/wry` for wry
 # builds, and CEF builds (--no-default-features --features cef) must not pull
 # wry/tauri-runtime-wry/webkit2gtk.
 # Pinned to =2.0.0 because 2.1.0+ introduced an unconditional call to

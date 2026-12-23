@@ -53,7 +53,7 @@ import { profilesCacheAtom } from '../../../state/userRoomProfile';
 import { highlightText, makeHighlightRegex } from '../../../plugins/react-custom-html-parser';
 import { useRoomEvent } from '$hooks/useRoomEvent';
 import { MessagePreview, useRoomMessagePreviewRenderer } from '$components/message-preview';
-import { MATRIX_SABLE_UNSTABLE_BOOKMARKS_INDEX_EVENT } from '$unstable/prefixes';
+import { MATRIX_MARETRIX_UNSTABLE_BOOKMARKS_INDEX_EVENT } from '$unstable/prefixes';
 import { useDebounce } from '$hooks/useDebounce';
 import { ModalOverlay } from '$components/modal-overlay/ModalOverlay';
 
@@ -443,7 +443,7 @@ export function Bookmarks() {
 
   const handleAccountData = useCallback(
     (event: MatrixEvent) => {
-      if (event.getType() === MATRIX_SABLE_UNSTABLE_BOOKMARKS_INDEX_EVENT) {
+      if (event.getType() === MATRIX_MARETRIX_UNSTABLE_BOOKMARKS_INDEX_EVENT) {
         refresh();
       }
     },

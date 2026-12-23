@@ -1,5 +1,5 @@
-const CACHE_NAME = 'sable-media-v2';
-const LEGACY_CACHE_NAMES = ['sable-media-v1'];
+const CACHE_NAME = 'maretrix-media-v2';
+const LEGACY_CACHE_NAMES = ['maretrix-media-v1'];
 const MAX_ENTRIES = 500;
 const MAX_CACHE_BYTES = 256 * 1024 * 1024;
 const EVICT_EVERY_WRITES = 25;
@@ -38,13 +38,13 @@ async function openCache(): Promise<Cache | undefined> {
 function getCacheRequest(url: string): Request {
   const isAbsoluteHttpUrl = /^https?:\/\//i.test(url);
   if (!isAbsoluteHttpUrl) {
-    return new Request(`https://sable-media-cache.invalid/${encodeURIComponent(url)}`);
+    return new Request(`https://maretrix-media-cache.invalid/${encodeURIComponent(url)}`);
   }
 
   try {
     return new Request(url);
   } catch {
-    return new Request(`https://sable-media-cache.invalid/${encodeURIComponent(url)}`);
+    return new Request(`https://maretrix-media-cache.invalid/${encodeURIComponent(url)}`);
   }
 }
 

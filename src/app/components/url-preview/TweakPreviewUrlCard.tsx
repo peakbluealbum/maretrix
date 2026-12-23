@@ -12,19 +12,19 @@ import { useSetting } from '$state/hooks/settings';
 import { settingsAtom, type ThemeRemoteTweakFavorite } from '$state/settings';
 import { copyToClipboard } from '$utils/dom';
 import { putCachedThemeCss } from '../../theme/cache';
-import { getSableCssPackageKind, parseSableTweakMetadata } from '../../theme/metadata';
-import { isHttpsFullSableCssUrl } from '../../theme/previewUrls';
+import { getMaretrixCssPackageKind, parseMaretrixTweakMetadata } from '../../theme/metadata';
+import { isHttpsFullMaretrixCssUrl } from '../../theme/previewUrls';
 import { buildPreviewStyleBlock, extractSafePreviewCustomProperties } from '../../theme/previewCss';
 import { isApprovedCatalogHostUrl, isThirdPartyThemeUrl } from '../../theme/themeApproval';
-import { SableChatPreviewPlaceholder } from './SableChatPreviewPlaceholder';
+import { MaretrixChatPreviewPlaceholder } from './MaretrixChatPreviewPlaceholder';
 import { ThemeThirdPartyBanner } from './ThemeThirdPartyBanner';
 import { CssViewerButton } from '../theme/CssViewerButton';
 import { pruneThemeTweakFavorites, themeUrlHostLabel } from '../../theme/themeLibrary';
 import { fetch } from '$utils/fetch';
 
-function basenameFromFullSableUrl(url: string): string {
+function basenameFromFullMaretrixUrl(url: string): string {
   const tail = url.split('/').pop() ?? url;
-  return tail.replace(/\.sable\.css(\?.*)?$/i, '') || 'tweak';
+  return tail.replace(/\.mrx\.css(\?.*)?$/i, '') || 'tweak';
 }
 
 function safeSlug(input: string): string {
@@ -59,7 +59,7 @@ export function TweakPreviewUrlCard({ url }: { url: string }) {
 
   const [copied, setCopied] = useTimeoutToggle();
 
-  const isEligibleUrl = useMemo(() => isHttpsFullSableCssUrl(url), [url]);
+  const isEligibleUrl = useMemo(() => isHttpsFullMaretrixCssUrl(url), [url]);
 
   const prefixes = clientConfig.themeCatalogApprovedHostPrefixes;
 
@@ -94,12 +94,12 @@ export function TweakPreviewUrlCard({ url }: { url: string }) {
       const res = await fetch(url, { mode: 'cors' });
       if (!res.ok) throw new Error(`tweak fetch failed: ${res.status}`);
       const cssText = await res.text();
-      if (getSableCssPackageKind(cssText) !== 'tweak') return null;
-      const meta = parseSableTweakMetadata(cssText);
-      const basename = meta.id?.trim() || basenameFromFullSableUrl(url);
+      if (getMaretrixCssPackageKind(cssText) !== 'tweak') return null;
+      const meta = parseMaretrixTweakMetadata(cssText);
+      const basename = meta.id?.trim() || basenameFromFullMaretrixUrl(url);
       return {
         cssText,
-        displayName: meta.name?.trim() || basenameFromFullSableUrl(url),
+        displayName: meta.name?.trim() || basenameFromFullMaretrixUrl(url),
         description: meta.description?.trim() || undefined,
         author: meta.author?.trim() || undefined,
         tags: meta.tags ?? [],
@@ -110,7 +110,7 @@ export function TweakPreviewUrlCard({ url }: { url: string }) {
 
   const { data } = tweakPreviewQuery;
 
-  const scopeClass = useMemo(() => `sable-tweak-preview--${safeSlug(url)}`, [url]);
+  const scopeClass = useMemo(() => `maretrix-tweak-preview--${safeSlug(url)}`, [url]);
 
   const styleBlock = useMemo(() => {
     if (!data?.cssText) return '';
@@ -186,7 +186,7 @@ export function TweakPreviewUrlCard({ url }: { url: string }) {
 
   if (!shouldAutoFetch && !userTriggeredLoad) {
     return (
-      <SableChatPreviewPlaceholder
+      <MaretrixChatPreviewPlaceholder
         kind="tweak"
         url={url}
         hostLabel={themeUrlHostLabel(url, 'External tweak')}

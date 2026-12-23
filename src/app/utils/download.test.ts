@@ -470,7 +470,7 @@ describe('saveMediaToGallery', () => {
 
 describe('saveMediaToDevice', () => {
   const INNER = 'https://matrix.example.org/_matrix/client/v1/media/download/example.org/report';
-  const MEDIA_URL = `sable-media://localhost/${encodeURIComponent(INNER)}?__sable_media_cache=3`;
+  const MEDIA_URL = `maretrix-media://localhost/${encodeURIComponent(INNER)}?__maretrix_media_cache=3`;
   const ENC_INFO = { key: { k: 'secret' }, iv: 'iv', hashes: { sha256: 'hash' } } as never;
 
   const options = (overrides: Record<string, unknown> = {}) => ({

@@ -11,7 +11,7 @@ const report = async (): Promise<void> => {
   if (entries.length === 0) return;
 
   entries.forEach(([outcome, occurrences]) => {
-    Sentry.metrics.count('sable.push.cold_outcome', occurrences, { attributes: { outcome } });
+    Sentry.metrics.count('maretrix.push.cold_outcome', occurrences, { attributes: { outcome } });
     Sentry.logger.info('Native push diagnostic', {
       outcome,
       occurrences,

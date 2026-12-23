@@ -279,7 +279,7 @@ export const createRouter = (clientConfig: ClientConfig, screenSize: ScreenSize)
                         <DesktopShortcuts />
                         {/* Screen reader live region — populated by announce() in utils/announce.ts */}
                         <div
-                          id="sable-announcements"
+                          id="maretrix-announcements"
                           role="status"
                           aria-live="polite"
                           aria-atomic="true"

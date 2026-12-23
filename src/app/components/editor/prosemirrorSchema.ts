@@ -38,9 +38,9 @@ export const editorSchema = new Schema({
       },
       parseDOM: [
         {
-          tag: 'span[data-sable-mention]',
+          tag: 'span[data-maretrix-mention]',
           getAttrs: (dom) => ({
-            id: dom.getAttribute('data-sable-mention'),
+            id: dom.getAttribute('data-maretrix-mention'),
             name: dom.getAttribute('data-mention-name') ?? dom.textContent ?? '',
             eventId: dom.getAttribute('data-mention-event-id'),
             viaServers: dom.getAttribute('data-mention-via')?.split(',') ?? null,
@@ -51,7 +51,7 @@ export const editorSchema = new Schema({
       toDOM: (node) => [
         'span',
         {
-          'data-sable-mention': node.attrs.id,
+          'data-maretrix-mention': node.attrs.id,
           'data-mention-name': node.attrs.name,
           ...(node.attrs.eventId ? { 'data-mention-event-id': node.attrs.eventId } : {}),
           ...((node.attrs.viaServers as string[] | null)?.length
@@ -70,9 +70,9 @@ export const editorSchema = new Schema({
       attrs: { key: {}, shortcode: {} },
       parseDOM: [
         {
-          tag: 'span[data-sable-emoticon]',
+          tag: 'span[data-maretrix-emoticon]',
           getAttrs: (dom) => ({
-            key: dom.getAttribute('data-sable-emoticon'),
+            key: dom.getAttribute('data-maretrix-emoticon'),
             shortcode: dom.getAttribute('data-emoticon-shortcode') ?? '',
           }),
         },
@@ -80,7 +80,7 @@ export const editorSchema = new Schema({
       toDOM: (node) => [
         'span',
         {
-          'data-sable-emoticon': node.attrs.key,
+          'data-maretrix-emoticon': node.attrs.key,
           'data-emoticon-shortcode': node.attrs.shortcode,
         },
         `:${node.attrs.shortcode}:`,
@@ -94,13 +94,13 @@ export const editorSchema = new Schema({
       attrs: { command: {} },
       parseDOM: [
         {
-          tag: 'span[data-sable-command]',
-          getAttrs: (dom) => ({ command: dom.getAttribute('data-sable-command') }),
+          tag: 'span[data-maretrix-command]',
+          getAttrs: (dom) => ({ command: dom.getAttribute('data-maretrix-command') }),
         },
       ],
       toDOM: (node) => [
         'span',
-        { 'data-sable-command': node.attrs.command },
+        { 'data-maretrix-command': node.attrs.command },
         `/${node.attrs.command}`,
       ],
     },

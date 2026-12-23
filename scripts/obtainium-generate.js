@@ -16,8 +16,8 @@ if (!version) {
   process.exit(1);
 }
 
-const GITHUB_REPO = 'SableClient/Sable';
-const APK_NAME = `Sable-${version}-android-universal.apk`;
+const GITHUB_REPO = 'peakbluealbum/maretrix';
+const APK_NAME = `Maretrix-${version}.apk`;
 const APK_URL = `https://github.com/${GITHUB_REPO}/releases/download/${tag}/${APK_NAME}`;
 const isNightly = tag === 'nightly';
 const appId = isNightly ? 'com.daiwascarlet.maretrix.nightly' : 'com.daiwascarlet.maretrix';
@@ -43,8 +43,8 @@ const config = {
     {
       id: appId,
       url: `https://github.com/${GITHUB_REPO}`,
-      author: 'SableClient',
-      name: isNightly ? 'Sable Nightly' : 'Sable',
+      author: 'peakbluealbum',
+      name: isNightly ? 'Maretrix Nightly' : 'Maretrix',
       installedVersion: null,
       latestVersion: version,
       apkUrls: JSON.stringify([[APK_NAME, APK_URL]]),

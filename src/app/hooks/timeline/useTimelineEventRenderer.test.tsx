@@ -46,8 +46,8 @@ vi.mock('$hooks/useMediaAuthentication', () => ({
   useMediaAuthentication: () => false,
 }));
 
-vi.mock('$hooks/useSableCosmetics', () => ({
-  useSableCosmetics: () => ({ color: undefined, font: undefined }),
+vi.mock('$hooks/useMaretrixCosmetics', () => ({
+  useMaretrixCosmetics: () => ({ color: undefined, font: undefined }),
 }));
 
 vi.mock('$hooks/useRoomMemberHydration', () => ({
@@ -702,24 +702,24 @@ const branches: BranchEntry[] = [
   },
   {
     name: 'state event fallback (unknown state event)',
-    eventType: 'io.sable.unknown.state',
+    eventType: 'io.maretrix.unknown.state',
     isStateEvent: true,
     createEvent: () =>
       createEvent({
         id: '$unknown-state:example.com',
-        type: 'io.sable.unknown.state',
+        type: 'io.maretrix.unknown.state',
         content: { arbitrary: 'state data' },
         replyEventId: undefined,
       }),
   },
   {
     name: 'non-state event fallback (unknown event)',
-    eventType: 'io.sable.unknown.event',
+    eventType: 'io.maretrix.unknown.event',
     isStateEvent: false,
     createEvent: () =>
       createEvent({
         id: '$unknown-event:example.com',
-        type: 'io.sable.unknown.event',
+        type: 'io.maretrix.unknown.event',
         content: { arbitrary: 'data' },
         replyEventId: undefined,
       }),

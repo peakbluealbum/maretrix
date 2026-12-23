@@ -6,7 +6,7 @@ import { toMatrixCustomHTML, toPlainText } from './output';
 import { fromProseMirrorDocument, toProseMirrorDocument } from './prosemirrorSchema';
 
 describe('ProseMirror editor schema', () => {
-  it('round-trips Sable inline tokens without exposing engine JSON', () => {
+  it('round-trips Maretrix inline tokens without exposing engine JSON', () => {
     const document: EditorDocument = [
       {
         type: BlockType.Paragraph,

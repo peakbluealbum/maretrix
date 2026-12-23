@@ -7,7 +7,7 @@ import { useForceUpdate } from './useForceUpdate';
 
 /**
  * Like `useStateEvent`, but reads the current wire state event type and falls
- * back to the legacy (Sable) type when the current one does not exist.
+ * back to the legacy (Maretrix) type when the current one does not exist.
  */
 export const useWireStateEvent = (room: Room, eventType: keyof StateEvents, stateKey = '') => {
   const [updateCount, forceUpdate] = useForceUpdate();

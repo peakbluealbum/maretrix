@@ -161,7 +161,7 @@ const invalidateMediaSessionScope = (): void => {
 };
 
 if (typeof window !== 'undefined') {
-  window.addEventListener('sable-session-changed', invalidateMediaSessionScope);
+  window.addEventListener('maretrix-session-changed', invalidateMediaSessionScope);
   window.addEventListener('storage', invalidateMediaSessionScope);
 }
 
@@ -231,7 +231,7 @@ function getMatrixMediaInfo(url: string): MatrixMediaInfo | undefined {
 }
 
 // Kept in step with MEDIA_RETRY_MARKER in mediaUrl.ts, which cannot be imported back.
-const MEDIA_RETRY_MARKER = '__sable_media_retry';
+const MEDIA_RETRY_MARKER = '__maretrix_media_retry';
 
 // A marker in the key would file a successful retry under a key nothing looks up again.
 function stripMediaRetryMarker(url: string): string {
@@ -392,7 +392,7 @@ async function fetchMediaBlobInternal(url: string, options?: MediaTransportOptio
 }
 
 export async function fetchMediaBlob(url: string, options?: MediaTransportOptions): Promise<Blob> {
-  // Keeps the webview-only `sable-media` form out of `fetch()`.
+  // Keeps the webview-only `maretrix-media` form out of `fetch()`.
   const target = getTauriMediaSourceUrl(url) ?? url;
   const cacheMode = options?.cache ?? 'default';
   const requestKey = getRequestKey(

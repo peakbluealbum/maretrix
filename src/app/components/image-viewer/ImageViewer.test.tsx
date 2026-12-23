@@ -106,9 +106,9 @@ describe('ImageViewer', () => {
     expect(FileSaver.saveAs).toHaveBeenCalledWith(expect.any(Blob), 'kitten.png');
   });
 
-  it("forwards Android's sable-media URL to the media transport unchanged", async () => {
+  it("forwards Android's maretrix-media URL to the media transport unchanged", async () => {
     const source = 'https://matrix.example.org/_matrix/client/v1/media/download/example.org/kitten';
-    const src = `https://sable-media.localhost/${encodeURIComponent(source)}?__sable_media_cache=3`;
+    const src = `https://maretrix-media.localhost/${encodeURIComponent(source)}?__maretrix_media_cache=3`;
     downloadMedia.mockResolvedValue(new Blob(['image']));
 
     renderViewer({ src });
@@ -125,7 +125,7 @@ describe('ImageViewer', () => {
     downloadMedia.mockClear();
 
     renderViewer({
-      src: 'sable-media://https://matrix.example.org/_matrix/client/v1/media/download/example.org/kitten',
+      src: 'maretrix-media://https://matrix.example.org/_matrix/client/v1/media/download/example.org/kitten',
       getDownloadBlob,
     });
     fireEvent.click(screen.getByText('Download'));
@@ -254,10 +254,10 @@ describe('ImageViewer', () => {
     expect(screen.getByText('Save to Gallery')).toBeInTheDocument();
   });
 
-  it("saves media behind Android's sable-media URL to the gallery", async () => {
+  it("saves media behind Android's maretrix-media URL to the gallery", async () => {
     mockPlatform('android');
     const source = 'https://matrix.example.org/_matrix/client/v1/media/download/example.org/kitten';
-    const src = `https://sable-media.localhost/${encodeURIComponent(source)}?__sable_media_cache=3`;
+    const src = `https://maretrix-media.localhost/${encodeURIComponent(source)}?__maretrix_media_cache=3`;
     const blob = new Blob(['image'], { type: 'image/png' });
     saveMediaToGallery.mockClear();
     downloadMedia.mockClear();

@@ -152,7 +152,7 @@
           return r.json();
         });
         var localePromise = fetch(base + 'public/locales/' + lng + '.json');
-        window.__SABLE_PRELOAD = {
+        window.__MARETRIX_PRELOAD = {
           config: configPromise,
           locale: { lng: lng, promise: localePromise },
         };

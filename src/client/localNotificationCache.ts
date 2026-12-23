@@ -1,6 +1,6 @@
 import type { NotificationTab, StoredNotification } from '$utils/localNotifications';
 
-export const NOTIFICATION_CACHE_KEY_PREFIX = 'sable.notificationCache.';
+export const NOTIFICATION_CACHE_KEY_PREFIX = 'maretrix.notificationCache.';
 
 const CACHE_VERSION = 4;
 const MAX_ENTRIES = 5_000;

@@ -18,7 +18,7 @@
 # data survives the re-install (same bundle id, same signing identity).
 #
 # DEBUG BY DEFAULT, and that is not a preference: the release entitlements
-# (src-tauri/ios-entitlements/sable.release.entitlements) ask for aps-environment and
+# (src-tauri/ios-entitlements/maretrix.release.entitlements) ask for aps-environment and
 # an App Group, neither of which a free Personal Team can provision — the build fails
 # at signing. The debug entitlements are empty, which is what a free team supports.
 # Consequence: no APNs push on this build. Web push still works when the app is opened

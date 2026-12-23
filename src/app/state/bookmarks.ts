@@ -4,7 +4,7 @@ import { ClientEvent } from 'matrix-js-sdk';
 import { useCallback, useEffect } from 'react';
 import type { BookmarkItemContent } from '$types/matrix-sdk-events';
 import { listBookmarks } from '$features/bookmarks/bookmarkRepository';
-import { MATRIX_SABLE_UNSTABLE_BOOKMARKS_INDEX_EVENT } from '$unstable/prefixes';
+import { MATRIX_MARETRIX_UNSTABLE_BOOKMARKS_INDEX_EVENT } from '$unstable/prefixes';
 import { useMatrixEvent } from '$hooks/useMatrixEvent';
 
 export const bookmarkListAtom = atom<BookmarkItemContent[]>([]);
@@ -46,7 +46,7 @@ export const useBindBookmarksAtom = (mx: MatrixClient, bookmarks: typeof bookmar
 
   const handleAccountData = useCallback(
     (event: MatrixEvent) => {
-      if (event.getType() === MATRIX_SABLE_UNSTABLE_BOOKMARKS_INDEX_EVENT) {
+      if (event.getType() === MATRIX_MARETRIX_UNSTABLE_BOOKMARKS_INDEX_EVENT) {
         refresh();
       }
     },

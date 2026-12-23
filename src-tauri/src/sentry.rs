@@ -9,7 +9,7 @@ static CONSENT: AtomicBool = AtomicBool::new(false);
 pub fn init() -> Option<sentry::ClientInitGuard> {
     let dsn = option_env!("SENTRY_DSN")?;
     let environment = option_env!("SENTRY_ENVIRONMENT");
-    let release = option_env!("SENTRY_APP_VERSION").map(|v| format!("sable@{v}"));
+    let release = option_env!("SENTRY_APP_VERSION").map(|v| format!("maretrix@{v}"));
 
     // ClientOptions is #[non_exhaustive]; mutate a default instance instead.
     let mut options = sentry::ClientOptions::default();

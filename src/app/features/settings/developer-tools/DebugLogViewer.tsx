@@ -227,7 +227,7 @@ export function DebugLogViewer() {
           : '';
       void saveFileToDevice(
         new Blob([jsonData], { type: 'application/json' }),
-        `sable-debug-logs${filterSuffix}-${Date.now()}.json`,
+        `maretrix-debug-logs${filterSuffix}-${Date.now()}.json`,
         'application/json'
       );
     },

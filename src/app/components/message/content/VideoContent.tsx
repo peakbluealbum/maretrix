@@ -103,7 +103,7 @@ export const VideoContent = as<'div', VideoContentProps>(
 
     const [load, setLoad] = useState(false);
     const [error, setError] = useState(false);
-    // Tauri only: each retry gets a distinct sable-media:// src.
+    // Tauri only: each retry gets a distinct maretrix-media:// src.
     const retryRevisionRef = useRef(0);
     const [blurred, setBlurred] = useState(markedAsSpoiler ?? false);
     const [isHovered, setIsHovered] = useState(false);

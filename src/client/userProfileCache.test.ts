@@ -71,7 +71,7 @@ describe('userProfileCache', () => {
     );
     expect(readCachedUserProfiles('@me:example.org', 31 * 24 * 60 * 60 * 1000)).toEqual({});
 
-    localStorage.setItem('sable.userProfiles.v3.%40me%3Aexample.org', '{broken');
+    localStorage.setItem('maretrix.userProfiles.v3.%40me%3Aexample.org', '{broken');
     expect(readCachedUserProfiles('@me:example.org')).toEqual({});
   });
 

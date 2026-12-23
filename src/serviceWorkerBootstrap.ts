@@ -34,7 +34,7 @@ const showUpdateAvailablePrompt = (registration: ServiceWorkerRegistration) => {
   }
 
   window.dispatchEvent(
-    new CustomEvent<{ registration: ServiceWorkerRegistration }>('sable-sw-update-available', {
+    new CustomEvent<{ registration: ServiceWorkerRegistration }>('maretrix-sw-update-available', {
       detail: { registration },
     })
   );

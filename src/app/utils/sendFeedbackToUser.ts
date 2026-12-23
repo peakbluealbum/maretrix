@@ -5,7 +5,7 @@ export function sendFeedback(msg: string, room: Room, userId: string) {
   const localNotice = new MatrixEvent({
     type: EventType.RoomMessage,
     content: { msgtype: MsgType.Notice, body: msg },
-    event_id: `~sable-feedback-${Date.now()}`,
+    event_id: `~maretrix-feedback-${Date.now()}`,
     room_id: room.roomId,
     sender: userId,
   });

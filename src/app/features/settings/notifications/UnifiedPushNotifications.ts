@@ -544,7 +544,7 @@ function whenDecrypted(event: MatrixEvent, apply: () => Promise<void>, mx: Matri
 }
 
 const roomNotifId = (userId: string, roomId: string) => hashCode(`${userId}\u0000${roomId}`);
-const summaryNotifId = (userId: string) => hashCode(`sable-group-summary\u0000${userId}`);
+const summaryNotifId = (userId: string) => hashCode(`maretrix-group-summary\u0000${userId}`);
 
 type RoomNotifCache = {
   key: string;
@@ -658,7 +658,7 @@ async function postRoomNotification(
     silent: isSilent,
     autoCancel: true,
     extra,
-    ...(isMobileTauri() ? { actionTypeId: 'sable-message' } : {}),
+    ...(isMobileTauri() ? { actionTypeId: 'maretrix-message' } : {}),
     // Android renders these as a conversation; inbox/big-text covers the rest.
     messages: messages.map((m) => ({
       body: m.text,

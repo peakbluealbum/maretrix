@@ -29,7 +29,7 @@ export function EncryptedContent({ mEvent, children }: EncryptedContentProps) {
         const start = performance.now();
         Sentry.startSpan({ name: 'decrypt.event', op: 'matrix.crypto' }, () =>
           mx.decryptEventIfNeeded(mEvent).then(() => {
-            Sentry.metrics.distribution('sable.decryption.event_ms', performance.now() - start);
+            Sentry.metrics.distribution('maretrix.decryption.event_ms', performance.now() - start);
           })
         ).catch(() => undefined);
       } else {
@@ -48,7 +48,7 @@ export function EncryptedContent({ mEvent, children }: EncryptedContentProps) {
           sender: event.getSender(),
           reason: event.decryptionFailureReason ?? 'UNKNOWN_ERROR',
         });
-        Sentry.metrics.count('sable.decryption.failure', 1, {
+        Sentry.metrics.count('maretrix.decryption.failure', 1, {
           attributes: { reason: event.decryptionFailureReason ?? 'UNKNOWN_ERROR' },
         });
       }

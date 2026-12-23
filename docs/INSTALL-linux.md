@@ -91,7 +91,7 @@ systems, and the failure is silent and confusing:
 - Reproduced on Artix/Plasma with a fully working GPU session; the *same* application
   built against the distro's WebKitGTK renders normally with no performance problem.
 - Nothing the user can set fixes it: `WEBKIT_DISABLE_DMABUF_RENDERER`,
-  `WEBKIT_DISABLE_COMPOSITING_MODE`, `SABLE_SAFE_RENDERING` and software GL all fail
+  `WEBKIT_DISABLE_COMPOSITING_MODE`, `MARETRIX_SAFE_RENDERING` and software GL all fail
   identically, because the engine never gets far enough to honour them.
 - A bundled engine also means you never receive WebKit security updates for the component
   that renders your Matrix session.

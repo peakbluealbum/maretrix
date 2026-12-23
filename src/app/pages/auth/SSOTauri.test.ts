@@ -13,7 +13,7 @@ import {
 
 /**
  * The scheme the app registers, read from the Tauri config the same way the build reads it. Hard-coding
- * `sable:` here is how the login ended up pointing at a scheme no platform resolved.
+ * `maretrix:` here is how the login ended up pointing at a scheme no platform resolved.
  */
 const tauriConf = JSON.parse(
   readFileSync(resolve(__dirname, '../../../../src-tauri/tauri.conf.json'), 'utf8')

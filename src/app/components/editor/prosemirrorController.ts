@@ -70,7 +70,7 @@ export type EditorDomEventHandlers = {
 };
 
 /**
- * The sole editor-engine seam. Consumers exchange Sable documents and never
+ * The sole editor-engine seam. Consumers exchange Maretrix documents and never
  * retain an EditorState or EditorView.
  */
 export class ProseMirrorEditorController {

@@ -1,18 +1,18 @@
 import { ThemeKind } from '$hooks/useTheme';
 
-export type SableThemeContrast = 'low' | 'high';
+export type MaretrixThemeContrast = 'low' | 'high';
 
-export type SableThemeMetadata = {
+export type MaretrixThemeMetadata = {
   id: string;
   name: string;
   author?: string;
   kind: ThemeKind;
-  contrast: SableThemeContrast;
+  contrast: MaretrixThemeContrast;
   tags: string[];
   fullThemeUrl?: string;
 };
 
-export type SableTweakMetadata = {
+export type MaretrixTweakMetadata = {
   id: string;
   name: string;
   description?: string;
@@ -20,10 +20,14 @@ export type SableTweakMetadata = {
   tags: string[];
 };
 
-const META_THEME = '@sable-theme';
-const META_TWEAK = '@sable-tweak';
+const META_THEME = '@mrx-theme';
+const META_TWEAK = '@mrx-tweak';
+// 1.2.0 de-Sable: theme/tweak files written for Sable carry the old markers.
+// Keep accepting them on import (one-line lenience); removed in 1.3.0.
+const LEGACY_META_THEME = '@sable-theme';
+const LEGACY_META_TWEAK = '@sable-tweak';
 
-export function getSableCssPackageKind(cssText: string): 'theme' | 'tweak' | 'unknown' {
+export function getMaretrixCssPackageKind(cssText: string): 'theme' | 'tweak' | 'unknown' {
   let pos = 0;
   while (pos < cssText.length) {
     const start = cssText.indexOf('/*', pos);
@@ -31,14 +35,14 @@ export function getSableCssPackageKind(cssText: string): 'theme' | 'tweak' | 'un
     const end = cssText.indexOf('*/', start + 2);
     if (end === -1) break;
     const block = cssText.slice(start + 2, end);
-    if (block.indexOf(META_TWEAK) !== -1) return 'tweak';
-    if (block.indexOf(META_THEME) !== -1) return 'theme';
+    if (block.indexOf(META_TWEAK) !== -1 || block.indexOf(LEGACY_META_TWEAK) !== -1) return 'tweak';
+    if (block.indexOf(META_THEME) !== -1 || block.indexOf(LEGACY_META_THEME) !== -1) return 'theme';
     pos = end + 2;
   }
   return 'unknown';
 }
 
-function extractBlockCommentContaining(cssText: string, marker: string): string {
+function extractBlockCommentContaining(cssText: string, markers: string[]): string {
   let pos = 0;
   while (pos < cssText.length) {
     const start = cssText.indexOf('/*', pos);
@@ -46,7 +50,7 @@ function extractBlockCommentContaining(cssText: string, marker: string): string 
     const end = cssText.indexOf('*/', start + 2);
     if (end === -1) return '';
     const block = cssText.slice(start + 2, end);
-    if (block.indexOf(marker) !== -1) {
+    if (markers.some((marker) => block.indexOf(marker) !== -1)) {
       return block;
     }
     pos = end + 2;
@@ -54,16 +58,16 @@ function extractBlockCommentContaining(cssText: string, marker: string): string 
   return '';
 }
 
-function extractSableThemeBlockComment(cssText: string): string {
-  return extractBlockCommentContaining(cssText, META_THEME);
+function extractMaretrixThemeBlockComment(cssText: string): string {
+  return extractBlockCommentContaining(cssText, [META_THEME, LEGACY_META_THEME]);
 }
 
-export function parseSableThemeMetadata(cssText: string): Partial<SableThemeMetadata> {
-  const block = extractSableThemeBlockComment(cssText);
+export function parseMaretrixThemeMetadata(cssText: string): Partial<MaretrixThemeMetadata> {
+  const block = extractMaretrixThemeBlockComment(cssText);
   if (!block) return {};
 
   const lines = block.split(/\r?\n/).map((l) => l.replace(/^\s*\*?\s?/, '').trim());
-  const out: Partial<SableThemeMetadata> = {};
+  const out: Partial<MaretrixThemeMetadata> = {};
   lines
     .filter((line) => !(line.startsWith('@') || line === '---' || line === ''))
     .filter((line) => line.indexOf(':') !== -1)
@@ -104,12 +108,12 @@ export function parseSableThemeMetadata(cssText: string): Partial<SableThemeMeta
   return out;
 }
 
-export function parseSableTweakMetadata(cssText: string): Partial<SableTweakMetadata> {
-  const block = extractBlockCommentContaining(cssText, META_TWEAK);
+export function parseMaretrixTweakMetadata(cssText: string): Partial<MaretrixTweakMetadata> {
+  const block = extractBlockCommentContaining(cssText, [META_TWEAK, LEGACY_META_TWEAK]);
   if (!block) return {};
 
   const lines = block.split(/\r?\n/).map((l) => l.replace(/^\s*\*?\s?/, '').trim());
-  const out: Partial<SableTweakMetadata> = {};
+  const out: Partial<MaretrixTweakMetadata> = {};
   lines
     .filter((line) => !(line.startsWith('@') || line === '---' || line === ''))
     .filter((line) => line.indexOf(':') !== -1)
@@ -144,11 +148,11 @@ export function parseSableTweakMetadata(cssText: string): Partial<SableTweakMeta
 }
 
 export function extractFullThemeUrlFromPreview(cssText: string): string | undefined {
-  const meta = parseSableThemeMetadata(cssText);
+  const meta = parseMaretrixThemeMetadata(cssText);
   if (meta.fullThemeUrl && /^https:\/\//i.test(meta.fullThemeUrl)) {
     return meta.fullThemeUrl;
   }
-  const block = extractSableThemeBlockComment(cssText);
+  const block = extractMaretrixThemeBlockComment(cssText);
   if (!block) return undefined;
   const m = block.match(/fullThemeUrl:\s*(https:\/\/[^\s*]+)/i);
   return m?.[1];

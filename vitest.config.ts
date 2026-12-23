@@ -34,8 +34,8 @@ export default defineConfig({
   },
   define: {
     TAURI_SSO_SCHEME: JSON.stringify(tauriSsoScheme),
-    SABLE_PRODUCT_NAME: JSON.stringify('Sable'),
-    SABLE_BUILD_FLAVOR: JSON.stringify('stable'),
+    MARETRIX_PRODUCT_NAME: JSON.stringify('Maretrix'),
+    MARETRIX_BUILD_FLAVOR: JSON.stringify('stable'),
     APP_VERSION: JSON.stringify('test'),
     BUILD_HASH: JSON.stringify(''),
   },

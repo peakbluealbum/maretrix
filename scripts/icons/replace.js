@@ -121,7 +121,7 @@ async function main(args) {
   /** @type {[number, string][]} */
   const CIRCULAR_TARGETS = [
     [512, 'public/favicon.png'],
-    [2560, 'public/full_res_sable.png'],
+    [2560, 'public/full_res_maretrix.png'],
     [144, 'public/res/logo/logo-144x144.png'],
     [192, 'public/res/logo/logo-192x192.png'],
     [256, 'public/res/logo/logo-256x256.png'],

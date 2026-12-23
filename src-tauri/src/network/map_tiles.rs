@@ -16,10 +16,10 @@ use tauri::{
 use tauri_plugin_http::reqwest::Client;
 use tokio::sync::Semaphore;
 
-pub const TILE_URI_SCHEME: &str = "sable-tiles";
+pub const TILE_URI_SCHEME: &str = "maretrix-tiles";
 
 const TILE_ORIGIN: &str = "https://tile.openstreetmap.org";
-const CACHE_SUBDIR: &str = "sable-tiles";
+const CACHE_SUBDIR: &str = "maretrix-tiles";
 const CACHE_TTL: Duration = Duration::from_secs(7 * 24 * 60 * 60);
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(20);
@@ -133,7 +133,7 @@ async fn handle_request<R: Runtime>(
 fn client<R: Runtime>(app: &AppHandle<R>) -> &'static Client {
     CLIENT.get_or_init(|| {
         let user_agent = format!(
-            "Sable/{} (+https://app.sable.moe)",
+            "Maretrix/{} (+https://app.daiwascarlet.com)",
             app.package_info().version
         );
         Client::builder()

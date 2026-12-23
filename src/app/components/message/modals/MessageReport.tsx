@@ -81,11 +81,11 @@ export function MessageReportInternal({ room, mEvent, onClose }: MessageReportIn
   useEffect(() => {
     if (reportState.status === AsyncStatus.Success) {
       debugLog.info('ui', 'Message reported successfully', { roomId: room.roomId });
-      Sentry.metrics.count('sable.message.report.success', 1);
+      Sentry.metrics.count('maretrix.message.report.success', 1);
     }
     if (reportState.status === AsyncStatus.Error) {
       debugLog.error('ui', 'Message report failed', { roomId: room.roomId });
-      Sentry.metrics.count('sable.message.report.error', 1);
+      Sentry.metrics.count('maretrix.message.report.error', 1);
     }
   }, [reportState.status, room.roomId]);
 
@@ -104,7 +104,7 @@ export function MessageReportInternal({ room, mEvent, onClose }: MessageReportIn
     const reason = reasonInput && reasonInput.value.trim();
 
     debugLog.info('ui', 'Reporting message', { eventId, hasReason: !!reason });
-    Sentry.metrics.count('sable.message.report.attempt', 1);
+    Sentry.metrics.count('maretrix.message.report.attempt', 1);
     reportMessage(eventId, reason ? -100 : -50, reason || 'No reason provided');
   };
 

@@ -21,7 +21,7 @@ type TauriSsoCallback = {
   nonce?: string;
 };
 
-const TAURI_SSO_NONCE_KEY = 'sable:tauri-sso:nonce';
+const TAURI_SSO_NONCE_KEY = 'maretrix:tauri-sso:nonce';
 
 export const rememberTauriSsoNonce = (nonce: string): void => {
   try {

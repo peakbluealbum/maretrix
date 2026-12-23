@@ -18,8 +18,8 @@ export function WebUpdater() {
       }
     };
 
-    window.addEventListener('sable-sw-update-available', handleUpdate);
-    return () => window.removeEventListener('sable-sw-update-available', handleUpdate);
+    window.addEventListener('maretrix-sw-update-available', handleUpdate);
+    return () => window.removeEventListener('maretrix-sw-update-available', handleUpdate);
   }, []);
 
   const handleRefresh = useCallback(() => {

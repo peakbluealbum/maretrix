@@ -260,7 +260,7 @@ export function BackgroundNotifications() {
         clientCleanupRef.current.delete(userId);
         stopClient(mx);
         current.delete(userId);
-        Sentry.metrics.gauge('sable.background.client_count', current.size);
+        Sentry.metrics.gauge('maretrix.background.client_count', current.size);
         // Clear the background unread badge when this session is no longer a background account.
         setBackgroundUnreads((prev) => {
           const next = { ...prev };
@@ -285,7 +285,7 @@ export function BackgroundNotifications() {
             return;
           }
           current.set(session.userId, mx);
-          Sentry.metrics.gauge('sable.background.client_count', current.size);
+          Sentry.metrics.gauge('maretrix.background.client_count', current.size);
 
           await waitForSync(mx, syncAbort.signal);
 

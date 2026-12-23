@@ -92,8 +92,8 @@ const elementToCustomHtml = (
 };
 
 /**
- * Convert Sable's engine-neutral representation to Matrix custom HTML.
- * @param node Sable editor document or token
+ * Convert Maretrix's engine-neutral representation to Matrix custom HTML.
+ * @param node Maretrix editor document or token
  * @param opts options for output
  * @returns custom HTML string
  */
@@ -164,8 +164,8 @@ export const LINKINPUTREGEX = new RegExp(`\\(?(${LINK_URL})\\)?`, 'g');
 const SPOILEREDLINKINPUTREGEX = new RegExp(`<(${LINK_URL})>`, 'g');
 const SPOILEREDLINKDIRECTREGEX = new RegExp(`\\|\\|(${LINK_URL})\\|\\|`, 'g');
 /**
- * Convert Sable's engine-neutral representation to a plain text string that can be sent to the server.
- * @param node the Sable editor document or token
+ * Convert Maretrix's engine-neutral representation to a plain text string that can be sent to the server.
+ * @param node the Maretrix editor document or token
  * @param isMarkdown set true if it's a markdown formatted text
  * @param stripNickname whether to strip nicknames
  * @param nickNameReplacement the nickname replacement
@@ -245,7 +245,7 @@ export type MentionsData = {
  * get the mentions in a message
  * @param mx the matrix client
  * @param roomId the room id we will send the message in
- * @param document the current Sable editor document
+ * @param document the current Maretrix editor document
  * @returns the mentions in a message {@link MentionsData}
  */
 export const getMentions = (

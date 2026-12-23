@@ -322,7 +322,7 @@ mod tests {
             .expect("system time must be after the Unix epoch")
             .as_nanos();
         let path = std::env::temp_dir().join(format!(
-            "sable-diagnostics-test-{}-{suffix}",
+            "maretrix-diagnostics-test-{}-{suffix}",
             std::process::id()
         ));
         fs::create_dir(&path).expect("temporary diagnostics directory should be creatable");
@@ -377,7 +377,7 @@ mod tests {
         let directory = temporary_directory();
         let archive_path = directory.0.join("diagnostics.zip");
         fs::write(
-            directory.0.join("sable.log"),
+            directory.0.join("maretrix.log"),
             "token=native-token https://example.org/path\n",
         )
         .expect("native log should be writable");
@@ -388,7 +388,7 @@ mod tests {
                 .expect("archive should be valid ZIP");
         let mut log = String::new();
         archive
-            .by_name("logs/sable.log")
+            .by_name("logs/maretrix.log")
             .expect("native log should be archived")
             .read_to_string(&mut log)
             .expect("native log should be readable");

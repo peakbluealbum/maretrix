@@ -283,12 +283,12 @@ export function DeviceVerification({ request, onExit }: DeviceVerificationProps)
     if (done) {
       reportedRef.current = true;
       refreshVerificationStatus();
-      Sentry.metrics.count('sable.crypto.verification_outcome', 1, {
+      Sentry.metrics.count('maretrix.crypto.verification_outcome', 1, {
         attributes: { outcome: 'completed' },
       });
     } else if (phase === VerificationPhase.Cancelled) {
       reportedRef.current = true;
-      Sentry.metrics.count('sable.crypto.verification_outcome', 1, {
+      Sentry.metrics.count('maretrix.crypto.verification_outcome', 1, {
         attributes: { outcome: 'cancelled' },
       });
     }

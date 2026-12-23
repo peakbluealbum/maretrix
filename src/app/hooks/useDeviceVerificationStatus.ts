@@ -199,7 +199,7 @@ export const useDeviceVerificationStatus = (
         level: 'warning',
         data: { own_device: userId === mx.getSafeUserId() },
       });
-      Sentry.metrics.count('sable.crypto.device_verification_lost', 1, {
+      Sentry.metrics.count('maretrix.crypto.device_verification_lost', 1, {
         attributes: { own_device: userId === mx.getSafeUserId() },
       });
     }

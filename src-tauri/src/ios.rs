@@ -92,16 +92,16 @@ struct CallKitState {
     uuid: Option<Retained<NSUUID>>,
 }
 
-// Minimal CXProviderDelegate: calls are controlled from Sable's UI, so the
+// Minimal CXProviderDelegate: calls are controlled from Maretrix's UI, so the
 // perform* methods just fulfill.
 define_class!(
     #[unsafe(super(NSObject))]
-    #[name = "SableCallKitDelegate"]
-    struct SableCallKitDelegate;
+    #[name = "MaretrixCallKitDelegate"]
+    struct MaretrixCallKitDelegate;
 
-    unsafe impl NSObjectProtocol for SableCallKitDelegate {}
+    unsafe impl NSObjectProtocol for MaretrixCallKitDelegate {}
 
-    unsafe impl CXProviderDelegate for SableCallKitDelegate {
+    unsafe impl CXProviderDelegate for MaretrixCallKitDelegate {
         #[unsafe(method(providerDidReset:))]
         fn providerDidReset(&self, _provider: &CXProvider) {
             CALLKIT.with(|s| s.borrow_mut().uuid = None);
@@ -160,8 +160,8 @@ mod callkit {
             };
 
             let delegate = {
-                let allocated = SableCallKitDelegate::alloc();
-                let delegate: Retained<SableCallKitDelegate> =
+                let allocated = MaretrixCallKitDelegate::alloc();
+                let delegate: Retained<MaretrixCallKitDelegate> =
                     unsafe { msg_send![allocated, init] };
                 ProtocolObject::from_retained(delegate)
             };
@@ -352,9 +352,9 @@ pub(crate) fn play_notification_sound(kind: String) -> Result<(), String> {
         include_bytes!("../resources/notification.caf")
     };
     let name = if kind == "invite" {
-        "sable_invite.caf"
+        "maretrix_invite.caf"
     } else {
-        "sable_notification.caf"
+        "maretrix_notification.caf"
     };
 
     // Not get_or_init: a failed load must not be cached as permanent silence.
@@ -465,7 +465,7 @@ fn write_media_to_photo_library(bytes: &[u8], filename: &str) -> Result<(), Stri
         .unwrap_or_else(|| OsStr::new("download"));
     let mut path = std::env::temp_dir();
     path.push(format!(
-        "sable-photos-{}-{}-{}",
+        "maretrix-photos-{}-{}-{}",
         std::process::id(),
         TEMP_COUNTER.fetch_add(1, Ordering::Relaxed),
         leaf.to_string_lossy()

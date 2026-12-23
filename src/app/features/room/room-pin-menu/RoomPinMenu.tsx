@@ -194,7 +194,7 @@ export const RoomPinMenu = forwardRef<HTMLDivElement, RoomPinMenuProps>(
 
     const pinMarker = useMemo(
       () =>
-        room.getAccountData(CustomAccountDataEvent.SablePinStatus)?.getContent() as PinReadMarker,
+        room.getAccountData(CustomAccountDataEvent.MaretrixPinStatus)?.getContent() as PinReadMarker,
       [room]
     );
 

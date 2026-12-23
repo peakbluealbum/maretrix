@@ -17,7 +17,7 @@ mod crypto;
 mod lane;
 mod loopback;
 
-pub const LOOPBACK_REBOUND_EVENT: &str = "sable-media://loopback-rebound";
+pub const LOOPBACK_REBOUND_EVENT: &str = "maretrix-media://loopback-rebound";
 mod response;
 mod session;
 
@@ -35,11 +35,11 @@ use tauri_plugin_http::reqwest::{
 };
 use tokio::{sync::Mutex as AsyncMutex, time::Instant};
 
-pub const MEDIA_URI_SCHEME: &str = "sable-media";
-const MEDIA_SESSION_MARKER: &str = "__sable_media_session";
+pub const MEDIA_URI_SCHEME: &str = "maretrix-media";
+const MEDIA_SESSION_MARKER: &str = "__maretrix_media_session";
 
 const MEDIA_PATH_PREFIXES: [&str; 2] = ["/_matrix/media/", "/_matrix/client/v1/media/"];
-const CACHE_SUBDIR: &str = "sable-media";
+const CACHE_SUBDIR: &str = "maretrix-media";
 // Inactivity deadline between chunks, so a slow but progressing download is not killed.
 const READ_TIMEOUT: Duration = Duration::from_secs(30);
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
@@ -55,7 +55,7 @@ const MAX_CACHE_BYTES: u64 = 512 * 1024 * 1024;
 const NEGATIVE_CACHE_TTL: Duration = Duration::from_secs(600);
 const MAX_NEGATIVE_CACHE_ENTRIES: usize = 512;
 
-const TEMP_CACHE_SUBDIR: &str = "sable-media-temp";
+const TEMP_CACHE_SUBDIR: &str = "maretrix-media-temp";
 const MAX_TEMP_CACHE_BYTES: u64 = 2 * 1024 * 1024 * 1024; // 2 GiB
 
 type FetchResult = Result<(String, Option<Arc<Vec<u8>>>, PathBuf), StatusCode>;
@@ -955,9 +955,9 @@ fn log_served_content_type(content_type: &str, ranged: bool) {
         return;
     }
     if content_type == "application/octet-stream" {
-        log::warn!("[sable-media] serving application/octet-stream (ranged={ranged}); nosniff blocks decoding");
+        log::warn!("[maretrix-media] serving application/octet-stream (ranged={ranged}); nosniff blocks decoding");
     } else {
-        log::info!("[sable-media] serving {content_type} (ranged={ranged})");
+        log::info!("[maretrix-media] serving {content_type} (ranged={ranged})");
     }
 }
 
@@ -1133,7 +1133,7 @@ mod tests {
         media_url: Url,
     ) -> Result<(String, Option<Arc<Vec<u8>>>, std::path::PathBuf), StatusCode> {
         let root = std::env::temp_dir().join(format!(
-            "sable-media-test-{}-{}",
+            "maretrix-media-test-{}-{}",
             std::process::id(),
             TEST_CACHE_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
         ));
@@ -1450,17 +1450,17 @@ mod tests {
     #[test]
     fn session_marker_is_an_equality_guard_and_validates_decoding() {
         let matching: Uri =
-            "https://sable-media.localhost/media?__sable_media_session=%40a%3Aexample.org"
+            "https://maretrix-media.localhost/media?__maretrix_media_session=%40a%3Aexample.org"
                 .parse()
                 .unwrap();
         let mismatched: Uri =
-            "https://sable-media.localhost/media?__sable_media_session=%40b%3Aexample.org"
+            "https://maretrix-media.localhost/media?__maretrix_media_session=%40b%3Aexample.org"
                 .parse()
                 .unwrap();
-        let malformed: Uri = "https://sable-media.localhost/media?__sable_media_session=%FF"
+        let malformed: Uri = "https://maretrix-media.localhost/media?__maretrix_media_session=%FF"
             .parse()
             .unwrap();
-        let markerless: Uri = "https://sable-media.localhost/media".parse().unwrap();
+        let markerless: Uri = "https://maretrix-media.localhost/media".parse().unwrap();
 
         assert!(session_marker_matches(&matching, "@a:example.org").unwrap());
         assert!(!session_marker_matches(&mismatched, "@a:example.org").unwrap());

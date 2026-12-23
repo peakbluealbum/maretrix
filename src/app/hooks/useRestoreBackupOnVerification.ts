@@ -36,7 +36,7 @@ export const useRestoreBackupOnVerification = () => {
             level: 'error',
             data: { error: message },
           });
-          Sentry.metrics.count('sable.crypto.key_backup_restore_failures', 1);
+          Sentry.metrics.count('maretrix.crypto.key_backup_restore_failures', 1);
           // Progress stays at Fetching if the import threw partway.
           resetRestore();
           setRestoreError(message);

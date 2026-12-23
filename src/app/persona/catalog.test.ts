@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { MatrixClient } from '$types/matrix-sdk';
 import {
-  MATRIX_SABLE_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME,
+  MATRIX_MARETRIX_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME,
   MATRIX_UNSTABLE_MSC4461_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME,
   MATRIX_UNSTABLE_MSC4461_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME_V2,
 } from '$unstable/prefixes';
@@ -65,11 +65,11 @@ describe('ProfileCatalog', () => {
   it('reads legacy personas without migration writes when requested', async () => {
     const accountData = new Map<string, unknown>([
       [
-        `${MATRIX_SABLE_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.index`,
+        `${MATRIX_MARETRIX_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.index`,
         { profileIds: ['legacy'] },
       ],
       [
-        `${MATRIX_SABLE_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.legacy`,
+        `${MATRIX_MARETRIX_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.legacy`,
         { id: 'legacy', name: 'Legacy' },
       ],
     ]);
@@ -89,11 +89,11 @@ describe('ProfileCatalog', () => {
         { profiles: [{ id: 'old', displayname: 'Old', triggers: [] }] },
       ],
       [
-        `${MATRIX_SABLE_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.globalassociation`,
+        `${MATRIX_MARETRIX_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.globalassociation`,
         { association: { profileId: 'old', validUntil: 10 } },
       ],
       [
-        `${MATRIX_SABLE_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.roomassociation`,
+        `${MATRIX_MARETRIX_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.roomassociation`,
         { associations: { '!room:example.org': { profileId: 'old', validUntil: 20 } } },
       ],
     ]);
@@ -125,11 +125,11 @@ describe('ProfileCatalog', () => {
         },
       ],
       [
-        `${MATRIX_SABLE_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.globalassociation`,
+        `${MATRIX_MARETRIX_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.globalassociation`,
         { association: { profileId: 'deleted' } },
       ],
       [
-        `${MATRIX_SABLE_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.roomassociation`,
+        `${MATRIX_MARETRIX_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.roomassociation`,
         {
           associations: {
             '!deleted:example.org': { profileId: 'deleted' },
@@ -151,7 +151,7 @@ describe('ProfileCatalog', () => {
     ).resolves.toMatchObject({ persona: { id: 'kept' } });
     expect(
       accountData.has(
-        `${MATRIX_SABLE_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.globalassociation`
+        `${MATRIX_MARETRIX_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.globalassociation`
       )
     ).toBe(false);
   });
@@ -175,11 +175,11 @@ describe('ProfileCatalog', () => {
   it('migrates legacy records and cleans up their account data', async () => {
     const accountData = new Map<string, unknown>([
       [
-        `${MATRIX_SABLE_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.index`,
+        `${MATRIX_MARETRIX_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.index`,
         { profileIds: ['legacy'] },
       ],
       [
-        `${MATRIX_SABLE_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.legacy`,
+        `${MATRIX_MARETRIX_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.legacy`,
         { id: 'legacy', name: 'Legacy' },
       ],
     ]);
@@ -190,10 +190,10 @@ describe('ProfileCatalog', () => {
       accountData.get(MATRIX_UNSTABLE_MSC4461_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME)
     ).toMatchObject({ profiles: [{ id: 'legacy' }] });
     expect(
-      accountData.has(`${MATRIX_SABLE_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.index`)
+      accountData.has(`${MATRIX_MARETRIX_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.index`)
     ).toBe(false);
     expect(
-      accountData.has(`${MATRIX_SABLE_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.legacy`)
+      accountData.has(`${MATRIX_MARETRIX_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.legacy`)
     ).toBe(false);
   });
 });

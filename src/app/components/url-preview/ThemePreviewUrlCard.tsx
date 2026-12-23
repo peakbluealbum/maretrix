@@ -10,14 +10,14 @@ import { useSetting } from '$state/hooks/settings';
 import { settingsAtom, type Settings, type ThemeRemoteFavorite } from '$state/settings';
 import {
   extractFullThemeUrlFromPreview,
-  parseSableThemeMetadata,
-  type SableThemeContrast,
+  parseMaretrixThemeMetadata,
+  type MaretrixThemeContrast,
 } from '../../theme/metadata';
 import { getCachedThemeCss, putCachedThemeCss } from '../../theme/cache';
 import { fullUrlFromPreviewUrl } from '../../theme/previewUrls';
 import { isApprovedCatalogHostUrl } from '../../theme/themeApproval';
 import { ThemePreviewCard } from '../theme/ThemePreviewCard';
-import { SableChatPreviewPlaceholder } from './SableChatPreviewPlaceholder';
+import { MaretrixChatPreviewPlaceholder } from './MaretrixChatPreviewPlaceholder';
 import { ThemeThirdPartyBanner } from './ThemeThirdPartyBanner';
 import { pruneThemeFavorites, themeUrlHostLabel } from '../../theme/themeLibrary';
 import { fetch } from '$utils/fetch';
@@ -27,12 +27,12 @@ function isHttps(url: string): boolean {
 }
 
 function isPreviewThemeUrl(url: string): boolean {
-  return /\.preview\.sable\.css(\?|#|$)/i.test(url);
+  return /\.preview\.mrx\.css(\?|#|$)/i.test(url);
 }
 
 function basenameFromUrl(url: string): string {
   const tail = url.split('/').pop() ?? url;
-  return tail.replace(/\.preview\.sable\.css(\?|#|$)/i, '').replace(/\.sable\.css(\?|#|$)/i, '');
+  return tail.replace(/\.preview\.mrx\.css(\?|#|$)/i, '').replace(/\.mrx\.css(\?|#|$)/i, '');
 }
 
 export function ThemePreviewUrlCard({ url }: { url: string }) {
@@ -91,13 +91,13 @@ export function ThemePreviewUrlCard({ url }: { url: string }) {
       const res = await fetch(url, { mode: 'cors' });
       if (!res.ok) throw new Error(`theme preview fetch failed: ${res.status}`);
       const previewText = await res.text();
-      const meta = parseSableThemeMetadata(previewText);
+      const meta = parseMaretrixThemeMetadata(previewText);
       const fullFromMeta = extractFullThemeUrlFromPreview(previewText);
       const fullUrl = fullUrlFromPreviewUrl(url, fullFromMeta);
       const kind = meta.kind ?? ThemeKind.Light;
       const displayName = meta.name?.trim() || basenameFromUrl(url);
       const author = meta.author?.trim() || undefined;
-      const contrast: SableThemeContrast = meta.contrast === 'high' ? 'high' : 'low';
+      const contrast: MaretrixThemeContrast = meta.contrast === 'high' ? 'high' : 'low';
       const tags = meta.tags ?? [];
       return { previewText, fullUrl, kind, displayName, author, contrast, tags };
     },
@@ -370,7 +370,7 @@ export function ThemePreviewUrlCard({ url }: { url: string }) {
 
   if (!shouldAutoFetch && !userTriggeredLoad) {
     return (
-      <SableChatPreviewPlaceholder
+      <MaretrixChatPreviewPlaceholder
         kind="theme"
         url={url}
         hostLabel={themeUrlHostLabel(url, 'External theme')}

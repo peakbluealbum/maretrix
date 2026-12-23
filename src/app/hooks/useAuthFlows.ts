@@ -51,7 +51,7 @@ export type AuthFlows = {
   authMetadata?: ValidatedAuthMetadata;
 };
 
-/** True only when the homeserver advertises the OAuth authorization-code flow Sable uses. */
+/** True only when the homeserver advertises the OAuth authorization-code flow Maretrix uses. */
 export const isUsableOAuthMetadata = (metadata: ValidatedAuthMetadata | undefined): boolean =>
   metadata !== undefined &&
   metadata.grant_types_supported.includes('authorization_code') &&

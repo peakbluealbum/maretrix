@@ -114,7 +114,7 @@ export function IncomingCallInternal({ room, incomingCall, onClose }: IncomingCa
       notificationType: incomingCall.notificationType,
       intent: incomingCall.intentRaw,
     });
-    Sentry.metrics.count('sable.call.answered', 1, {
+    Sentry.metrics.count('maretrix.call.answered', 1, {
       attributes: {
         type: incomingCall.notificationType,
         dm: String(incomingCall.isDirect),
@@ -138,7 +138,7 @@ export function IncomingCallInternal({ room, incomingCall, onClose }: IncomingCa
       notificationEventId: incomingCall.notificationEventId,
       notificationType: incomingCall.notificationType,
     });
-    Sentry.metrics.count(`sable.call.${action}d`, 1, {
+    Sentry.metrics.count(`maretrix.call.${action}d`, 1, {
       attributes: {
         type: incomingCall.notificationType,
         dm: String(incomingCall.isDirect),
@@ -156,7 +156,7 @@ export function IncomingCallInternal({ room, incomingCall, onClose }: IncomingCa
           notificationEventId: incomingCall.notificationEventId,
           error: error instanceof Error ? error.message : String(error),
         });
-        Sentry.metrics.count('sable.call.decline.error', 1);
+        Sentry.metrics.count('maretrix.call.decline.error', 1);
       });
     }
   };
@@ -170,7 +170,7 @@ export function IncomingCallInternal({ room, incomingCall, onClose }: IncomingCa
       notificationEventId: incomingCall.notificationEventId,
       notificationType: incomingCall.notificationType,
     });
-    Sentry.metrics.count(`sable.call.${action}d`, 1, {
+    Sentry.metrics.count(`maretrix.call.${action}d`, 1, {
       attributes: {
         type: incomingCall.notificationType,
         dm: String(incomingCall.isDirect),

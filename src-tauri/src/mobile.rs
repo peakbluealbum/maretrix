@@ -20,7 +20,7 @@ pub fn set_app_handle(app: AppHandle) {
 
 // Called by MainActivity.onCreate to cache the JavaVM for later callbacks.
 #[no_mangle]
-pub extern "system" fn Java_moe_sable_client_MainActivity_nativeInitStatusBar(
+pub extern "system" fn Java_com_daiwascarlet_maretrix_MainActivity_nativeInitStatusBar(
     mut env: EnvUnowned,
     _this: JObject,
 ) {
@@ -32,7 +32,7 @@ pub extern "system" fn Java_moe_sable_client_MainActivity_nativeInitStatusBar(
 }
 
 #[no_mangle]
-pub extern "system" fn Java_moe_sable_client_MainActivity_nativeShareReceived(
+pub extern "system" fn Java_com_daiwascarlet_maretrix_MainActivity_nativeShareReceived(
     _env: EnvUnowned,
     _this: JObject,
 ) {
@@ -64,7 +64,7 @@ pub fn set_immersive_mode(enabled: bool) -> Result<(), String> {
     let vm = JAVA_VM.get().ok_or("java vm not initialized")?;
     vm.attach_current_thread(|env| {
         let result = env.call_static_method(
-            jni_str!("moe/sable/client/MainActivity"),
+            jni_str!("com/daiwascarlet/maretrix/MainActivity"),
             jni_str!("setImmersiveModeNative"),
             jni_sig!("(Z)V"),
             &[JValue::Bool(enabled)],
@@ -97,7 +97,7 @@ pub(crate) fn play_notification_sound(kind: String) -> Result<(), String> {
     let vm = JAVA_VM.get().ok_or("java vm not initialized")?;
     vm.attach_current_thread(|env| {
         let result = env.call_static_method(
-            jni_str!("moe/sable/client/MainActivity"),
+            jni_str!("com/daiwascarlet/maretrix/MainActivity"),
             jni_str!("playNotificationSoundNative"),
             jni_sig!("(I)V"),
             &[JValue::Int(code)],
@@ -114,7 +114,7 @@ fn call_bar_color(method: &str, color: u32) -> Result<(), String> {
     let vm = JAVA_VM.get().ok_or("java vm not initialized")?;
     vm.attach_current_thread(|env| {
         let result = env.call_static_method(
-            jni_str!("moe/sable/client/MainActivity"),
+            jni_str!("com/daiwascarlet/maretrix/MainActivity"),
             JNIString::new(method),
             jni_sig!("(I)V"),
             &[JValue::Int(color as i32)],
@@ -131,7 +131,7 @@ fn call_static_method(method: &str) -> Result<(), String> {
     let vm = JAVA_VM.get().ok_or("java vm not initialized")?;
     vm.attach_current_thread(|env| {
         let result = env.call_static_method(
-            jni_str!("moe/sable/client/MainActivity"),
+            jni_str!("com/daiwascarlet/maretrix/MainActivity"),
             JNIString::new(method),
             jni_sig!("()V"),
             &[],

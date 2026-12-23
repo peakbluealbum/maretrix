@@ -108,7 +108,7 @@ describe('useSessionBackupKeyUsable', () => {
     emitter.emit(CryptoEvent.KeyBackupDecryptionKeyCached as never);
 
     await waitFor(() => expect(result.current).toBe(false));
-    expect(sentry.metrics.count).toHaveBeenCalledWith('sable.crypto.session_backup_key_lost', 1);
+    expect(sentry.metrics.count).toHaveBeenCalledWith('maretrix.crypto.session_backup_key_lost', 1);
   });
 
   it('records when a lookup fails after the backup key was available', async () => {
@@ -124,7 +124,7 @@ describe('useSessionBackupKeyUsable', () => {
 
     await waitFor(() => expect(result.current).toBeUndefined());
     expect(sentry.metrics.count).toHaveBeenCalledWith(
-      'sable.crypto.session_backup_key_lookup_failed',
+      'maretrix.crypto.session_backup_key_lookup_failed',
       1
     );
   });

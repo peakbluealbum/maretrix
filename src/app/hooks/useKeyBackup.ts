@@ -84,7 +84,7 @@ export const useSessionBackupKeyUsable = (crypto: CryptoApi): boolean | undefine
                 message: 'Session backup key became unavailable',
                 level: 'warning',
               });
-              Sentry.metrics.count('sable.crypto.session_backup_key_lost', 1);
+              Sentry.metrics.count('maretrix.crypto.session_backup_key_lost', 1);
             }
             return nextUsable;
           });
@@ -99,7 +99,7 @@ export const useSessionBackupKeyUsable = (crypto: CryptoApi): boolean | undefine
                 message: 'Session backup key lookup failed',
                 level: 'warning',
               });
-              Sentry.metrics.count('sable.crypto.session_backup_key_lookup_failed', 1);
+              Sentry.metrics.count('maretrix.crypto.session_backup_key_lookup_failed', 1);
             }
             return undefined;
           });
@@ -137,7 +137,7 @@ export const useKeyBackupSync = (): [number, string | undefined] => {
           level: 'error',
           data: { errcode: f },
         });
-        Sentry.metrics.count('sable.crypto.key_backup_failures', 1, {
+        Sentry.metrics.count('maretrix.crypto.key_backup_failures', 1, {
           attributes: { errcode: f },
         });
         setFailure(f);

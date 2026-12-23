@@ -33,13 +33,13 @@ function runAndroidBack(): boolean {
 
 declare global {
   interface Window {
-    __sableAndroidBack?: () => boolean;
+    __maretrixAndroidBack?: () => boolean;
   }
 }
 
 export function installAndroidBackBridge(): void {
   if (!isTauri() || osType() !== 'android') return;
-  window.__sableAndroidBack = runAndroidBack;
+  window.__maretrixAndroidBack = runAndroidBack;
 }
 
 export function useAndroidBackHandler(handler: AndroidBackHandler, enabled = true): void {

@@ -27,7 +27,7 @@ export type SessionTokenRefresher = Pick<TokenRefresher, 'tokenRefreshFunction'>
 
 const refreshQueues = new Map<string, Promise<unknown>>();
 const inFlightRefreshes = new Map<string, Promise<unknown>>();
-const OIDC_REFRESH_LOCK_NAME = 'sable-oidc-refresh';
+const OIDC_REFRESH_LOCK_NAME = 'maretrix-oidc-refresh';
 
 type WebLocks = {
   request<T>(name: string, callback: () => Promise<T>): Promise<T>;

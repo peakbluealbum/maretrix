@@ -82,12 +82,12 @@ export function MessageDeleteInternal({ room, mEvent, onClose }: MessageDeleteIn
   useEffect(() => {
     if (deleteState.status === AsyncStatus.Success) {
       debugLog.info('ui', 'Message deleted successfully', { roomId: room.roomId });
-      Sentry.metrics.count('sable.message.delete.success', 1);
+      Sentry.metrics.count('maretrix.message.delete.success', 1);
       onClose();
     }
     if (deleteState.status === AsyncStatus.Error) {
       debugLog.error('ui', 'Message delete failed', { roomId: room.roomId });
-      Sentry.metrics.count('sable.message.delete.error', 1);
+      Sentry.metrics.count('maretrix.message.delete.error', 1);
     }
   }, [deleteState.status, room.roomId, onClose]);
 
@@ -106,7 +106,7 @@ export function MessageDeleteInternal({ room, mEvent, onClose }: MessageDeleteIn
     const reason = reasonInput && reasonInput.value.trim();
 
     debugLog.info('ui', 'Deleting message', { eventId, hasReason: !!reason });
-    Sentry.metrics.count('sable.message.delete.attempt', 1);
+    Sentry.metrics.count('maretrix.message.delete.attempt', 1);
     deleteMessage(reason);
   };
 

@@ -2,7 +2,7 @@ import { Box, Button, Text, config, toRem } from 'folds';
 
 import { ThemeThirdPartyBanner } from './ThemeThirdPartyBanner';
 
-export type SableChatPreviewPlaceholderProps = {
+export type MaretrixChatPreviewPlaceholderProps = {
   kind: 'theme' | 'tweak';
   url: string;
   hostLabel: string;
@@ -10,13 +10,13 @@ export type SableChatPreviewPlaceholderProps = {
   onLoadPreview: () => void;
 };
 
-export function SableChatPreviewPlaceholder({
+export function MaretrixChatPreviewPlaceholder({
   kind,
   url,
   hostLabel,
   isApprovedHost,
   onLoadPreview,
-}: SableChatPreviewPlaceholderProps) {
+}: MaretrixChatPreviewPlaceholderProps) {
   const title = kind === 'theme' ? 'Theme preview' : 'Tweak preview';
   const bodyApproved =
     kind === 'theme'

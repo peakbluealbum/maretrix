@@ -27,7 +27,7 @@ export enum Command {
   UnFlip = 'unflip',
   Delete = 'delete',
   Acl = 'acl',
-  // Sable commands
+  // Maretrix commands
   Knock = 'knock',
   Color = 'color',
   SColor = 'scolor',

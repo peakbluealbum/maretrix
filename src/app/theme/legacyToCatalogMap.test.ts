@@ -27,7 +27,7 @@ describe('legacyToCatalogMap', () => {
 
   it('builds catalog full URL under themes/', () => {
     expect(catalogFullUrlForBasename('silver', 'https://example.com/catalog-root')).toBe(
-      'https://example.com/catalog-root/themes/silver.sable.css'
+      'https://example.com/catalog-root/themes/silver.mrx.css'
     );
   });
 

@@ -204,7 +204,7 @@ export function useIncomingCallSignaling() {
           declinedCount: decision.declinedCount,
           targetCount: decision.targetCount,
         });
-        Sentry.metrics.count('sable.call.outgoing.declined.partial', 1);
+        Sentry.metrics.count('maretrix.call.outgoing.declined.partial', 1);
         return;
       }
 
@@ -216,7 +216,7 @@ export function useIncomingCallSignaling() {
         declinedCount: decision.declinedCount,
         targetCount: decision.targetCount,
       });
-      Sentry.metrics.count('sable.call.outgoing.declined', 1);
+      Sentry.metrics.count('maretrix.call.outgoing.declined', 1);
       stopOutgoingRing();
 
       const hangup =
@@ -228,7 +228,7 @@ export function useIncomingCallSignaling() {
             roomId: decline.roomId,
             error: error instanceof Error ? error.message : String(error),
           });
-          Sentry.metrics.count('sable.call.outgoing.decline_hangup_error', 1);
+          Sentry.metrics.count('maretrix.call.outgoing.decline_hangup_error', 1);
         })
         .finally(() => {
           window.setTimeout(() => {
@@ -267,7 +267,7 @@ export function useIncomingCallSignaling() {
         notificationType: nextIncomingCall.notificationType,
         intent: nextIncomingCall.intentRaw,
       });
-      Sentry.metrics.count('sable.call.incoming.shown', 1, {
+      Sentry.metrics.count('maretrix.call.incoming.shown', 1, {
         attributes: {
           type: nextIncomingCall.notificationType,
           dm: String(nextIncomingCall.isDirect),
@@ -362,7 +362,7 @@ export function useIncomingCallSignaling() {
       if (event.isEncrypted()) {
         const decrypted = await decryptRtcTimelineEvent(event, mx);
         if (!decrypted?.content || !decrypted.type) {
-          Sentry.metrics.count('sable.call.signal.decrypt_timeout', 1);
+          Sentry.metrics.count('maretrix.call.signal.decrypt_timeout', 1);
           return undefined;
         }
         eventType = decrypted.type;
@@ -507,7 +507,7 @@ export function useIncomingCallSignaling() {
           roomId: currentIncoming?.roomId,
           notificationEventId: currentIncoming?.notificationEventId,
         });
-        Sentry.metrics.count('sable.call.timeout', 1);
+        Sentry.metrics.count('maretrix.call.timeout', 1);
       } else if (action.reason === 'membership_dropped') {
         debugLog.info('call', 'Incoming call cleared after membership drop', {
           roomId: incomingCallRef.current?.roomId,

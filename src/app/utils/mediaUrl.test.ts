@@ -47,7 +47,7 @@ afterEach(() => {
   hoistedStripsCache.mockReturnValue(true);
 });
 
-const VERSION_SNIPPET = '__sable_media_cache=3';
+const VERSION_SNIPPET = '__maretrix_media_cache=3';
 
 // ── Tests ───────────────────────────────────────────────────────────────────
 
@@ -84,9 +84,9 @@ describe('rewriteAuthenticatedMediaUrl', () => {
       const url = `https://matrix.example.com${prefix}example.com/abc123`;
       const result = rewriteAuthenticatedMediaUrl(url);
       expect(result).not.toBeNull();
-      expect(result).toContain('sable-media://');
+      expect(result).toContain('maretrix-media://');
       expect(result).toContain(VERSION_SNIPPET);
-      expect(result).toContain('__sable_media_session=session_abc');
+      expect(result).toContain('__maretrix_media_session=session_abc');
     });
   });
 
@@ -99,11 +99,11 @@ describe('rewriteAuthenticatedMediaUrl', () => {
       expect(second).toBe(first);
     });
 
-    it('returns an already-rewritten sable-media:// URL unchanged', () => {
+    it('returns an already-rewritten maretrix-media:// URL unchanged', () => {
       hoistedIsTauri.mockReturnValue(true);
       const alreadyRewritten =
-        'sable-media://https://matrix.example.com/_matrix/media/v3/download/example.com/abc123';
-      const withVersion = `${alreadyRewritten}?${VERSION_SNIPPET}&__sable_media_session=session_abc`;
+        'maretrix-media://https://matrix.example.com/_matrix/media/v3/download/example.com/abc123';
+      const withVersion = `${alreadyRewritten}?${VERSION_SNIPPET}&__maretrix_media_session=session_abc`;
       expect(rewriteAuthenticatedMediaUrl(withVersion)).toBe(withVersion);
     });
   });
@@ -113,7 +113,7 @@ describe('rewriteAuthenticatedMediaUrl', () => {
       hoistedIsTauri.mockReturnValue(true);
       const url = 'https://matrix.example.com/_matrix/media/v3/download/example.com/abc123';
       const result = rewriteAuthenticatedMediaUrl(url);
-      expect(result).toContain('__sable_media_session=session_abc');
+      expect(result).toContain('__maretrix_media_session=session_abc');
     });
 
     it('produces different URLs for different session scopes', () => {
@@ -129,8 +129,8 @@ describe('rewriteAuthenticatedMediaUrl', () => {
       expect(aliceUrl).not.toBeNull();
       expect(bobUrl).not.toBeNull();
       expect(aliceUrl).not.toEqual(bobUrl);
-      expect(aliceUrl).toContain('__sable_media_session=session_alice');
-      expect(bobUrl).toContain('__sable_media_session=session_bob');
+      expect(aliceUrl).toContain('__maretrix_media_session=session_alice');
+      expect(bobUrl).toContain('__maretrix_media_session=session_bob');
     });
   });
 
@@ -157,7 +157,7 @@ describe('rewriteAuthenticatedMediaUrl', () => {
 
 describe('addTauriMediaRetryRevision', () => {
   const INNER = 'https://matrix.example.com/_matrix/client/v1/media/download/example.com/abc123';
-  const REWRITTEN = `sable-media://${INNER}?__sable_media_cache=3&__sable_media_session=session_abc`;
+  const REWRITTEN = `maretrix-media://${INNER}?__maretrix_media_cache=3&__maretrix_media_session=session_abc`;
 
   afterEach(() => {
     hoistedConvertFileSrc.mockImplementation(
@@ -187,11 +187,11 @@ describe('addTauriMediaRetryRevision', () => {
 
     const revised = addTauriMediaRetryRevision(REWRITTEN, 1)!;
 
-    expect(revised).toContain('__sable_media_cache=3');
-    expect(revised).toContain('__sable_media_session=session_abc');
+    expect(revised).toContain('__maretrix_media_cache=3');
+    expect(revised).toContain('__maretrix_media_session=session_abc');
     // The decoded scheme path is the `target` Rust feeds into cache_key(scope, target).
-    const schemePath = revised.slice('sable-media://localhost/'.length).split('?')[0];
-    expect(decodeURIComponent(schemePath ?? '')).toBe(`${INNER}#__sable_media_retry=1`);
+    const schemePath = revised.slice('maretrix-media://localhost/'.length).split('?')[0];
+    expect(decodeURIComponent(schemePath ?? '')).toBe(`${INNER}#__maretrix_media_retry=1`);
   });
 
   it('replaces an existing retry fragment instead of stacking', () => {
@@ -218,7 +218,7 @@ describe('prepareLoopbackImageSource', () => {
 
     const source = await prepareLoopbackImageSource(RAW);
 
-    expect(source).toContain('sable-media://');
+    expect(source).toContain('maretrix-media://');
     expect(hoistedInvoke).not.toHaveBeenCalled();
   });
 
@@ -237,7 +237,7 @@ describe('prepareLoopbackImageSource', () => {
 describe('addMediaRetryRevision', () => {
   const WEB_URL =
     'https://matrix.example.com/_matrix/client/v1/media/thumbnail/example.com/abc123?width=96';
-  const WRAPPED = `sable-media://${WEB_URL}?__sable_media_cache=3&__sable_media_session=session_abc`;
+  const WRAPPED = `maretrix-media://${WEB_URL}?__maretrix_media_cache=3&__maretrix_media_session=session_abc`;
 
   it('is a no-op for the first attempt on either platform', () => {
     hoistedIsTauri.mockReturnValue(false);
@@ -252,7 +252,7 @@ describe('addMediaRetryRevision', () => {
 
     expect(revised).not.toBe(WEB_URL);
     const parsed = new URL(revised);
-    expect(parsed.searchParams.get('__sable_media_retry')).toBe('1');
+    expect(parsed.searchParams.get('__maretrix_media_retry')).toBe('1');
     expect(parsed.searchParams.get('width')).toBe('96');
     expect(parsed.pathname).toBe('/_matrix/client/v1/media/thumbnail/example.com/abc123');
   });
@@ -261,7 +261,7 @@ describe('addMediaRetryRevision', () => {
     hoistedIsTauri.mockReturnValue(false);
     const second = addMediaRetryRevision(addMediaRetryRevision(WEB_URL, 1), 2);
     expect(second).toBe(addMediaRetryRevision(WEB_URL, 2));
-    expect(new URL(second).searchParams.getAll('__sable_media_retry')).toEqual(['2']);
+    expect(new URL(second).searchParams.getAll('__maretrix_media_retry')).toEqual(['2']);
   });
 
   it('leaves non-http(s) sources alone outside Tauri', () => {
@@ -278,13 +278,13 @@ describe('addMediaRetryRevision', () => {
 
 describe('getTauriMediaRetryTarget', () => {
   const WRAPPED =
-    'sable-media://https://matrix.example.com/_matrix/client/v1/media/download/example.com/abc123?__sable_media_cache=3&__sable_media_session=session_abc';
+    'maretrix-media://https://matrix.example.com/_matrix/client/v1/media/download/example.com/abc123?__maretrix_media_cache=3&__maretrix_media_session=session_abc';
   const INNER = 'https://matrix.example.com/_matrix/client/v1/media/download/example.com/abc123';
   const WRAPPED_TARGETS = [
     WRAPPED,
-    `sable-media://localhost/${encodeURIComponent(INNER)}?__sable_media_cache=3&__sable_media_session=session_abc`,
-    `https://sable-media.localhost/${encodeURIComponent(INNER)}?__sable_media_cache=3&__sable_media_session=session_abc`,
-    `http://sable-media.localhost/${encodeURIComponent(INNER)}?__sable_media_cache=3&__sable_media_session=session_abc`,
+    `maretrix-media://localhost/${encodeURIComponent(INNER)}?__maretrix_media_cache=3&__maretrix_media_session=session_abc`,
+    `https://maretrix-media.localhost/${encodeURIComponent(INNER)}?__maretrix_media_cache=3&__maretrix_media_session=session_abc`,
+    `http://maretrix-media.localhost/${encodeURIComponent(INNER)}?__maretrix_media_cache=3&__maretrix_media_session=session_abc`,
   ];
 
   it('returns undefined for the first attempt and outside Tauri', () => {
@@ -298,7 +298,7 @@ describe('getTauriMediaRetryTarget', () => {
     'returns the revised http target for encryption registration: %s',
     (url) => {
       hoistedIsTauri.mockReturnValue(true);
-      expect(getTauriMediaRetryTarget(url, 1)).toBe(`${INNER}#__sable_media_retry=1`);
+      expect(getTauriMediaRetryTarget(url, 1)).toBe(`${INNER}#__maretrix_media_retry=1`);
     }
   );
 });
@@ -308,11 +308,11 @@ describe('prepareLoopbackMedia', () => {
     hoistedIsTauri.mockReturnValue(true);
     hoistedInvoke.mockResolvedValue('http://127.0.0.1:45678/capability');
 
-    await expect(prepareLoopbackMedia('sable-media://localhost/media')).resolves.toBe(
+    await expect(prepareLoopbackMedia('maretrix-media://localhost/media')).resolves.toBe(
       'http://127.0.0.1:45678/capability'
     );
     expect(hoistedInvoke).toHaveBeenCalledWith('prepare_loopback_media', {
-      url: 'sable-media://localhost/media',
+      url: 'maretrix-media://localhost/media',
     });
   });
 
@@ -330,7 +330,7 @@ describe('prepareLoopbackMedia', () => {
     hoistedIsTauri.mockReturnValue(true);
     hoistedInvoke.mockRejectedValue(new Error('loopback media server unavailable'));
 
-    await expect(prepareLoopbackMedia('sable-media://localhost/media')).rejects.toThrow(
+    await expect(prepareLoopbackMedia('maretrix-media://localhost/media')).rejects.toThrow(
       'loopback media server unavailable'
     );
   });
@@ -341,7 +341,7 @@ describe('prepareLoopbackImageSource', () => {
     hoistedIsTauri.mockReturnValue(true);
     hoistedInvoke.mockResolvedValue('http://127.0.0.1:45678/capability');
 
-    await expect(prepareLoopbackImageSource('sable-media://localhost/media')).resolves.toBe(
+    await expect(prepareLoopbackImageSource('maretrix-media://localhost/media')).resolves.toBe(
       'http://127.0.0.1:45678/capability'
     );
   });
@@ -351,8 +351,8 @@ describe('prepareLoopbackImageSource', () => {
     hoistedIsTauri.mockReturnValue(true);
     hoistedInvoke.mockRejectedValue(new Error('loopback media server unavailable'));
 
-    await expect(prepareLoopbackImageSource('sable-media://localhost/media')).resolves.toBe(
-      'sable-media://localhost/media'
+    await expect(prepareLoopbackImageSource('maretrix-media://localhost/media')).resolves.toBe(
+      'maretrix-media://localhost/media'
     );
   });
 });

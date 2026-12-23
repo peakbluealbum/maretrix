@@ -117,7 +117,7 @@ class CommandNodeView extends AtomNodeView {
   }
 }
 
-const BEGIN_COMMAND_DECORATION = 'sableBeginCommand';
+const BEGIN_COMMAND_DECORATION = 'maretrixBeginCommand';
 
 const hasBeginCommandDecoration = (decorations: readonly Decoration[]): boolean =>
   decorations.some((decoration) => decoration.spec[BEGIN_COMMAND_DECORATION] === true);

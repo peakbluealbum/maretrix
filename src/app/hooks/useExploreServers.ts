@@ -21,13 +21,13 @@ const readAddedServers = (content: unknown): string[] => {
 export const useExploreServers = () => {
   const mx = useMatrixClient();
   const [servers, setServers] = useState<string[]>(() =>
-    readAddedServers(mx.getAccountData(CustomAccountDataEvent.SableAddedServers)?.getContent())
+    readAddedServers(mx.getAccountData(CustomAccountDataEvent.MaretrixAddedServers)?.getContent())
   );
 
   useAccountDataCallback(
     mx,
     useCallback((mEvent) => {
-      if (mEvent.getType() !== (CustomAccountDataEvent.SableAddedServers as string)) return;
+      if (mEvent.getType() !== (CustomAccountDataEvent.MaretrixAddedServers as string)) return;
       setServers(readAddedServers(mEvent.getContent()));
     }, [])
   );
@@ -38,12 +38,12 @@ export const useExploreServers = () => {
       if (!isServerName(normalized)) return false;
 
       const current = readAddedServers(
-        mx.getAccountData(CustomAccountDataEvent.SableAddedServers)?.getContent()
+        mx.getAccountData(CustomAccountDataEvent.MaretrixAddedServers)?.getContent()
       );
       if (hasServer(current, normalized)) return true;
 
       const next: AddedServersContent = { servers: [...current, normalized] };
-      await mx.setAccountData(CustomAccountDataEvent.SableAddedServers, next);
+      await mx.setAccountData(CustomAccountDataEvent.MaretrixAddedServers, next);
       setServers(next.servers);
       return true;
     },
@@ -53,13 +53,13 @@ export const useExploreServers = () => {
   const removeServer = useCallback(
     async (server: string): Promise<boolean> => {
       const current = readAddedServers(
-        mx.getAccountData(CustomAccountDataEvent.SableAddedServers)?.getContent()
+        mx.getAccountData(CustomAccountDataEvent.MaretrixAddedServers)?.getContent()
       );
       const nextServers = current.filter((entry) => serverKey(entry) !== serverKey(server));
       if (nextServers.length === current.length) return false;
 
       const next: AddedServersContent = { servers: nextServers };
-      await mx.setAccountData(CustomAccountDataEvent.SableAddedServers, next);
+      await mx.setAccountData(CustomAccountDataEvent.MaretrixAddedServers, next);
       setServers(next.servers);
       return true;
     },

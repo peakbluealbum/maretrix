@@ -14,7 +14,7 @@ vi.mock('@tauri-apps/api/event', () => tauriEvent);
 vi.mock('$generated/tauri/commands', () => commands);
 vi.mock('./useRenderableMediaUrl', () => mediaUrl);
 
-const REBOUND = 'sable-media://loopback-rebound';
+const REBOUND = 'maretrix-media://loopback-rebound';
 const RESUMED = 'tauri://resumed';
 
 const fire = (event: string) => {

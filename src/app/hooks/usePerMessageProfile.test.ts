@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { MatrixClient } from '$types/matrix-sdk';
 import {
-  MATRIX_SABLE_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME,
+  MATRIX_MARETRIX_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME,
   MATRIX_UNSTABLE_MSC4461_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME,
   MATRIX_UNSTABLE_MSC4461_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME_V2,
 } from '$unstable/prefixes';
@@ -79,10 +79,10 @@ describe('profile persistence', () => {
   it('migrates legacy profile records into the MSC4461 catalog', async () => {
     const { accountData, mx } = createMatrixClient();
     accountData.delete(MATRIX_UNSTABLE_MSC4461_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME);
-    accountData.set(`${MATRIX_SABLE_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.index`, {
+    accountData.set(`${MATRIX_MARETRIX_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.index`, {
       profileIds: ['legacy'],
     });
-    accountData.set(`${MATRIX_SABLE_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.legacy`, {
+    accountData.set(`${MATRIX_MARETRIX_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.legacy`, {
       id: 'legacy',
       name: 'Legacy',
       avatarUrl: 'mxc://example.org/avatar',
@@ -97,10 +97,10 @@ describe('profile persistence', () => {
       },
     ]);
     expect(
-      accountData.get(`${MATRIX_SABLE_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.index`)
+      accountData.get(`${MATRIX_MARETRIX_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.index`)
     ).toBeUndefined();
     expect(
-      accountData.get(`${MATRIX_SABLE_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.legacy`)
+      accountData.get(`${MATRIX_MARETRIX_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.legacy`)
     ).toBeUndefined();
   });
 
@@ -142,13 +142,13 @@ describe('profile persistence', () => {
   it('cleans up an empty legacy index', async () => {
     const { accountData, mx } = createMatrixClient();
     accountData.delete(MATRIX_UNSTABLE_MSC4461_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME);
-    accountData.set(`${MATRIX_SABLE_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.index`, {
+    accountData.set(`${MATRIX_MARETRIX_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.index`, {
       profileIds: [],
     });
 
     await expect(getAllPerMessageProfiles(mx)).resolves.toEqual([]);
     expect(
-      accountData.get(`${MATRIX_SABLE_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.index`)
+      accountData.get(`${MATRIX_MARETRIX_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.index`)
     ).toBeUndefined();
     expect(
       accountData.get(MATRIX_UNSTABLE_MSC4461_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME)
@@ -169,14 +169,14 @@ describe('profile persistence', () => {
   it('filters malformed catalog v2 profile entries', async () => {
     const { accountData, mx } = createMatrixClient();
     accountData.delete(MATRIX_UNSTABLE_MSC4461_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME);
-    accountData.set(`${MATRIX_SABLE_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.index`, {
+    accountData.set(`${MATRIX_MARETRIX_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.index`, {
       profileIds: ['valid', 'invalid', 1],
     });
-    accountData.set(`${MATRIX_SABLE_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.valid`, {
+    accountData.set(`${MATRIX_MARETRIX_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.valid`, {
       id: 'valid',
       name: 'Valid',
     });
-    accountData.set(`${MATRIX_SABLE_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.invalid`, {
+    accountData.set(`${MATRIX_MARETRIX_UNSTABLE_ACCOUNT_PER_MESSAGE_PROFILES_PROPERTY_NAME}.invalid`, {
       id: 'invalid',
     });
     await expect(getAllPerMessageProfiles(mx)).resolves.toEqual([

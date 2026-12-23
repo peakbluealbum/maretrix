@@ -23,8 +23,8 @@ describe('resolveCallToneSources', () => {
 
   it('resolves built-in tones without loading custom storage', async () => {
     const resolved = await resolveCallToneSources({
-      callRingtoneId: 'sable-default',
-      callRingbackTone: 'sable-default',
+      callRingtoneId: 'maretrix-default',
+      callRingbackTone: 'maretrix-default',
     });
 
     expect(resolved.incomingUrl).toBeTruthy();

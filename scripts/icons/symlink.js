@@ -9,8 +9,8 @@ import process from 'node:process';
 import { createTextHelpers } from '../utils/console-style.js';
 
 const ROOT = process.cwd();
-const launcherIconDirectory = process.env.SABLE_LAUNCHER_ICON
-  ? path.join(ROOT, 'src-tauri', 'icons', 'generated', process.env.SABLE_LAUNCHER_ICON)
+const launcherIconDirectory = process.env.MARETRIX_LAUNCHER_ICON
+  ? path.join(ROOT, 'src-tauri', 'icons', 'generated', process.env.MARETRIX_LAUNCHER_ICON)
   : path.join(ROOT, 'src-tauri', 'icons');
 const appIconsPath = path.join(ROOT, 'src-tauri', 'app-icons.json');
 const appIcons = fs.existsSync(appIconsPath)

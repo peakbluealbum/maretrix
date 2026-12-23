@@ -1,10 +1,10 @@
-const DB_NAME = 'sable-theme-cache';
+const DB_NAME = 'maretrix-theme-cache';
 import { fetch } from '$utils/fetch';
 
 import { hasLegacyThemeNamespace, migrateThemeCssNamespace } from './themeCssNamespace';
 const DB_VERSION = 1;
 const STORE = 'themes';
-const UPDATE_CHANNEL = 'sable-theme-cache-updates';
+const UPDATE_CHANNEL = 'maretrix-theme-cache-updates';
 
 type CachedThemeEntry = {
   url: string;

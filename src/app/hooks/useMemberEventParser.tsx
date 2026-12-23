@@ -17,7 +17,7 @@ import {
 import { getMxIdLocalPart } from '$utils/matrix';
 import { isMembershipChanged } from '$utils/room/relations';
 import { useOpenUserRoomProfile } from '$state/hooks/userRoomProfile';
-import { useSableCosmetics } from './useSableCosmetics';
+import { useMaretrixCosmetics } from './useMaretrixCosmetics';
 import { useMatrixClient } from './useMatrixClient';
 import { KnownMembership } from '$types/matrix-sdk';
 import type { CustomRoomMemberEventContent } from '$unstable/CustomRoomMemberEventContent';
@@ -32,7 +32,7 @@ type DecoratedUserProps = {
 function DecoratedUser({ roomId, userId, userName }: DecoratedUserProps) {
   const mx = useMatrixClient();
   const room = mx.getRoom(roomId);
-  const { color, font } = useSableCosmetics(userId, room ?? ({} as Room));
+  const { color, font } = useMaretrixCosmetics(userId, room ?? ({} as Room));
 
   const openUserRoomProfile = useOpenUserRoomProfile();
   const handleUserClick: MouseEventHandler = useCallback(

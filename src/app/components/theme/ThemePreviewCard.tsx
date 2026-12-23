@@ -67,7 +67,7 @@ export function ThemePreviewCard({
 }: ThemePreviewCardProps) {
   const [copied, setCopied] = useTimeoutToggle();
 
-  const scopeClass = useMemo(() => `sable-theme-preview--${safeSlug(scopeSlug)}`, [scopeSlug]);
+  const scopeClass = useMemo(() => `maretrix-theme-preview--${safeSlug(scopeSlug)}`, [scopeSlug]);
 
   const styleBlock = useMemo(() => {
     const vars = extractSafePreviewCustomProperties(previewCssText);
