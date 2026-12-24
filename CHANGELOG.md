@@ -16,10 +16,15 @@ composer and welcome screen, and everything that still said Sable now says Maret
 
 **Themes**
 
-- **Scarlet Register and Scarlet Register Light are the new defaults.** Dark is Neon Grid with the
-  red field traded for deep blue and scarlet kept as the signal, with a scarlet glow on hovered room
-  rows and message bubbles. Light is the same UI in a blue-paper palette — same components, same
-  grid, same signal color — so switching with the system theme changes the palette, not the design.
+- **New default themes: Scarlet Register (dark) and Scarlet Register Light (light).** A full interface
+  redesign rather than a color swap: a deep blue-black field with a fine blueprint grid and a soft
+  ambient glow; square-cornered panels, chamfered (cut-corner) message bubbles with hairline rules and
+  a blue edge filament; a scarlet accent kept for unread counts, selections, primary actions and
+  focus; two type faces (a geometric display face for room names, headers and buttons, a monospace
+  face for timestamps, counts, labels and code) while message text stays on the regular body face;
+  and a scarlet glow on hovered room rows and message bubbles. Light is the same interface on bright
+  blue paper — same components, same grid — so switching with the system theme changes the colors,
+  not the layout.
 - **The classic Scarlet pair stays.** Scarlet (classic) and Scarlet (classic) Light remain in the
   picker with their 1.1.1 colors; fresh installs get the register pair and stored choices are kept.
 - **Midnight and White join the lineup** — neutral dark and light built-ins with the scarlet accent
