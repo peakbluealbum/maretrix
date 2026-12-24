@@ -8,7 +8,7 @@ starts only when the current one is done or clearly trending to done.
 | 1.0.0 | main (tag) | — | 1.0.0 (4 of 6 — no Arch package yet) | shipped | fork baseline |
 | 1.1.0 | main (tag) | — | all six at 1.1.0 | shipped | native clients, Linux installable |
 | 1.1.1 | main (tag `v1.1.1`) | — | all six at 1.1.1 | shipped 2026-11-30 | iOS WebKit timeline, native SSO, remaining pronoun controls, Windows icon and Android artifact naming; device pass passed on 66897d6; supported until 1.2.0 ships |
-| 1.2.0 | `main` (opened 2026-12-19) | `~/maretrix-1.2.0` | — | in progress — **freeze 2026-12-31**, ship early Jan | quality-of-life release: new default settings, Scarlet Register theme pair (proofs 01+03), splash rotation, persistent composer picker, About attribution, text changelog at home, version-only label, Android attach fix; scope in `~/maretrix-workspace/docs/PLAN-1.2.0.md`; tasks in `~/maretrix-workspace/TASKS/1.2.0/` |
+| 1.2.0 | `main` (opened 2026-12-19) | `~/maretrix-1.2.0` | all six at 1.2.0 (bump `3028e4a`) | feature-complete — **freeze 2026-12-31**, ship early Jan | quality-of-life release: Scarlet Register theme pair (06 dark + 07 hover-glow, 06 light), Midnight/White neutrals, classic pair kept, Sable catalog dropped, new defaults, splash rotation, persistent composer picker, About attribution, text changelog at home, version-only label, de-Sable namespaces (`lol.maretrix.*`, `--mrx-*`); 15/16 tasks done, 09 Android attach waits on a device log; scope in `~/maretrix-workspace/docs/PLAN-1.2.0.md`; tasks in `~/maretrix-workspace/TASKS/1.2.0/` |
 | 1.3.0 | — (not opened) | — | — | planned | feature release after 1.2.0: maretrix-engine, Music Presence v1; `~/maretrix-workspace/docs/PLAN-1.3.0.md` |
 
 ## Rules
@@ -51,5 +51,6 @@ starts only when the current one is done or clearly trending to done.
   iteration log, not the release history. Its checkout `~/maretrix` is parked and dirty (202 deleted
   `src-tauri/gen/android` files, untracked `docs/design/`) — do not commit there, and do not read it as
   a line.
-- Checkouts today: `~/maretrix-1.1.1` holds `main`; there is no `~/maretrix-1.2.0` yet. Creating one
-  requires freeing `main` from `~/maretrix-1.1.1` first.
+- Checkouts today: `~/maretrix-1.2.0` holds `main` (the 1.2.0 line, opened 2026-12-19);
+  `~/maretrix-1.1.1` is on `release/1.1.1` (archaeology); `~/maretrix` is parked on the evidence branch
+  and dirty. Task worktrees `~/maretrix-1.2.0-t*` exist for merged tasks and can be pruned.

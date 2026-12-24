@@ -5,7 +5,61 @@ This fork versions independently of upstream, starting at 1.0.0. Upstream's own 
 
 ## Unreleased
 
-1.2.0 is in progress (freeze 2026-12-31). Its section is written at the cut.
+Nothing yet.
+
+## 1.2.0
+
+The release where Maretrix stops being a reskin: a new default theme pair, new defaults, a friendlier
+composer and welcome screen, and everything that still said Sable now says Maretrix.
+
+### Themes
+
+- **Scarlet Register and Scarlet Register Light are the new defaults.** Dark is Neon Grid with the
+  red field traded for deep blue and scarlet kept as the signal, with a scarlet glow on hovered room
+  rows and message bubbles. Light is the same UI in a blue-paper palette — same components, same
+  grid, same signal colour — so switching with the system theme changes the palette, not the design.
+- **The classic Scarlet pair stays.** Scarlet (classic) and Scarlet (classic) Light remain in the
+  picker with their 1.1.1 colours; fresh installs get the register pair and stored choices are kept.
+- **Midnight and White join the lineup** — neutral dark and light built-ins with the scarlet accent
+  and glow, no blue tint.
+- **The Sable community theme catalog is gone.** The six built-ins and local theme-file import are
+  the whole theme system; nothing fetches a Sable URL on startup.
+- **Theme files speak Maretrix.** Custom themes use `@mrx-theme` / `@mrx-tweak` and `--mrx-*`
+  variables; saved themes are migrated on first start and old Sable-format files still import.
+- Syne and IBM Plex Mono are bundled with the app — no font hotlinks.
+- The code-block theme that was labelled "Scarlet" is now labelled Dracula (it always was).
+
+### Defaults
+
+- Server-side embeds in encrypted rooms: on. Twitter emoji: off. System notifications: on. In-app
+  notification sound: off. Clear notifications when read elsewhere: on.
+- "Allow Whimsy" is now "Extra Effects" — "Disable to keep the interface from horsing around".
+
+### Home and About
+
+- **The empty state shows the release notes.** A collapsed "Release notes — v1.2.0" block sits under
+  the logo; expanding shows the latest CHANGELOG section.
+- The welcome subtitle and About now read "An uncucked Matrix client", with the new About copy and
+  Sable credited above Cinny.
+- Release builds show `v1.2.0` only — no `-dev`, no commit hash.
+
+### Composer
+
+- **The emoji, GIF and sticker picker stays open after a pick.** Emoji insert into the message, GIFs
+  still send immediately, and the board closes only when you close it; reopening starts with an empty
+  search.
+
+### Splash
+
+- The loading screen rotates through a new set of lines instead of "Petting …"; the animal easter
+  egg is gone.
+
+### Under the hood
+
+- Everything that still carried the Sable name now says Maretrix: the `maretrix-media:` and
+  `maretrix-tiles:` schemes, `maretrix.log`, notification action ids, storage keys, event-id
+  prefixes, and the wire namespace (`moe.sable.*` → `lol.maretrix.*`, with a one-time migration of
+  account data; the old read goes away in 1.3.0).
 
 ## 1.1.1
 
