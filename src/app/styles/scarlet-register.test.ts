@@ -166,3 +166,55 @@ describe('Scarlet Register pass 4a (task 25)', () => {
     );
   });
 });
+
+describe('Scarlet Register sidebar sizes (1.2.0-26, proof 06)', () => {
+  it('sets the rail to 56px with 38px tiles and the room list to 300px', () => {
+    expect(cssNoComments).toMatch(
+      /\[class\*='Sidebar_Sidebar__'\][^{]*\{[^}]*width:\s*56px/
+    );
+    expect(cssNoComments).toMatch(
+      /\[class\*='Sidebar_Sidebar__'\] \[class\*='Sidebar_SidebarAvatar_size_'\]/
+    );
+    expect(cssNoComments).toMatch(
+      /\[class\*='Sidebar_SidebarAvatar_size_'\][^{]*\{[^}]*width:\s*38px[^}]*height:\s*38px/
+    );
+    expect(cssNoComments).toMatch(
+      /div:has\(> \[class\*='style_PageNav_size_'\]\)[^{]*\{[^}]*width:\s*300px !important/
+    );
+    expect(cssNoComments).toMatch(
+      /\[class\*='UserQuickTools_UserQuickTools__'\][^{]*\{[^}]*width:\s*calc\(100% \+ 56px\) !important/
+    );
+  });
+
+  it('sets the room row to the proof 58px / 0 10px 0 12px and the 1.65rem index cell', () => {
+    expect(cssNoComments).toMatch(/\[data-part='room'\][^{]*\{[^}]*height:\s*58px/);
+    expect(cssNoComments).toMatch(/\[data-part='room'\][^{]*\{[^}]*padding:\s*0 10px 0 12px/);
+    expect(cssNoComments).toMatch(
+      /\[data-part='room-name'\]::before[^{]*\{[^}]*width:\s*1\.65rem[^}]*font-size:\s*0\.62rem/
+    );
+    expect(cssNoComments).toMatch(
+      /\[data-part='room'\] \[class\*='styles_NavItemContent__'\][^{]*\{[^}]*padding-left:\s*0/
+    );
+  });
+
+  it('matches the proof strip and section-header typography', () => {
+    expect(cssNoComments).toMatch(
+      /\[class\*='style_PageNavHeader__'\][^{]*\{[^}]*min-height:\s*34px[^}]*padding:\s*0 12px/
+    );
+    expect(cssNoComments).toMatch(
+      /\[class\*='style_PageNavHeader__'\] p[^{]*\{[^}]*font-weight:\s*800[^}]*font-size:\s*0\.82rem[^}]*letter-spacing:\s*0\.05em/
+    );
+    expect(cssNoComments).toMatch(
+      /\[class\*='styles_NavCategoryHeader'\][^{]*\{[^}]*padding:\s*8px 13px 6px/
+    );
+  });
+
+  it('styles the always-on CALL / PINNED empty states and the panel title block', () => {
+    expect(cssNoComments).toMatch(/\[data-part='pin-empty'\]/);
+    expect(cssNoComments).toMatch(/\[data-part='call-empty'\]/);
+    expect(cssNoComments).toMatch(
+      /\[data-part='titleblock'\][^{]*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/
+    );
+    expect(cssNoComments).toMatch(/\[data-part='titleblock-cell'\][^{]*\{[^}]*padding:\s*8px 10px 9px/);
+  });
+});

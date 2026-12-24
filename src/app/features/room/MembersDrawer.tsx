@@ -66,6 +66,7 @@ import { ContainerColor } from '$styles/ContainerColor.css';
 import { useFlattenPowerTagMembers, useGetMemberPowerTag } from '$hooks/useMemberPowerTag';
 import { useRoomCreators } from '$hooks/useRoomCreators';
 import { useMaretrixCosmetics } from '$hooks/useMaretrixCosmetics';
+import { useActiveTheme, useThemeNames } from '$hooks/useTheme';
 import { formatCompactNumber } from '$utils/formatCompactNumber';
 import * as css from './MembersDrawer.css';
 import { SidebarResizer } from '$pages/client/sidebar/SidebarResizer';
@@ -112,8 +113,10 @@ function ChannelInfoBlock({ room }: { room: Room }) {
   );
 }
 
-/** Proof .ng-pins: the room's pinned messages, newest last, capped at three snippets. */
-function PinnedBlock({ room }: { room: Room }) {
+/** Proof .ng-pins: the room's pinned messages, newest last, capped at three snippets.
+ *  Task 26: the PINNED section is always present — strip + count + an empty state when the room
+ *  has no pins (proof order: CHANNEL, MEMBERS, CALL, PINNED). */
+export function PinnedBlock({ room }: { room: Room }) {
   const pinnedIds = useRoomPinnedEvents(room);
   const pins = pinnedIds
     .map((eventId) => room.findEventById(eventId))
@@ -131,8 +134,6 @@ function PinnedBlock({ room }: { room: Room }) {
     .filter((pin) => pin.body.length > 0)
     .slice(0, 3);
 
-  if (pins.length === 0) return null;
-
   return (
     <>
       <Box data-part="strip" className={css.SideBlockStrip} direction="Column">
@@ -142,31 +143,40 @@ function PinnedBlock({ room }: { room: Room }) {
           <span data-part="count">{pins.length}</span>
         </Box>
       </Box>
-      <Box data-part="pins" direction="Column" gap="100" className={css.SideBlock}>
-        {pins.map((pin) => (
-          <Box data-part="pin" key={pin.eventId} direction="Column" gap="100">
-            <b data-part="pin-meta">
-              {pin.sender} ·{' '}
-              {new Date(pin.ts).toLocaleTimeString([], {
-                hour: '2-digit',
-                minute: '2-digit',
-                hour12: false,
-              })}
-            </b>
-            <p data-part="pin-body">{pin.body}</p>
-          </Box>
-        ))}
+      <Box
+        data-part="pins"
+        data-empty={pins.length === 0 ? 'true' : undefined}
+        direction="Column"
+        gap="100"
+        className={css.SideBlock}
+      >
+        {pins.length === 0 ? (
+          <p data-part="pin-empty">No pinned messages</p>
+        ) : (
+          pins.map((pin) => (
+            <Box data-part="pin" key={pin.eventId} direction="Column" gap="100">
+              <b data-part="pin-meta">
+                {pin.sender} ·{' '}
+                {new Date(pin.ts).toLocaleTimeString([], {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  hour12: false,
+                })}
+              </b>
+              <p data-part="pin-body">{pin.body}</p>
+            </Box>
+          ))
+        )}
       </Box>
     </>
   );
 }
 
-/** Proof .ng-call: shown only while the room has live call memberships. */
-function CallBlock({ room }: { room: Room }) {
+/** Proof .ng-call: the CALL section is always present (task 26) — strip + count + empty state
+ *  when no call is live, the count row when members are in the call. */
+export function CallBlock({ room }: { room: Room }) {
   const callSession = useCallSession(room);
   const callMembers = useCallMembers(room, callSession);
-
-  if (callMembers.length === 0) return null;
 
   return (
     <>
@@ -177,10 +187,41 @@ function CallBlock({ room }: { room: Room }) {
           <span data-part="count">{callMembers.length}</span>
         </Box>
       </Box>
-      <Box data-part="call" direction="Column" gap="100" className={css.SideBlock}>
-        <p data-part="call-status">{`${callMembers.length} in call`}</p>
+      <Box
+        data-part="call"
+        data-empty={callMembers.length === 0 ? 'true' : undefined}
+        direction="Column"
+        gap="100"
+        className={css.SideBlock}
+      >
+        {callMembers.length === 0 ? (
+          <p data-part="call-empty">No active call</p>
+        ) : (
+          <p data-part="call-status">{`${callMembers.length} in call`}</p>
+        )}
       </Box>
     </>
+  );
+}
+
+/** Proof .ng-titleblock: the panel footer spec block. Build = app version, Theme = active theme
+ *  name. (The proof's SDK cell has no public version export in matrix-js-sdk, so it is not filled.) */
+export function PanelTitleBlock() {
+  const theme = useActiveTheme();
+  const themeNames = useThemeNames();
+  const themeName = theme.remoteFullUrl ? 'Custom' : (themeNames[theme.id] ?? theme.id);
+
+  return (
+    <Box data-part="titleblock">
+      <div data-part="titleblock-cell">
+        <span>Build</span>
+        <b>{`v${APP_VERSION}`}</b>
+      </div>
+      <div data-part="titleblock-cell">
+        <span>Theme</span>
+        <b>{themeName}</b>
+      </div>
+    </Box>
   );
 }
 function MemberDrawerHeader({ room, hideText }: MemberDrawerHeaderProps) {
@@ -475,8 +516,6 @@ export function MembersDrawer({ room, members }: MembersDrawerProps) {
           <Box className={css.MemberDrawerContent} direction="Column" gap="200">
             {!hideText && (
               <>
-                <CallBlock room={room} />
-                <PinnedBlock room={room} />
                 <Box
                   ref={scrollTopAnchorRef}
                   className={css.DrawerGroup}
@@ -653,9 +692,17 @@ export function MembersDrawer({ room, members }: MembersDrawerProps) {
                 <Spinner />
               </Box>
             )}
+
+            {!hideText && (
+              <>
+                <CallBlock room={room} />
+                <PinnedBlock room={room} />
+              </>
+            )}
           </Box>
         </Scroll>
       </Box>
+      {!hideText && !isMobile && <PanelTitleBlock />}
     </Box>
   );
 }
