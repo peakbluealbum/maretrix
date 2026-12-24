@@ -181,3 +181,58 @@ describe('neutral built-in themes (themes.css)', () => {
     }
   });
 });
+
+const REGISTER = [
+  { name: 'scarlet-register-dark', classic: 'dark-theme' },
+  { name: 'scarlet-register-light', classic: 'light-theme' },
+] as const;
+
+describe('Scarlet Register default themes (themes.css)', () => {
+  it('defines the same 69 tokens as their classic blocks (none missing, none invented)', () => {
+    for (const { name, classic } of REGISTER) {
+      const register = block(name);
+      const classicBlock = block(classic);
+      expect(Object.keys(register)).toHaveLength(69);
+      expect(new Set(Object.keys(register))).toEqual(new Set(Object.keys(classicBlock)));
+    }
+  });
+
+  it('keeps every text pair at 4.5:1 or better', () => {
+    const failures: string[] = [];
+    for (const { name } of REGISTER) {
+      const register = block(name);
+      const pairs: Array<[string, string]> = [
+        ...TEXT_PAIRS,
+        ...ACCENT_TEXT_PAIRS,
+        ['--mrx-primary-main', '--mrx-surface-container'],
+        ['--mrx-success-main', '--mrx-bg-container'],
+        ['--mrx-warn-main', '--mrx-bg-container'],
+        ['--mrx-crit-main', '--mrx-bg-container'],
+      ];
+      for (const [fg, bg] of pairs) {
+        const ratio = contrast(token(register, fg), token(register, bg));
+        if (ratio < 4.5) failures.push(`${name} ${fg} on ${bg}: ${ratio.toFixed(2)}:1`);
+      }
+    }
+    expect(failures).toEqual([]);
+  });
+
+  it('holds the owner-approved contrast floors (dark text 5.12, light text 4.58 — report rounds to 2dp)', () => {
+    const dark = block('scarlet-register-dark');
+    const light = block('scarlet-register-light');
+    expect(contrast(token(dark, '--mrx-primary-main'), token(dark, '--mrx-surface-container')))
+      .toBeGreaterThanOrEqual(5.11);
+    expect(contrast(token(light, '--mrx-success-main'), token(light, '--mrx-bg-container')))
+      .toBeGreaterThanOrEqual(4.57);
+  });
+
+  it('leaves the classic blocks byte-identical to the 1.1.1 tokens', () => {
+    // The classic pair is what Scarlet (classic) renders; these are the 1.1.1 values.
+    expect(token(block('dark-theme'), '--mrx-bg-container')).toBe('#0d1526');
+    expect(token(block('dark-theme'), '--mrx-primary-main')).toBe('#ef4056');
+    expect(token(block('dark-theme'), '--mrx-primary-on-main')).toBe('#ffffff');
+    expect(token(block('light-theme'), '--mrx-bg-container')).toBe('#eef1f6');
+    expect(token(block('light-theme'), '--mrx-primary-main')).toBe('#c8102e');
+    expect(token(block('light-theme'), '--mrx-primary-on-main')).toBe('#ffffff');
+  });
+});

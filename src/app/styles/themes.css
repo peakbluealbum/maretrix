@@ -389,3 +389,197 @@
   --mrx-shadow: rgba(0, 0, 0, 0.12);
   --mrx-overlay: rgba(20, 20, 20, 0.45);
 }
+
+/* --- Scarlet Register (dark) — the 1.2.0 default, owner-approved 2026-12-23. Source proof:
+   docs/design/proofs/07-scarlet-register-dark-hoverglow.css (token block identical to 06 dark),
+   derived from 01 Neon Grid per the owner direction of 2026-12-19 (less red, more deep blue).
+   Recipe: 01's structure with the neutrals moved to deep-blue near-black — recess #040912, field
+   #070d1a, panel #0c172a, raised #12213a, hairline #1e3558; the ambient light (grid, bloom,
+   filament) blue #6b9bff / #2f5fd0; scarlet kept only as the signal (#ff3a58 mark and fill, ink
+   label #08030a at 5.84:1). Applied alongside .dark-theme (which stays the classic tokens); same
+   specificity, source order makes this block win. Contrast gate: text floor 5.12:1, boundary
+   4.30:1 (EVIDENCE/1.2.0/05-theme). --- */
+.scarlet-register-dark {
+  /* Background */
+  --mrx-bg-container: #070d1a;
+  --mrx-bg-container-hover: #0b1528;
+  --mrx-bg-container-active: #101d35;
+  --mrx-bg-container-line: #1e3558;
+  --mrx-bg-on-container: #e9eef8;
+
+  /* Surface */
+  --mrx-surface-container: #0c172a;
+  --mrx-surface-container-hover: #112039;
+  --mrx-surface-container-active: #162947;
+  --mrx-surface-container-line: #223b62;
+  --mrx-surface-on-container: #e9eef8;
+
+  /* Surface Variant */
+  --mrx-surface-var-container: #040912;
+  --mrx-surface-var-container-hover: #081120;
+  --mrx-surface-var-container-active: #0c172a;
+  --mrx-surface-var-container-line: #17294a;
+  --mrx-surface-var-on-container: #8298be;
+
+  /* Primary */
+  --mrx-primary-main: #ff3a58;
+  --mrx-primary-main-hover: #ff526c;
+  --mrx-primary-main-active: #db324c;
+  --mrx-primary-main-line: #c72d45;
+  --mrx-primary-on-main: #08030a;
+  --mrx-primary-container: #271231;
+  --mrx-primary-container-hover: #31173d;
+  --mrx-primary-container-active: #3b1c49;
+  --mrx-primary-container-line: #5a2d6e;
+  --mrx-primary-on-container: #ff9cb5;
+
+  /* Secondary */
+  --mrx-sec-main: #a9bcdc;
+  --mrx-sec-main-hover: #bfd1f0;
+  --mrx-sec-main-active: #8fa4c4;
+  --mrx-sec-main-line: #7f95bb;
+  --mrx-sec-on-main: #08030a;
+  --mrx-sec-container: #101c33;
+  --mrx-sec-container-hover: #142440;
+  --mrx-sec-container-active: #192c4d;
+  --mrx-sec-container-line: #2b426b;
+  --mrx-sec-on-container: #bcd0ef;
+
+  /* Success */
+  --mrx-success-main: #3fbf7f;
+  --mrx-success-main-hover: #56c78e;
+  --mrx-success-main-active: #36a46d;
+  --mrx-success-main-line: #319563;
+  --mrx-success-on-main: #04140b;
+  --mrx-success-container: #132b21;
+  --mrx-success-container-hover: #18362a;
+  --mrx-success-container-active: #1d4233;
+  --mrx-success-container-line: #25553f;
+  --mrx-success-on-container: #79cfa8;
+
+  /* Warning */
+  --mrx-warn-main: #e0a458;
+  --mrx-warn-main-hover: #e8b273;
+  --mrx-warn-main-active: #c18d4c;
+  --mrx-warn-main-line: #af8045;
+  --mrx-warn-on-main: #2b1a06;
+  --mrx-warn-container: #33200f;
+  --mrx-warn-container-hover: #3f2814;
+  --mrx-warn-container-active: #4b3019;
+  --mrx-warn-container-line: #63401f;
+  --mrx-warn-on-container: #e3bd8e;
+
+  /* Critical */
+  --mrx-crit-main: #ff5470;
+  --mrx-crit-main-hover: #ff6981;
+  --mrx-crit-main-active: #db4860;
+  --mrx-crit-main-line: #c74257;
+  --mrx-crit-on-main: #180408;
+  --mrx-crit-container: #3a1420;
+  --mrx-crit-container-hover: #461927;
+  --mrx-crit-container-active: #521e2e;
+  --mrx-crit-container-line: #6d2639;
+  --mrx-crit-on-container: #f8889e;
+
+  /* Other */
+  --mrx-focus-ring: rgba(255, 58, 88, 0.55);
+  --mrx-shadow: rgba(0, 0, 0, 0.62);
+  --mrx-overlay: rgba(3, 6, 14, 0.82);
+  --mrx-accent-glow: drop-shadow(0 0 1.5px rgba(107, 155, 255, 0.95)) drop-shadow(0 0 8px rgba(74, 125, 255, 0.55));
+}
+
+/* --- Scarlet Register Light — the 1.2.0 default, owner-approved 2026-12-23. Source proof:
+   docs/design/proofs/06-scarlet-register-light.css (round 3: the same document as dark, light
+   palette). Recipe: 06 dark's roles in the light palette — mat #d1ddee, field #e6edf9, panel
+   #f1f6fd, plate #fbfdff, well #dfe9f7, blue hairlines #a7bad8, line-strong #5f76a0; signal
+   register #c8102e / #8f0b1f / #ff3a58 (fill-under-ink only); ink #0b1220 for text. Applied
+   alongside .light-theme (which stays the classic tokens); source order makes this block win.
+   Contrast gate: text floor 4.58:1, boundary 3.89:1 (EVIDENCE/1.2.0/05-theme). --- */
+.scarlet-register-light {
+  /* Background */
+  --mrx-bg-container: #e6edf9;
+  --mrx-bg-container-hover: #dbe6f6;
+  --mrx-bg-container-active: #d2dff2;
+  --mrx-bg-container-line: #a7bad8;
+  --mrx-bg-on-container: #0b1220;
+
+  /* Surface */
+  --mrx-surface-container: #f1f6fd;
+  --mrx-surface-container-hover: #e8effa;
+  --mrx-surface-container-active: #dfe9f7;
+  --mrx-surface-container-line: #a7bad8;
+  --mrx-surface-on-container: #0b1220;
+
+  /* Surface Variant */
+  --mrx-surface-var-container: #fbfdff;
+  --mrx-surface-var-container-hover: #f3f7fd;
+  --mrx-surface-var-container-active: #ebf1fb;
+  --mrx-surface-var-container-line: #b9c9e1;
+  --mrx-surface-var-on-container: #16213a;
+
+  /* Primary */
+  --mrx-primary-main: #c8102e;
+  --mrx-primary-main-hover: #b40e29;
+  --mrx-primary-main-active: #9e0c22;
+  --mrx-primary-main-line: #8f0b1f;
+  --mrx-primary-on-main: #fbfdff;
+  --mrx-primary-container: #f9f4f7;
+  --mrx-primary-container-hover: #f7ecf0;
+  --mrx-primary-container-active: #f6e5ea;
+  --mrx-primary-container-line: #ac6b84;
+  --mrx-primary-on-container: #9b102b;
+
+  /* Secondary */
+  --mrx-sec-main: #55688f;
+  --mrx-sec-main-hover: #4b5d81;
+  --mrx-sec-main-active: #425372;
+  --mrx-sec-main-line: #394865;
+  --mrx-sec-on-main: #fbfdff;
+  --mrx-sec-container: #f4f7fb;
+  --mrx-sec-container-hover: #eff3f7;
+  --mrx-sec-container-active: #eaeef4;
+  --mrx-sec-container-line: #7e8eab;
+  --mrx-sec-on-container: #435374;
+
+  /* Success */
+  --mrx-success-main: #0b7a4b;
+  --mrx-success-main-hover: #0a6d43;
+  --mrx-success-main-active: #09603b;
+  --mrx-success-main-line: #085433;
+  --mrx-success-on-main: #fbfdff;
+  --mrx-success-container: #f1f8f8;
+  --mrx-success-container-hover: #eaf4f2;
+  --mrx-success-container-active: #e3f0ed;
+  --mrx-success-container-line: #61958f;
+  --mrx-success-on-container: #0b6141;
+
+  /* Warning */
+  --mrx-warn-main: #99580f;
+  --mrx-warn-main-hover: #8b500d;
+  --mrx-warn-main-active: #7f490c;
+  --mrx-warn-main-line: #77430b;
+  --mrx-warn-on-main: #fbfdff;
+  --mrx-warn-container: #f7f6f5;
+  --mrx-warn-container-hover: #f4f1ee;
+  --mrx-warn-container-active: #f1ede7;
+  --mrx-warn-container-line: #9a8777;
+  --mrx-warn-on-container: #774713;
+
+  /* Critical */
+  --mrx-crit-main: #c62259;
+  --mrx-crit-main-hover: #b31f51;
+  --mrx-crit-main-active: #a51c4b;
+  --mrx-crit-main-line: #961840;
+  --mrx-crit-on-main: #fbfdff;
+  --mrx-crit-container: #f9f4f8;
+  --mrx-crit-container-hover: #f7eef3;
+  --mrx-crit-container-active: #f6e7ee;
+  --mrx-crit-container-line: #ac7295;
+  --mrx-crit-on-container: #991e4b;
+
+  /* Other */
+  --mrx-focus-ring: rgba(200, 16, 46, 0.55);
+  --mrx-shadow: rgba(11, 18, 32, 0.16);
+  --mrx-overlay: rgba(11, 18, 32, 0.44);
+  --mrx-accent-glow: drop-shadow(0 0 1px rgba(47, 75, 134, 0.28));
+}

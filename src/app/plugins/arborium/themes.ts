@@ -20,7 +20,7 @@ const ARBORIUM_THEME_DEFINITIONS = [
   { id: 'github-dark', label: 'GitHub Dark', kind: 'dark' },
   { id: 'one-dark', label: 'One Dark', kind: 'dark' },
   { id: 'nord', label: 'Nord', kind: 'dark' },
-  { id: 'dracula', label: 'Scarlet', kind: 'dark' },
+  { id: 'dracula', label: 'Dracula', kind: 'dark' },
   { id: 'tokyo-night', label: 'Tokyo Night', kind: 'dark' },
   { id: 'catppuccin-mocha', label: 'Catppuccin Mocha', kind: 'dark' },
   { id: 'catppuccin-macchiato', label: 'Catppuccin Macchiato', kind: 'dark' },
