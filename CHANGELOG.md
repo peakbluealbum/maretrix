@@ -12,30 +12,31 @@ Nothing yet.
 The release where Maretrix stops being a reskin: a new default theme pair, new defaults, a friendlier
 composer and welcome screen, and everything that still said Sable now says Maretrix.
 
-### Themes
+### Features
+
+**Themes**
 
 - **Scarlet Register and Scarlet Register Light are the new defaults.** Dark is Neon Grid with the
   red field traded for deep blue and scarlet kept as the signal, with a scarlet glow on hovered room
   rows and message bubbles. Light is the same UI in a blue-paper palette — same components, same
-  grid, same signal colour — so switching with the system theme changes the palette, not the design.
+  grid, same signal color — so switching with the system theme changes the palette, not the design.
 - **The classic Scarlet pair stays.** Scarlet (classic) and Scarlet (classic) Light remain in the
-  picker with their 1.1.1 colours; fresh installs get the register pair and stored choices are kept.
+  picker with their 1.1.1 colors; fresh installs get the register pair and stored choices are kept.
 - **Midnight and White join the lineup** — neutral dark and light built-ins with the scarlet accent
   and glow, no blue tint.
-- **The Sable community theme catalog is gone.** The six built-ins and local theme-file import are
-  the whole theme system; nothing fetches a Sable URL on startup.
+- **The Sable community theme catalog is gone.** The built-ins and local theme-file import are the
+  whole theme system; nothing fetches a Sable URL on startup.
 - **Theme files speak Maretrix.** Custom themes use `@mrx-theme` / `@mrx-tweak` and `--mrx-*`
-  variables; saved themes are migrated on first start and old Sable-format files still import.
+  variables; old Sable-format theme files still import.
 - Syne and IBM Plex Mono are bundled with the app — no font hotlinks.
-- The code-block theme that was labelled "Scarlet" is now labelled Dracula (it always was).
 
-### Defaults
+**Defaults**
 
 - Server-side embeds in encrypted rooms: on. Twitter emoji: off. System notifications: on. In-app
   notification sound: off. Clear notifications when read elsewhere: on.
 - "Allow Whimsy" is now "Extra Effects" — "Disable to keep the interface from horsing around".
 
-### Home and About
+**Home, About, version**
 
 - **The empty state shows the release notes.** A collapsed "Release notes — v1.2.0" block sits under
   the logo; expanding shows the latest CHANGELOG section.
@@ -43,23 +44,38 @@ composer and welcome screen, and everything that still said Sable now says Maret
   Sable credited above Cinny.
 - Release builds show `v1.2.0` only — no `-dev`, no commit hash.
 
-### Composer
+**Composer**
 
 - **The emoji, GIF and sticker picker stays open after a pick.** Emoji insert into the message, GIFs
   still send immediately, and the board closes only when you close it; reopening starts with an empty
   search.
 
-### Splash
+**Splash**
 
 - The loading screen rotates through a new set of lines instead of "Petting …"; the animal easter
   egg is gone.
 
-### Under the hood
+**Under the hood**
 
 - Everything that still carried the Sable name now says Maretrix: the `maretrix-media:` and
-  `maretrix-tiles:` schemes, `maretrix.log`, notification action ids, storage keys, event-id
-  prefixes, and the wire namespace (`moe.sable.*` → `lol.maretrix.*`, with a one-time migration of
-  account data; the old read goes away in 1.3.0).
+  `maretrix-tiles:` schemes, `maretrix.log`, notification action ids, storage keys, and event-id
+  prefixes.
+
+### Migration notice
+
+- **Account data moves to `lol.maretrix.*`.** On first start, 1.2.0 copies the old `moe.sable.*`
+  account data (settings, nicknames, pins, GIFs, dismissed invites, added servers, profile colors) to
+  the new keys and writes only the new keys from then on. Room-level cosmetics still read the old
+  state event as a fallback; 1.3.0 drops the old read.
+- **Saved custom themes are migrated** — `--sable-*` variables become `--mrx-*` — and old
+  Sable-format theme files still import.
+- **A few stored preferences fall back to their defaults once**: the telemetry consent flag, the
+  chat-widget theme toggle, the call ringtone choice, and the browser caches (their keys were renamed
+  in the de-Sable pass). Everything else you set is kept; the new defaults apply to new installs only.
+
+### Fixes
+
+- The code-block theme that was labeled "Scarlet" is now labeled "Dracula" (it always was).
 
 ## 1.1.1
 
