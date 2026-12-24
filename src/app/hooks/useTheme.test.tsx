@@ -5,6 +5,8 @@ import {
   DarkTheme,
   LightTheme,
   MidnightTheme,
+  ScarletClassicDarkTheme,
+  ScarletClassicLightTheme,
   ThemeKind,
   WhiteTheme,
   useThemeNames,
@@ -28,16 +30,63 @@ describe('neutral built-in themes', () => {
     );
   });
 
-  it('lists the classic pair and the neutral pair in useThemes', () => {
+  it('lists the six built-ins in useThemes', () => {
     const { result } = renderHook(() => useThemes());
-    expect(result.current).toEqual([LightTheme, WhiteTheme, DarkTheme, MidnightTheme]);
+    expect(result.current).toEqual([
+      LightTheme,
+      WhiteTheme,
+      ScarletClassicLightTheme,
+      DarkTheme,
+      MidnightTheme,
+      ScarletClassicDarkTheme,
+    ]);
   });
 
-  it('labels White and Midnight in useThemeNames', () => {
+  it('labels the six built-ins in useThemeNames', () => {
     const { result } = renderHook(() => useThemeNames());
+    expect(result.current[LightTheme.id]).toBe('Scarlet Register Light');
     expect(result.current[WhiteTheme.id]).toBe('White');
+    expect(result.current[ScarletClassicLightTheme.id]).toBe('Scarlet (classic) Light');
+    expect(result.current[DarkTheme.id]).toBe('Scarlet Register');
     expect(result.current[MidnightTheme.id]).toBe('Midnight');
-    expect(result.current[LightTheme.id]).toBe('Light');
-    expect(result.current[DarkTheme.id]).toBe('Dark');
+    expect(result.current[ScarletClassicDarkTheme.id]).toBe('Scarlet (classic)');
+  });
+});
+
+describe('Scarlet Register default pair (1.2.0-05)', () => {
+  it('keeps the default ids and adds the register class to both defaults', () => {
+    expect(LightTheme.id).toBe('light-theme');
+    expect(LightTheme.classNames).toEqual(expect.arrayContaining(['scarlet-register-light']));
+    expect(DarkTheme.id).toBe('dark-theme');
+    expect(DarkTheme.classNames).toEqual(expect.arrayContaining(['scarlet-register-dark']));
+  });
+
+  it('keeps the classic pair selectable with exactly the 1.1.1 class lists', () => {
+    expect(ScarletClassicLightTheme.id).toBe('scarlet-classic-light-theme');
+    expect(ScarletClassicLightTheme.kind).toBe(ThemeKind.Light);
+    expect(ScarletClassicLightTheme.classNames).toEqual([
+      'maretrix-remote-theme',
+      'light-theme',
+      LightTheme.classNames[4],
+      LightTheme.classNames[5],
+    ]);
+    expect(ScarletClassicDarkTheme.id).toBe('scarlet-classic-dark-theme');
+    expect(ScarletClassicDarkTheme.kind).toBe(ThemeKind.Dark);
+    expect(ScarletClassicDarkTheme.classNames).toEqual([
+      'maretrix-remote-theme',
+      'dark-theme',
+      DarkTheme.classNames[4],
+      DarkTheme.classNames[5],
+    ]);
+    for (const classic of [ScarletClassicLightTheme, ScarletClassicDarkTheme]) {
+      expect(classic.classNames.some((name) => name.startsWith('scarlet-register-'))).toBe(false);
+    }
+  });
+
+  it('gives the register defaults the squared-radii folds config class, classic not', () => {
+    const registerConfig = LightTheme.classNames[3];
+    expect(DarkTheme.classNames[3]).toBe(registerConfig);
+    expect(ScarletClassicLightTheme.classNames).not.toContain(registerConfig);
+    expect(ScarletClassicDarkTheme.classNames).not.toContain(registerConfig);
   });
 });

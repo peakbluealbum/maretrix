@@ -17,6 +17,8 @@ describe('legacyToCatalogMap', () => {
     expect(isLegacyThemeId('dark-theme')).toBe(false);
     expect(isLegacyThemeId('white-theme')).toBe(false);
     expect(isLegacyThemeId('midnight-theme')).toBe(false);
+    expect(isLegacyThemeId('scarlet-classic-light-theme')).toBe(false);
+    expect(isLegacyThemeId('scarlet-classic-dark-theme')).toBe(false);
     expect(isLegacyThemeId('silver-theme')).toBe(true);
   });
 

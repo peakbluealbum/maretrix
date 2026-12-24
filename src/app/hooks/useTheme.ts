@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { settingsAtom } from '$state/settings';
 import { useSetting } from '$state/hooks/settings';
 import { isLocalImportThemeUrl } from '../theme/localImportUrls';
-import { onDarkFontWeight, onLightFontWeight } from '../../config.css';
+import { onDarkFontWeight, onLightFontWeight, scarletRegisterConfig } from '../../config.css';
 import { darkTheme, lightTheme } from '../../colors.css';
 
 export enum ThemeKind {
@@ -44,14 +44,43 @@ function makeRemoteTheme(url: string, kind: ThemeKind): Theme {
   };
 }
 
+// 1.2.0 defaults: the ids stay `light-theme` / `dark-theme`, and the register class makes them
+// Scarlet Register (proposal §8.2). The classic pair below is the 1.1.1 token blocks untouched.
 export const LightTheme: Theme = {
   id: 'light-theme',
   kind: ThemeKind.Light,
-  classNames: ['maretrix-remote-theme', 'light-theme', lightTheme, onLightFontWeight],
+  classNames: [
+    'maretrix-remote-theme',
+    'light-theme',
+    'scarlet-register-light',
+    scarletRegisterConfig,
+    lightTheme,
+    onLightFontWeight,
+  ],
 };
 
 export const DarkTheme: Theme = {
   id: 'dark-theme',
+  kind: ThemeKind.Dark,
+  classNames: [
+    'maretrix-remote-theme',
+    'dark-theme',
+    'scarlet-register-dark',
+    scarletRegisterConfig,
+    darkTheme,
+    onDarkFontWeight,
+  ],
+};
+
+// Scarlet (classic) — the 1.1.1 pair, selectable and unchanged (no register class, no squared radii).
+export const ScarletClassicLightTheme: Theme = {
+  id: 'scarlet-classic-light-theme',
+  kind: ThemeKind.Light,
+  classNames: ['maretrix-remote-theme', 'light-theme', lightTheme, onLightFontWeight],
+};
+
+export const ScarletClassicDarkTheme: Theme = {
+  id: 'scarlet-classic-dark-theme',
   kind: ThemeKind.Dark,
   classNames: ['maretrix-remote-theme', 'dark-theme', darkTheme, onDarkFontWeight],
 };
@@ -70,7 +99,14 @@ export const MidnightTheme: Theme = {
 
 export const useThemes = (): Theme[] => {
   const themes: Theme[] = useMemo(
-    () => [LightTheme, WhiteTheme, DarkTheme, MidnightTheme],
+    () => [
+      LightTheme,
+      WhiteTheme,
+      ScarletClassicLightTheme,
+      DarkTheme,
+      MidnightTheme,
+      ScarletClassicDarkTheme,
+    ],
     []
   );
 
@@ -80,10 +116,12 @@ export const useThemes = (): Theme[] => {
 export const useThemeNames = (): Record<string, string> =>
   useMemo(
     () => ({
-      [LightTheme.id]: 'Light',
+      [LightTheme.id]: 'Scarlet Register Light',
       [WhiteTheme.id]: 'White',
-      [DarkTheme.id]: 'Dark',
+      [ScarletClassicLightTheme.id]: 'Scarlet (classic) Light',
+      [DarkTheme.id]: 'Scarlet Register',
       [MidnightTheme.id]: 'Midnight',
+      [ScarletClassicDarkTheme.id]: 'Scarlet (classic)',
     }),
     []
   );

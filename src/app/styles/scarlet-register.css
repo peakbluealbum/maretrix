@@ -1,0 +1,517 @@
+/* ==========================================================================
+   SCARLET REGISTER — structural half (Maretrix 1.2.0, task 05)
+
+   Source proofs (owner-approved 2026-12-23):
+     docs/design/proofs/06-scarlet-register-dark.css
+     docs/design/proofs/07-scarlet-register-dark-hoverglow.css  (owner pick: hover glow)
+     docs/design/proofs/06-scarlet-register-light.css
+   The token half lives in themes.css (.scarlet-register-dark / .scarlet-register-light).
+   Everything here is scoped to body.scarlet-register-dark / body.scarlet-register-light,
+   so the classic themes (.dark-theme / .light-theme alone), Midnight, White and remote
+   catalog themes never load a byte of it.
+
+   Component pass status: the app markup does not carry `data-part` yet (proposal §8.4),
+   so the rules below target the stable vanilla-extract class stems (vite.config.ts uses
+   `identifiers: 'debug'` → `<file>_<export>__<hash>`). Every stem selector is a TODO with
+   the `data-part` it becomes when the component pass lands:
+     [class*="NavItem__"]        → [data-part="room"]
+     [class*="BubbleContent__"]  → [data-part="bubble"]
+     [class*="Editor_Editor__"]  → [data-part="composer"]
+     [class*="AuthCard__"]       → [data-part="panel"]
+     #root > div                 → [data-part="shell"]
+
+   Budget (proposal §8.8): zero backdrop-filter; one background-attachment: fixed element
+   per theme (body); no animation beyond colour/opacity; no texture inside the timeline.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   §1 Fonts — Syne 400-800 (variable) and IBM Plex Mono 400/500, both OFL 1.1,
+   bundled locally (no hotlink; the app must render offline).
+   -------------------------------------------------------------------------- */
+@font-face {
+  font-family: 'Syne';
+  src: url('./fonts/syne-var.woff2') format('woff2');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Plex';
+  src: url('./fonts/ibm-plex-mono-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Plex';
+  src: url('./fonts/ibm-plex-mono-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* --------------------------------------------------------------------------
+   §2 Scarlet Register's own tokens (proof §3, private — the 69 app tokens
+   are in themes.css). Renamed --ng-* → --sr-* for the app.
+   -------------------------------------------------------------------------- */
+body.scarlet-register-dark {
+  --sr-field: #070d1a;
+  --sr-panel: #0c172a;
+  --sr-raise: #12213a;
+  --sr-recess: #040912;
+
+  --sr-hi: #ff3a58;
+  --sr-red: #c8102e;
+  --sr-blue: #6b9bff;
+  --sr-blue-deep: #2f5fd0;
+  --sr-bone: #e9eef8;
+  --sr-mid: #a9bcdc;
+  --sr-dim: #8298be;
+
+  --sr-grid-minor: rgba(92, 140, 255, 0.085);
+  --sr-grid-major: rgba(92, 140, 255, 0.16);
+  --sr-scan: rgba(0, 0, 0, 0.17);
+
+  --sr-filament: #6b9bff;
+  --sr-glow-sm: 0 0 6px rgba(92, 140, 255, 0.55);
+  --sr-glow-md: 0 0 18px rgba(47, 95, 208, 0.35);
+  --sr-glow-hi-sm: 0 0 6px rgba(255, 58, 88, 0.55);
+  --sr-glow-hi-md: 0 0 18px rgba(255, 58, 88, 0.28);
+  --sr-inset-top: inset 0 1px 0 rgba(255, 255, 255, 0.055);
+
+  --sr-f-display: 'Syne', 'Nunito Variable', 'Nunito', system-ui, sans-serif;
+  --sr-f-mono: 'Plex', 'Space Mono', ui-monospace, Menlo, monospace;
+  --sr-f-body: 'Nunito Variable', 'Nunito', system-ui, sans-serif;
+
+  --sr-r: 0px;
+  --sr-r-chip: 2px;
+  --sr-cut: 12px;
+
+  --sr-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --sr-rule-soft: rgba(92, 140, 255, 0.16);
+  --sr-rule: rgba(92, 140, 255, 0.28);
+  --sr-line-strong: #5a7db5;
+  --sr-tick: rgba(107, 155, 255, 0.75);
+  --sr-seam: linear-gradient(90deg, #10203a 0%, #1c3a66 55%, #3b6cc0 100%);
+  --sr-seam-2: linear-gradient(90deg, #0e1a30 0%, #17305a 60%, #2f5aa8 100%);
+  --sr-seam-3: linear-gradient(90deg, #12223e 0%, #214478 52%, #4a7ed6 100%);
+  --sr-seam-4: linear-gradient(90deg, #0c1628 0%, #152a4c 58%, #28508f 100%);
+  --sr-offset-shadow: 3px 3px 0 rgba(0, 0, 0, 0.55);
+  --sr-selection-ink: #e9eef8;
+}
+
+body.scarlet-register-light {
+  --sr-field: #e6edf9;
+  --sr-panel: #f1f6fd;
+  --sr-raise: #fbfdff;
+  --sr-recess: #dfe9f7;
+
+  --sr-hi: #c8102e;
+  --sr-red: #c8102e;
+  --sr-blue: #2f4b86;
+  --sr-blue-deep: #2f5fd0;
+  --sr-bone: #0b1220;
+  --sr-mid: #38455c;
+  --sr-dim: #4f5d76;
+
+  --sr-grid-minor: rgba(47, 75, 134, 0.065);
+  --sr-grid-major: rgba(47, 75, 134, 0.12);
+  --sr-scan: rgba(15, 33, 68, 0.03);
+
+  --sr-filament: #2f4b86;
+  --sr-glow-sm: 0 0 6px rgba(47, 75, 134, 0.25);
+  --sr-glow-md: 0 0 18px rgba(47, 95, 208, 0.18);
+  --sr-glow-hi-sm: 0 0 6px rgba(200, 16, 46, 0.22);
+  --sr-glow-hi-md: 0 0 18px rgba(200, 16, 46, 0.12);
+  --sr-inset-top: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+
+  --sr-f-display: 'Syne', 'Nunito Variable', 'Nunito', system-ui, sans-serif;
+  --sr-f-mono: 'Plex', 'Space Mono', ui-monospace, Menlo, monospace;
+  --sr-f-body: 'Nunito Variable', 'Nunito', system-ui, sans-serif;
+
+  --sr-r: 0px;
+  --sr-r-chip: 2px;
+  --sr-cut: 12px;
+
+  --sr-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --sr-rule-soft: rgba(47, 75, 134, 0.18);
+  --sr-rule: rgba(47, 75, 134, 0.32);
+  --sr-line-strong: #5f76a0;
+  --sr-tick: rgba(47, 75, 134, 0.75);
+  --sr-seam: linear-gradient(90deg, #bfcde2 0%, #9fb6d6 55%, #6f8fc4 100%);
+  --sr-seam-2: linear-gradient(90deg, #c3d0e4 0%, #a6bad8 60%, #7996c8 100%);
+  --sr-seam-3: linear-gradient(90deg, #bccbe2 0%, #98b0d4 52%, #6386bf 100%);
+  --sr-seam-4: linear-gradient(90deg, #c6d2e6 0%, #aabdd9 58%, #829dcb 100%);
+  --sr-offset-shadow: 2px 2px 0 rgba(11, 18, 32, 0.55);
+  --sr-selection-ink: #fbfdff;
+}
+
+/* --------------------------------------------------------------------------
+   §3 The field (proof §4). One radial bloom from above the top edge, fixed;
+   a two-scale blue grid; grain; scanlines; a vignette — all on the field,
+   none of them on a card.
+   -------------------------------------------------------------------------- */
+body.scarlet-register-dark {
+  color-scheme: dark;
+  color: var(--sr-bone);
+  --sr-field-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(0deg, var(--sr-scan) 0 1px, transparent 1px 4px),
+    radial-gradient(130% 96% at 50% 44%, transparent 54%, rgba(1, 4, 10, 0.62) 100%),
+    repeating-linear-gradient(90deg, var(--sr-grid-major) 0 1px, transparent 1px 160px),
+    repeating-linear-gradient(0deg, var(--sr-grid-major) 0 1px, transparent 1px 160px),
+    repeating-linear-gradient(90deg, var(--sr-grid-minor) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(0deg, var(--sr-grid-minor) 0 1px, transparent 1px 32px),
+    radial-gradient(
+      1100px 620px at 50% -16%,
+      rgba(92, 140, 255, 0.26),
+      rgba(47, 95, 208, 0.1) 40%,
+      transparent 70%
+    ),
+    linear-gradient(180deg, #081120 0%, var(--sr-field) 46%, #03060d 100%);
+  --sr-field-size:
+    128px 128px,
+    auto,
+    auto,
+    auto,
+    auto,
+    auto,
+    auto,
+    auto,
+    auto;
+  background-color: var(--sr-field);
+  background-image: var(--sr-field-image);
+  background-size: var(--sr-field-size);
+  background-attachment: fixed;
+}
+
+body.scarlet-register-light {
+  color-scheme: light;
+  color: var(--sr-bone);
+  --sr-field-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(0deg, var(--sr-scan) 0 1px, transparent 1px 4px),
+    radial-gradient(130% 96% at 50% 44%, transparent 54%, rgba(47, 75, 134, 0.1) 100%),
+    repeating-linear-gradient(90deg, var(--sr-grid-major) 0 1px, transparent 1px 160px),
+    repeating-linear-gradient(0deg, var(--sr-grid-major) 0 1px, transparent 1px 160px),
+    repeating-linear-gradient(90deg, var(--sr-grid-minor) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(0deg, var(--sr-grid-minor) 0 1px, transparent 1px 32px),
+    radial-gradient(
+      1100px 620px at 50% -16%,
+      rgba(47, 95, 208, 0.26),
+      rgba(47, 95, 208, 0.08) 40%,
+      transparent 70%
+    ),
+    linear-gradient(180deg, #eef3fc 0%, var(--sr-field) 46%, #dbe6f5 100%);
+  --sr-field-size:
+    128px 128px,
+    auto,
+    auto,
+    auto,
+    auto,
+    auto,
+    auto,
+    auto,
+    auto;
+  background-color: var(--sr-field);
+  background-image: var(--sr-field-image);
+  background-size: var(--sr-field-size);
+  background-attachment: fixed;
+}
+
+/* The app root sits above the field's paint and stays transparent. */
+body.scarlet-register-dark > #root,
+body.scarlet-register-light > #root {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+/* --------------------------------------------------------------------------
+   §4 Selection, scrollbars, focus (proof §4 / §5.8).
+   -------------------------------------------------------------------------- */
+body.scarlet-register-dark ::selection,
+body.scarlet-register-light ::selection {
+  background: var(--sr-red);
+  color: var(--sr-selection-ink);
+}
+
+body.scarlet-register-dark *,
+body.scarlet-register-light * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--sr-rule) transparent;
+}
+body.scarlet-register-dark *::-webkit-scrollbar,
+body.scarlet-register-light *::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+body.scarlet-register-dark *::-webkit-scrollbar-track,
+body.scarlet-register-light *::-webkit-scrollbar-track {
+  background: transparent;
+}
+body.scarlet-register-dark *::-webkit-scrollbar-thumb {
+  background: rgba(92, 140, 255, 0.38);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+body.scarlet-register-light *::-webkit-scrollbar-thumb {
+  background: rgba(47, 75, 134, 0.38);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+body.scarlet-register-dark *::-webkit-scrollbar-thumb:hover {
+  background: rgba(107, 155, 255, 0.6);
+  background-clip: padding-box;
+}
+body.scarlet-register-light *::-webkit-scrollbar-thumb:hover {
+  background: rgba(47, 75, 134, 0.6);
+  background-clip: padding-box;
+}
+
+body.scarlet-register-dark :focus-visible,
+body.scarlet-register-light :focus-visible {
+  outline-color: var(--sr-hi);
+}
+body.scarlet-register-dark input:focus-visible,
+body.scarlet-register-dark textarea:focus-visible,
+body.scarlet-register-dark [contenteditable='true']:focus-visible,
+body.scarlet-register-light input:focus-visible,
+body.scarlet-register-light textarea:focus-visible,
+body.scarlet-register-light [contenteditable='true']:focus-visible {
+  outline: 1px solid var(--sr-hi);
+  outline-offset: 1px;
+  box-shadow:
+    0 0 0 3px var(--sr-glow-hi-sm),
+    0 0 12px var(--sr-glow-hi-md);
+}
+
+/* --------------------------------------------------------------------------
+   §5 Shell plate + 11px registration ticks (proof §5.1). The app frame is the
+   first child of #root (AppShell's column flex); the ticks are eight gradients
+   on ::before, no extra DOM.
+   -------------------------------------------------------------------------- */
+body.scarlet-register-dark > #root > div,
+body.scarlet-register-light > #root > div {
+  position: relative;
+  border: 1px solid var(--mrx-bg-container-line);
+  border-radius: 0;
+}
+body.scarlet-register-dark > #root > div::before,
+body.scarlet-register-light > #root > div::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--sr-tick) 0 0), linear-gradient(var(--sr-tick) 0 0),
+    linear-gradient(var(--sr-tick) 0 0), linear-gradient(var(--sr-tick) 0 0),
+    linear-gradient(var(--sr-tick) 0 0), linear-gradient(var(--sr-tick) 0 0),
+    linear-gradient(var(--sr-tick) 0 0), linear-gradient(var(--sr-tick) 0 0);
+  background-repeat: no-repeat;
+  background-size:
+    11px 1px, 1px 11px,
+    11px 1px, 1px 11px,
+    11px 1px, 1px 11px,
+    11px 1px, 1px 11px;
+  background-position:
+    left top, left top,
+    right top, right top,
+    left bottom, left bottom,
+    right bottom, right bottom;
+}
+
+/* --------------------------------------------------------------------------
+   §6 Room rows (proof §5.3 + 07 hover glow). TODO: [data-part="room"].
+   `NavItem__` is the nav row recipe (RoomNavItem sets aria-selected/data-hover).
+   -------------------------------------------------------------------------- */
+body.scarlet-register-dark [class*="NavItem__"],
+body.scarlet-register-light [class*="NavItem__"] {
+  position: relative;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--sr-mid);
+  transition:
+    background-color 0.14s var(--sr-ease),
+    color 0.14s var(--sr-ease);
+}
+body.scarlet-register-dark [class*="NavItem__"]::after,
+body.scarlet-register-light [class*="NavItem__"]::after {
+  content: '';
+  position: absolute;
+  left: 38px;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  opacity: 0.5;
+  pointer-events: none;
+  background-image: var(--sr-seam);
+  transition: opacity 0.14s var(--sr-ease);
+}
+body.scarlet-register-dark [class*="NavItem__"]:nth-of-type(4n + 2) {
+  --sr-seam: var(--sr-seam-2);
+}
+body.scarlet-register-dark [class*="NavItem__"]:nth-of-type(4n + 3) {
+  --sr-seam: var(--sr-seam-3);
+}
+body.scarlet-register-dark [class*="NavItem__"]:nth-of-type(4n + 4) {
+  --sr-seam: var(--sr-seam-4);
+}
+body.scarlet-register-light [class*="NavItem__"]:nth-of-type(4n + 2) {
+  --sr-seam: var(--sr-seam-2);
+}
+body.scarlet-register-light [class*="NavItem__"]:nth-of-type(4n + 3) {
+  --sr-seam: var(--sr-seam-3);
+}
+body.scarlet-register-light [class*="NavItem__"]:nth-of-type(4n + 4) {
+  --sr-seam: var(--sr-seam-4);
+}
+
+body.scarlet-register-dark [class*="NavItem__"]:hover,
+body.scarlet-register-dark [class*="NavItem__"][data-hover='true'],
+body.scarlet-register-light [class*="NavItem__"]:hover,
+body.scarlet-register-light [class*="NavItem__"][data-hover='true'] {
+  background-image: linear-gradient(90deg, var(--sr-rule), transparent 72%);
+  color: var(--sr-bone);
+}
+body.scarlet-register-dark [class*="NavItem__"]:hover::after,
+body.scarlet-register-dark [class*="NavItem__"][data-hover='true']::after,
+body.scarlet-register-light [class*="NavItem__"]:hover::after,
+body.scarlet-register-light [class*="NavItem__"][data-hover='true']::after {
+  opacity: 0.85;
+}
+
+/* 07 hover glow (owner pick): scarlet filament bar + soft halo on hovered rows. */
+body.scarlet-register-dark [class*="NavItem__"]:hover,
+body.scarlet-register-dark [class*="NavItem__"][data-hover='true'] {
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 58, 88, 0.16),
+    rgba(92, 140, 255, 0.1) 55%,
+    transparent 78%
+  );
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 58, 88, 0.18),
+    0 0 14px -4px rgba(255, 58, 88, 0.55);
+}
+body.scarlet-register-dark [class*="NavItem__"]:hover::before,
+body.scarlet-register-dark [class*="NavItem__"][data-hover='true']::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  background: var(--sr-hi);
+  box-shadow: var(--sr-glow-hi-sm), var(--sr-glow-hi-md);
+}
+
+body.scarlet-register-dark [class*="NavItem__"][aria-selected='true'],
+body.scarlet-register-light [class*="NavItem__"][aria-selected='true'] {
+  background-image: linear-gradient(
+    90deg,
+    var(--sr-rule),
+    transparent 58%
+  );
+  color: var(--sr-bone);
+}
+body.scarlet-register-dark [class*="NavItem__"][aria-selected='true']::before,
+body.scarlet-register-light [class*="NavItem__"][aria-selected='true']::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--sr-hi);
+  box-shadow: var(--sr-glow-hi-sm), var(--sr-glow-hi-md);
+}
+body.scarlet-register-dark [class*="NavItem__"][aria-selected='true']::after,
+body.scarlet-register-light [class*="NavItem__"][aria-selected='true']::after {
+  left: 0;
+  height: 2px;
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   §7 Message bubbles (proof §5.6). TODO: [data-part="bubble"].
+   The app's bubble is `layout_BubbleContent__*`; the arrow siblings sit outside
+   the box, so no clip-path chamfer here — a 2px register edge instead.
+   -------------------------------------------------------------------------- */
+body.scarlet-register-dark [class*="BubbleContent__"],
+body.scarlet-register-light [class*="BubbleContent__"] {
+  border-radius: var(--sr-r);
+  border: 1px solid var(--sr-rule-soft);
+  box-shadow: inset 2px 0 0 var(--sr-filament);
+  transition:
+    border-color 0.14s var(--sr-ease),
+    background-color 0.14s var(--sr-ease);
+}
+body.scarlet-register-dark [class*="MessageBase__"]:hover [class*="BubbleContent__"],
+body.scarlet-register-light [class*="MessageBase__"]:hover [class*="BubbleContent__"] {
+  border-color: var(--sr-rule);
+}
+/* 07 hover glow on the hovered message row. */
+body.scarlet-register-dark [class*="MessageBase__"]:hover [class*="BubbleContent__"] {
+  border-color: rgba(255, 58, 88, 0.55);
+  box-shadow:
+    inset 2px 0 0 var(--sr-hi),
+    0 0 14px -4px rgba(255, 58, 88, 0.5);
+}
+
+/* --------------------------------------------------------------------------
+   §8 Composer (proof §5.7). TODO: [data-part="composer"].
+   The editor plate is `Editor_Editor__*`; 2px blue edge, squared, recess fill.
+   -------------------------------------------------------------------------- */
+body.scarlet-register-dark [class*="Editor_Editor__"],
+body.scarlet-register-light [class*="Editor_Editor__"] {
+  border-radius: var(--sr-r);
+  border: 1px solid var(--sr-line-strong);
+  border-left: 2px solid var(--sr-filament);
+  background-color: var(--sr-recess);
+  box-shadow: none;
+  transition:
+    border-color 0.14s var(--sr-ease),
+    box-shadow 0.16s var(--sr-ease);
+}
+body.scarlet-register-dark [class*="Editor_Editor__"]:focus-within,
+body.scarlet-register-light [class*="Editor_Editor__"]:focus-within {
+  border-color: rgba(255, 58, 88, 0.5);
+  border-left-color: var(--sr-hi);
+  box-shadow:
+    0 0 0 3px rgba(255, 58, 88, 0.1),
+    0 0 22px -10px rgba(255, 58, 88, 0.6);
+}
+body.scarlet-register-light [class*="Editor_Editor__"]:focus-within {
+  border-color: rgba(200, 16, 46, 0.5);
+}
+
+/* --------------------------------------------------------------------------
+   §9 Auth (proposal §8.5 step 10 — the first screen every user sees).
+   TODO: [data-part="panel"]. AuthLayout drops its opaque fill so the field shows;
+   AuthCard gets the print offset (3px dark / 2px light), no blur.
+   -------------------------------------------------------------------------- */
+body.scarlet-register-dark [class*="AuthLayout__"],
+body.scarlet-register-light [class*="AuthLayout__"] {
+  background-color: transparent;
+}
+body.scarlet-register-dark [class*="AuthCard__"],
+body.scarlet-register-light [class*="AuthCard__"] {
+  border-radius: var(--sr-r);
+  border: 1px solid var(--mrx-surface-container-line);
+  box-shadow: var(--sr-offset-shadow);
+}
+
+/* --------------------------------------------------------------------------
+   §10 Motion — colour/opacity only, killed under reduced motion (proof §8.8).
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  body.scarlet-register-dark *,
+  body.scarlet-register-light * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

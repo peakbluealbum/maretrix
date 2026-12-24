@@ -7,6 +7,8 @@ const BUILTIN_THEME_IDS = new Set([
   'dark-theme',
   'white-theme',
   'midnight-theme',
+  'scarlet-classic-light-theme',
+  'scarlet-classic-dark-theme',
 ]);
 
 export function isLegacyThemeId(themeId: string | undefined): boolean {
