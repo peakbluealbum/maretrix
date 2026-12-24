@@ -195,32 +195,35 @@
   --mrx-overlay: rgba(6, 10, 20, 0.85);
 }
 
-/* --- Midnight — neutral dark. Derived from the classic dark palette with the
-   navy background/surface ramp neutralised to charcoal (no blue tint); the
-   scarlet accent and glow are kept. Contrast pass (1.2.0-14): every text pair
-   >= 4.5:1, boundary lines >= 3:1 against their container, focus ring >= 3:1
-   composited over bg/surface. The dark classic fill is too light for a white
-   label (3.79:1), so the label is ink #14060a (5.22:1). --- */
+/* --- Midnight — neutral dark, pitch black for OLED. Derived from the classic
+   dark palette with the background/surface ramp replaced by pure black and
+   near-black neutral greys (no warm or blue cast); the scarlet accent and glow
+   are kept. OLED pass (1.2.0-18): bg #000000, surfaces #050505-#1c1c1c; the
+   earlier charcoal ramp (#141414) read as brown on the owner's OLED screen.
+   Contrast pass (1.2.0-18): every text pair >= 4.5:1, boundary lines >= 3:1
+   against their container, focus ring >= 3:1 composited over bg/surface. The
+   dark classic fill is too light for a white label (3.79:1), so the label is
+   ink #14060a (5.22:1). --- */
 .midnight-theme {
-  /* Background */
-  --mrx-bg-container: #141414;
-  --mrx-bg-container-hover: #1c1c1c;
-  --mrx-bg-container-active: #252525;
-  --mrx-bg-container-line: #767676;
+  /* Background — pitch black canvas; hover/active lift one and two steps. */
+  --mrx-bg-container: #000000;
+  --mrx-bg-container-hover: #0a0a0a;
+  --mrx-bg-container-active: #141414;
+  --mrx-bg-container-line: #6b6b6b;
   --mrx-bg-on-container: #f4f4f4;
 
-  /* Surface */
-  --mrx-surface-container: #1b1b1b;
-  --mrx-surface-container-hover: #232323;
-  --mrx-surface-container-active: #2c2c2c;
-  --mrx-surface-container-line: #7e7e7e;
+  /* Surface — near-black, one step above the canvas. */
+  --mrx-surface-container: #0a0a0a;
+  --mrx-surface-container-hover: #121212;
+  --mrx-surface-container-active: #1c1c1c;
+  --mrx-surface-container-line: #707070;
   --mrx-surface-on-container: #f4f4f4;
 
-  /* Surface Variant */
-  --mrx-surface-var-container: #0c0c0c;
-  --mrx-surface-var-container-hover: #121212;
-  --mrx-surface-var-container-active: #181818;
-  --mrx-surface-var-container-line: #6d6d6d;
+  /* Surface Variant — the most recessed layer, barely lifted off the canvas. */
+  --mrx-surface-var-container: #050505;
+  --mrx-surface-var-container-hover: #0c0c0c;
+  --mrx-surface-var-container-active: #141414;
+  --mrx-surface-var-container-line: #696969;
   --mrx-surface-var-on-container: #b0b0b0;
 
   /* Primary — classic scarlet fills; ink label for contrast (see header). */
