@@ -461,6 +461,7 @@ export function RoomNavItem({
         }}
       >
         <NavItem
+          data-part="room"
           variant="Background"
           radii="400"
           highlight={shouldShowUnreadIndicator}
@@ -570,6 +571,7 @@ export function RoomNavItem({
                       <>
                         <Box as="span" grow="Yes" direction="Column">
                           <Text
+                            data-part="room-name"
                             priority={unread || hasRoomUnread || isActiveCall ? '500' : '400'}
                             as="span"
                             size="Inherit"
@@ -579,6 +581,7 @@ export function RoomNavItem({
                           </Text>
                           {roomTopic && (
                             <Text
+                              data-part="room-topic"
                               truncate
                               size="T200"
                               priority="300"

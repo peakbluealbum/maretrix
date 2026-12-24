@@ -73,12 +73,13 @@ function MemberDrawerHeader({ room, hideText }: MemberDrawerHeaderProps) {
   const setPeopleDrawer = useSetSetting(settingsAtom, 'isPeopleDrawer');
 
   return (
-    <Header className={css.MembersDrawerHeader} variant="Background" size="600">
+    <Header data-part="strip" className={css.MembersDrawerHeader} variant="Background" size="600">
       <Box grow="Yes" alignItems="Center" gap="200">
         {!hideText && (
           <Box grow="Yes" alignItems="Center" gap="200">
             <Text title={`${room.getJoinedMemberCount()} Members`} size="H5" truncate>
-              {`${formatCompactNumber(room.getJoinedMemberCount())} Members`}
+              <span data-part="count">{formatCompactNumber(room.getJoinedMemberCount())}</span>
+              {' Members'}
             </Text>
           </Box>
         )}
@@ -184,6 +185,7 @@ function MemberItem({
     );
   return (
     <MenuItem
+      data-part="member"
       style={{ padding: `0 ${config.space.S200}` }}
       aria-pressed={pressed}
       data-user-id={member.userId}
@@ -330,6 +332,7 @@ export function MembersDrawer({ room, members }: MembersDrawerProps) {
   const sortMenu = useMenuAnchor<HTMLButtonElement>();
   return (
     <Box
+      data-part="panel"
       className={classNames(css.MembersDrawer, ContainerColor({ variant: 'Background' }))}
       shrink="No"
       direction="Column"
@@ -483,6 +486,7 @@ export function MembersDrawer({ room, members }: MembersDrawerProps) {
                   if (!('userId' in tagOrMember)) {
                     return (
                       <Text
+                        data-part="section-label"
                         style={{
                           transform: `translateY(${vItem.start}px)`,
                         }}

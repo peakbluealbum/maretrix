@@ -73,6 +73,7 @@ export const BubbleLayout = as<'div', BubbleLayoutProps>(
           ) : (
             <Box className={css.BubbleWrapper}>
               <Box
+                data-part="bubble"
                 className={
                   hideBubble
                     ? undefined

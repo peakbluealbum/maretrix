@@ -10,15 +10,18 @@
    so the classic themes (.dark-theme / .light-theme alone), Midnight, White and remote
    catalog themes never load a byte of it.
 
-   Component pass status: the app markup does not carry `data-part` yet (proposal §8.4),
-   so the rules below target the stable vanilla-extract class stems (vite.config.ts uses
-   `identifiers: 'debug'` → `<file>_<export>__<hash>`). Every stem selector is a TODO with
-   the `data-part` it becomes when the component pass lands:
-     [class*="NavItem__"]        → [data-part="room"]
-     [class*="BubbleContent__"]  → [data-part="bubble"]
-     [class*="Editor_Editor__"]  → [data-part="composer"]
-     [class*="AuthCard__"]       → [data-part="panel"]
-     #root > div                 → [data-part="shell"]
+   Component pass (task 17): the region roots carry `data-part` —
+     [data-part="timeline"]  RoomTimeline scroll wrapper
+     [data-part="message"]   each Message row (data-own="true" on own messages)
+     [data-part="day"]       day divider strip
+     [data-part="seam"]      new-messages seam
+     [data-part="bubble"]    BubbleContent
+     [data-part="header"]    room header (name / topic children carry their own)
+     [data-part="panel"]     MembersDrawer side panel (+ strip / count / member)
+     [data-part="room"]      each RoomNavItem row (room-name / room-topic)
+   Stems that remain are regions whose source file is outside task 17's `touches`
+   (composer `Editor_Editor__`, auth `AuthLayout__`/`AuthCard__`, shell `#root > div`,
+   rail `Sidebar_Sidebar__`) — kept as the documented fallback, not a TODO.
 
    Budget (proposal §8.8): zero backdrop-filter; one background-attachment: fixed element
    per theme (body); no animation beyond colour/opacity; no texture inside the timeline.
@@ -99,6 +102,12 @@ body.scarlet-register-dark {
   --sr-seam-4: linear-gradient(90deg, #0c1628 0%, #152a4c 58%, #28508f 100%);
   --sr-offset-shadow: 3px 3px 0 rgba(0, 0, 0, 0.55);
   --sr-selection-ink: #e9eef8;
+
+  /* Smoke levels (proof §3): chrome is navy glass over the field. */
+  --sr-glass-rail: rgba(12, 23, 42, 0.72);
+  --sr-glass-list: rgba(12, 23, 42, 0.9);
+  --sr-glass-side: rgba(12, 23, 42, 0.86);
+  --sr-glass-room: rgba(7, 13, 26, 0.88);
 }
 
 body.scarlet-register-light {
@@ -146,6 +155,12 @@ body.scarlet-register-light {
   --sr-seam-4: linear-gradient(90deg, #c6d2e6 0%, #aabdd9 58%, #829dcb 100%);
   --sr-offset-shadow: 2px 2px 0 rgba(11, 18, 32, 0.55);
   --sr-selection-ink: #fbfdff;
+
+  /* Smoke levels (proof light §3). */
+  --sr-glass-rail: rgba(241, 246, 253, 0.92);
+  --sr-glass-list: rgba(241, 246, 253, 0.95);
+  --sr-glass-side: rgba(241, 246, 253, 0.94);
+  --sr-glass-room: rgba(230, 237, 249, 0.9);
 }
 
 /* --------------------------------------------------------------------------
@@ -227,6 +242,21 @@ body.scarlet-register-light > #root {
   position: relative;
   z-index: 1;
   background: transparent;
+}
+
+/* Field visibility (task 17 §4). The room route paints PageRoot (Background) and Page
+   (Surface) with opaque container colours; both are ancestors of the timeline wrapper,
+   so :has() clears them and the field shows through the glass chrome below. */
+body.scarlet-register-dark div[class*="ContainerColor__"]:has([data-part='timeline']),
+body.scarlet-register-light div[class*="ContainerColor__"]:has([data-part='timeline']) {
+  background-color: transparent;
+}
+
+/* The icon rail is the one always-visible chrome column: smoked glass, not a solid fill. */
+body.scarlet-register-dark [class*="Sidebar_Sidebar__"],
+body.scarlet-register-light [class*="Sidebar_Sidebar__"] {
+  background-color: var(--sr-glass-rail);
+  border-right-color: var(--sr-rule-soft);
 }
 
 /* --------------------------------------------------------------------------
@@ -325,11 +355,12 @@ body.scarlet-register-light > #root > div::before {
 }
 
 /* --------------------------------------------------------------------------
-   §6 Room rows (proof §5.3 + 07 hover glow). TODO: [data-part="room"].
-   `NavItem__` is the nav row recipe (RoomNavItem sets aria-selected/data-hover).
+   §6 Room rows (proof §5.3 + 07 hover glow). data-part="room" on RoomNavItem
+   (aria-selected / data-hover carry the state). Name in display face, topic
+   line in mono.
    -------------------------------------------------------------------------- */
-body.scarlet-register-dark [class*="NavItem__"],
-body.scarlet-register-light [class*="NavItem__"] {
+body.scarlet-register-dark [data-part='room'],
+body.scarlet-register-light [data-part='room'] {
   position: relative;
   border-radius: 0;
   background-color: transparent;
@@ -338,8 +369,8 @@ body.scarlet-register-light [class*="NavItem__"] {
     background-color 0.14s var(--sr-ease),
     color 0.14s var(--sr-ease);
 }
-body.scarlet-register-dark [class*="NavItem__"]::after,
-body.scarlet-register-light [class*="NavItem__"]::after {
+body.scarlet-register-dark [data-part='room']::after,
+body.scarlet-register-light [data-part='room']::after {
   content: '';
   position: absolute;
   left: 38px;
@@ -351,42 +382,42 @@ body.scarlet-register-light [class*="NavItem__"]::after {
   background-image: var(--sr-seam);
   transition: opacity 0.14s var(--sr-ease);
 }
-body.scarlet-register-dark [class*="NavItem__"]:nth-of-type(4n + 2) {
+body.scarlet-register-dark [data-part='room']:nth-of-type(4n + 2) {
   --sr-seam: var(--sr-seam-2);
 }
-body.scarlet-register-dark [class*="NavItem__"]:nth-of-type(4n + 3) {
+body.scarlet-register-dark [data-part='room']:nth-of-type(4n + 3) {
   --sr-seam: var(--sr-seam-3);
 }
-body.scarlet-register-dark [class*="NavItem__"]:nth-of-type(4n + 4) {
+body.scarlet-register-dark [data-part='room']:nth-of-type(4n + 4) {
   --sr-seam: var(--sr-seam-4);
 }
-body.scarlet-register-light [class*="NavItem__"]:nth-of-type(4n + 2) {
+body.scarlet-register-light [data-part='room']:nth-of-type(4n + 2) {
   --sr-seam: var(--sr-seam-2);
 }
-body.scarlet-register-light [class*="NavItem__"]:nth-of-type(4n + 3) {
+body.scarlet-register-light [data-part='room']:nth-of-type(4n + 3) {
   --sr-seam: var(--sr-seam-3);
 }
-body.scarlet-register-light [class*="NavItem__"]:nth-of-type(4n + 4) {
+body.scarlet-register-light [data-part='room']:nth-of-type(4n + 4) {
   --sr-seam: var(--sr-seam-4);
 }
 
-body.scarlet-register-dark [class*="NavItem__"]:hover,
-body.scarlet-register-dark [class*="NavItem__"][data-hover='true'],
-body.scarlet-register-light [class*="NavItem__"]:hover,
-body.scarlet-register-light [class*="NavItem__"][data-hover='true'] {
+body.scarlet-register-dark [data-part='room']:hover,
+body.scarlet-register-dark [data-part='room'][data-hover='true'],
+body.scarlet-register-light [data-part='room']:hover,
+body.scarlet-register-light [data-part='room'][data-hover='true'] {
   background-image: linear-gradient(90deg, var(--sr-rule), transparent 72%);
   color: var(--sr-bone);
 }
-body.scarlet-register-dark [class*="NavItem__"]:hover::after,
-body.scarlet-register-dark [class*="NavItem__"][data-hover='true']::after,
-body.scarlet-register-light [class*="NavItem__"]:hover::after,
-body.scarlet-register-light [class*="NavItem__"][data-hover='true']::after {
+body.scarlet-register-dark [data-part='room']:hover::after,
+body.scarlet-register-dark [data-part='room'][data-hover='true']::after,
+body.scarlet-register-light [data-part='room']:hover::after,
+body.scarlet-register-light [data-part='room'][data-hover='true']::after {
   opacity: 0.85;
 }
 
 /* 07 hover glow (owner pick): scarlet filament bar + soft halo on hovered rows. */
-body.scarlet-register-dark [class*="NavItem__"]:hover,
-body.scarlet-register-dark [class*="NavItem__"][data-hover='true'] {
+body.scarlet-register-dark [data-part='room']:hover,
+body.scarlet-register-dark [data-part='room'][data-hover='true'] {
   background-image: linear-gradient(
     90deg,
     rgba(255, 58, 88, 0.16),
@@ -397,8 +428,8 @@ body.scarlet-register-dark [class*="NavItem__"][data-hover='true'] {
     inset 0 0 0 1px rgba(255, 58, 88, 0.18),
     0 0 14px -4px rgba(255, 58, 88, 0.55);
 }
-body.scarlet-register-dark [class*="NavItem__"]:hover::before,
-body.scarlet-register-dark [class*="NavItem__"][data-hover='true']::before {
+body.scarlet-register-dark [data-part='room']:hover::before,
+body.scarlet-register-dark [data-part='room'][data-hover='true']::before {
   content: '';
   position: absolute;
   left: 0;
@@ -409,8 +440,8 @@ body.scarlet-register-dark [class*="NavItem__"][data-hover='true']::before {
   box-shadow: var(--sr-glow-hi-sm), var(--sr-glow-hi-md);
 }
 
-body.scarlet-register-dark [class*="NavItem__"][aria-selected='true'],
-body.scarlet-register-light [class*="NavItem__"][aria-selected='true'] {
+body.scarlet-register-dark [data-part='room'][aria-selected='true'],
+body.scarlet-register-light [data-part='room'][aria-selected='true'] {
   background-image: linear-gradient(
     90deg,
     var(--sr-rule),
@@ -418,8 +449,8 @@ body.scarlet-register-light [class*="NavItem__"][aria-selected='true'] {
   );
   color: var(--sr-bone);
 }
-body.scarlet-register-dark [class*="NavItem__"][aria-selected='true']::before,
-body.scarlet-register-light [class*="NavItem__"][aria-selected='true']::before {
+body.scarlet-register-dark [data-part='room'][aria-selected='true']::before,
+body.scarlet-register-light [data-part='room'][aria-selected='true']::before {
   content: '';
   position: absolute;
   left: 0;
@@ -429,20 +460,165 @@ body.scarlet-register-light [class*="NavItem__"][aria-selected='true']::before {
   background: var(--sr-hi);
   box-shadow: var(--sr-glow-hi-sm), var(--sr-glow-hi-md);
 }
-body.scarlet-register-dark [class*="NavItem__"][aria-selected='true']::after,
-body.scarlet-register-light [class*="NavItem__"][aria-selected='true']::after {
+body.scarlet-register-dark [data-part='room'][aria-selected='true']::after,
+body.scarlet-register-light [data-part='room'][aria-selected='true']::after {
   left: 0;
   height: 2px;
   opacity: 1;
 }
 
+body.scarlet-register-dark [data-part='room-name'],
+body.scarlet-register-light [data-part='room-name'] {
+  font-family: var(--sr-f-display);
+  font-weight: 700;
+  font-size: 0.86rem;
+  letter-spacing: -0.01em;
+}
+body.scarlet-register-dark [data-part='room-topic'],
+body.scarlet-register-light [data-part='room-topic'] {
+  font-family: var(--sr-f-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.02em;
+  color: var(--sr-dim);
+}
+
 /* --------------------------------------------------------------------------
-   §7 Message bubbles (proof §5.6). TODO: [data-part="bubble"].
-   The app's bubble is `layout_BubbleContent__*`; the arrow siblings sit outside
-   the box, so no clip-path chamfer here — a 2px register edge instead.
+   §7 Timeline (proof §5.2, §5.5, §5.6). data-part: timeline, message, day,
+   seam, bubble. The wrapper's inline Surface.Container fill is cleared to
+   glass so the field grid ghosts through; day strips are ledger lines in mono;
+   message rows are flat ledger rows — sender in display face, timestamp in
+   mono, hairline seam, 07 hover glow on the row. Bubble cards only apply when
+   the Bubble message layout is chosen.
    -------------------------------------------------------------------------- */
-body.scarlet-register-dark [class*="BubbleContent__"],
-body.scarlet-register-light [class*="BubbleContent__"] {
+body.scarlet-register-dark [data-part='timeline'],
+body.scarlet-register-light [data-part='timeline'] {
+  background: var(--sr-glass-room) !important;
+}
+
+/* Day divider strip (proof .ng-day). */
+body.scarlet-register-dark [data-part='day'],
+body.scarlet-register-light [data-part='day'] {
+  padding-top: 2px;
+  padding-bottom: 2px;
+  border-bottom: 0;
+  border-radius: 0;
+  background: transparent !important;
+}
+body.scarlet-register-dark [data-part='day'] p,
+body.scarlet-register-light [data-part='day'] p {
+  font-family: var(--sr-f-mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--sr-dim);
+  white-space: nowrap;
+}
+body.scarlet-register-dark [data-part='day'] > div > div,
+body.scarlet-register-light [data-part='day'] > div > div {
+  height: 1px;
+  border: 0 !important;
+  background: linear-gradient(90deg, transparent, rgba(92, 140, 255, 0.34), transparent) !important;
+}
+body.scarlet-register-light [data-part='day'] > div > div {
+  background: linear-gradient(90deg, transparent, rgba(47, 75, 134, 0.32), transparent) !important;
+}
+body.scarlet-register-dark [data-part='day'] span,
+body.scarlet-register-light [data-part='day'] span,
+body.scarlet-register-dark [data-part='seam'] span,
+body.scarlet-register-light [data-part='seam'] span {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  color: inherit !important;
+}
+body.scarlet-register-dark [data-part='seam'],
+body.scarlet-register-light [data-part='seam'] {
+  border-bottom: 0;
+  border-radius: 0;
+  background: transparent !important;
+}
+body.scarlet-register-dark [data-part='seam'] p,
+body.scarlet-register-light [data-part='seam'] p {
+  font-family: var(--sr-f-mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--sr-blue);
+}
+body.scarlet-register-dark [data-part='seam'] > div > div,
+body.scarlet-register-light [data-part='seam'] > div > div {
+  height: 1px;
+  border: 0 !important;
+  background: linear-gradient(90deg, transparent, rgba(107, 155, 255, 0.55), transparent) !important;
+}
+
+/* Message rows (proof .ng-msg). */
+body.scarlet-register-dark [data-part='message'],
+body.scarlet-register-light [data-part='message'] {
+  border-radius: 0;
+  border-bottom: 1px solid var(--sr-rule-soft);
+  transition:
+    background-color 0.14s var(--sr-ease),
+    box-shadow 0.14s var(--sr-ease);
+}
+body.scarlet-register-dark [data-part='message'][data-own='true'] {
+  background-image: linear-gradient(90deg, transparent 55%, rgba(92, 140, 255, 0.08));
+}
+body.scarlet-register-dark [data-part='message']:hover,
+body.scarlet-register-dark [data-part='message'][data-hover='true'],
+body.scarlet-register-dark [data-part='message'][data-message-id]:hover {
+  background-color: transparent !important;
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 58, 88, 0.1),
+    rgba(92, 140, 255, 0.06) 55%,
+    transparent 80%
+  );
+  box-shadow:
+    inset 2px 0 0 var(--sr-hi),
+    0 0 14px -4px rgba(255, 58, 88, 0.45);
+}
+body.scarlet-register-light [data-part='message']:hover,
+body.scarlet-register-light [data-part='message'][data-hover='true'],
+body.scarlet-register-light [data-part='message'][data-message-id]:hover {
+  background-color: transparent !important;
+  background-image: linear-gradient(
+    90deg,
+    rgba(200, 16, 46, 0.07),
+    rgba(47, 75, 134, 0.05) 55%,
+    transparent 80%
+  );
+  box-shadow: inset 2px 0 0 var(--sr-hi);
+}
+body.scarlet-register-dark [data-part='message'] [class*='Username__'],
+body.scarlet-register-light [data-part='message'] [class*='Username__'],
+body.scarlet-register-dark [data-part='message'] [class*='Username__'] *,
+body.scarlet-register-light [data-part='message'] [class*='Username__'] * {
+  font-family: var(--sr-f-display) !important;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+body.scarlet-register-dark [data-part='message'] time,
+body.scarlet-register-light [data-part='message'] time {
+  font-family: var(--sr-f-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  color: var(--sr-dim);
+  font-variant-numeric: tabular-nums;
+}
+body.scarlet-register-dark [data-part='message'] [class*='MessageTextBody__'],
+body.scarlet-register-light [data-part='message'] [class*='MessageTextBody__'] {
+  font-family: var(--sr-f-body);
+}
+body.scarlet-register-dark [data-part='message'] [class*='PronounPill'],
+body.scarlet-register-light [data-part='message'] [class*='PronounPill'] {
+  font-family: var(--sr-f-mono);
+  border-radius: var(--sr-r-chip);
+}
+
+/* Bubbles (proof §5.6) — only the Bubble layout renders [data-part="bubble"]. */
+body.scarlet-register-dark [data-part='bubble'],
+body.scarlet-register-light [data-part='bubble'] {
   border-radius: var(--sr-r);
   border: 1px solid var(--sr-rule-soft);
   box-shadow: inset 2px 0 0 var(--sr-filament);
@@ -450,12 +626,12 @@ body.scarlet-register-light [class*="BubbleContent__"] {
     border-color 0.14s var(--sr-ease),
     background-color 0.14s var(--sr-ease);
 }
-body.scarlet-register-dark [class*="MessageBase__"]:hover [class*="BubbleContent__"],
-body.scarlet-register-light [class*="MessageBase__"]:hover [class*="BubbleContent__"] {
+body.scarlet-register-dark [data-part='message']:hover [data-part='bubble'],
+body.scarlet-register-light [data-part='message']:hover [data-part='bubble'] {
   border-color: var(--sr-rule);
 }
 /* 07 hover glow on the hovered message row. */
-body.scarlet-register-dark [class*="MessageBase__"]:hover [class*="BubbleContent__"] {
+body.scarlet-register-dark [data-part='message']:hover [data-part='bubble'] {
   border-color: rgba(255, 58, 88, 0.55);
   box-shadow:
     inset 2px 0 0 var(--sr-hi),
@@ -491,7 +667,8 @@ body.scarlet-register-light [class*="Editor_Editor__"]:focus-within {
 
 /* --------------------------------------------------------------------------
    §9 Auth (proposal §8.5 step 10 — the first screen every user sees).
-   TODO: [data-part="panel"]. AuthLayout drops its opaque fill so the field shows;
+   AuthLayout / AuthCard live outside task 17's `touches`: stems stay as the
+   documented fallback. AuthLayout drops its opaque fill so the field shows;
    AuthCard gets the print offset (3px dark / 2px light), no blur.
    -------------------------------------------------------------------------- */
 body.scarlet-register-dark [class*="AuthLayout__"],
@@ -503,6 +680,136 @@ body.scarlet-register-light [class*="AuthCard__"] {
   border-radius: var(--sr-r);
   border: 1px solid var(--mrx-surface-container-line);
   box-shadow: var(--sr-offset-shadow);
+}
+
+/* --------------------------------------------------------------------------
+   §11 Room header (proof .ng-chan). data-part="header"; name in display face,
+   topic in mono, smoked-glass plate + bottom filament hairline.
+   -------------------------------------------------------------------------- */
+body.scarlet-register-dark [data-part='header'],
+body.scarlet-register-light [data-part='header'] {
+  position: relative;
+  background-color: var(--sr-glass-side);
+  border-bottom: 1px solid var(--sr-rule-soft);
+  border-radius: 0;
+}
+body.scarlet-register-dark [data-part='header']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(107, 155, 255, 0.5), rgba(92, 140, 255, 0.12) 32%, transparent 70%);
+}
+body.scarlet-register-light [data-part='header']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(47, 75, 134, 0.45), rgba(47, 75, 134, 0.1) 32%, transparent 70%);
+}
+body.scarlet-register-dark [data-part='header-name'],
+body.scarlet-register-light [data-part='header-name'] {
+  font-family: var(--sr-f-display);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+body.scarlet-register-dark [data-part='header-topic'],
+body.scarlet-register-light [data-part='header-topic'] {
+  font-family: var(--sr-f-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.02em;
+  color: var(--sr-dim);
+}
+
+/* --------------------------------------------------------------------------
+   §12 Side panel (proof .ng-side). data-part="panel" on MembersDrawer:
+   smoked-glass plate, mono section strip with a count chip, squared member
+   rows with hairline seams.
+   -------------------------------------------------------------------------- */
+body.scarlet-register-dark [data-part='panel'],
+body.scarlet-register-light [data-part='panel'] {
+  background-color: var(--sr-glass-side);
+  border-left: 1px solid var(--sr-rule-soft);
+  border-radius: 0;
+}
+body.scarlet-register-dark [data-part='panel'] [data-part='strip'],
+body.scarlet-register-light [data-part='panel'] [data-part='strip'] {
+  background-color: transparent;
+  border-bottom: 1px solid var(--sr-rule-soft);
+  border-radius: 0;
+}
+body.scarlet-register-dark [data-part='panel'] [data-part='strip'] p,
+body.scarlet-register-light [data-part='panel'] [data-part='strip'] p {
+  font-family: var(--sr-f-mono);
+  font-weight: 500;
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sr-mid);
+}
+body.scarlet-register-dark [data-part='count'],
+body.scarlet-register-light [data-part='count'] {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 3px 5px 2px;
+  border-radius: var(--sr-r-chip);
+  border: 1px solid var(--sr-rule-soft);
+  background: rgba(3, 7, 15, 0.72);
+  color: var(--sr-dim);
+  font-family: var(--sr-f-mono);
+  font-weight: 400;
+  font-size: 0.5625rem;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+body.scarlet-register-light [data-part='count'] {
+  background: rgba(223, 233, 247, 0.9);
+}
+body.scarlet-register-dark [data-part='panel'] [data-part='member'],
+body.scarlet-register-light [data-part='panel'] [data-part='member'] {
+  border-radius: 0;
+  border-bottom: 1px solid var(--sr-rule-soft);
+  background-color: transparent;
+  font-family: var(--sr-f-body);
+  transition: background-color 0.14s var(--sr-ease);
+}
+body.scarlet-register-dark [data-part='panel'] [data-part='member']:hover,
+body.scarlet-register-light [data-part='panel'] [data-part='member']:hover {
+  background-image: linear-gradient(90deg, var(--sr-rule), transparent 72%);
+}
+body.scarlet-register-dark [data-part='panel'] [data-part='section-label'],
+body.scarlet-register-light [data-part='panel'] [data-part='section-label'] {
+  font-family: var(--sr-f-mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sr-dim);
+}
+
+/* --------------------------------------------------------------------------
+   §13 Fonts (proof §5 / proposal §8.6). Syne on names, titles and buttons;
+   Plex on counts, hashes, timestamps, chips and meta; body/messages stay
+   Nunito. Before task 17 these tokens were declared and never used.
+   -------------------------------------------------------------------------- */
+body.scarlet-register-dark button,
+body.scarlet-register-light button {
+  font-family: var(--sr-f-display);
+}
+body.scarlet-register-dark code,
+body.scarlet-register-light code,
+body.scarlet-register-dark kbd,
+body.scarlet-register-light kbd,
+body.scarlet-register-dark samp,
+body.scarlet-register-light samp {
+  font-family: var(--sr-f-mono);
 }
 
 /* --------------------------------------------------------------------------
