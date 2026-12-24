@@ -1,6 +1,6 @@
 pkgbase = maretrix
 	pkgdesc = Matrix client (daiwascarlet fork of Sable) — Tauri desktop app
-	pkgver = 1.1.1
+	pkgver = 1.2.0
 	pkgrel = 1
 	url = https://daiwascarlet.com
 	arch = x86_64
@@ -22,7 +22,7 @@ pkgbase = maretrix
 	depends = gst-plugins-bad-libs
 	depends = xorg-xwayland
 	options = !lto
-	source = maretrix-v1.1.1.tar.gz::https://github.com/peakbluealbum/maretrix/archive/refs/tags/v1.1.1.tar.gz
+	source = maretrix-v1.2.0.tar.gz::https://github.com/peakbluealbum/maretrix/archive/refs/tags/v1.2.0.tar.gz
 	sha256sums = 7335fc01fe4b4ad0217a806e46a79fcc812a5c6d88651973c21747a493709795
 
 pkgname = maretrix
