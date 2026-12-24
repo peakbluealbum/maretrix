@@ -17,7 +17,7 @@ import {
   toRem,
 } from 'folds';
 import { TooltipProvider } from '$components/overlay-stack';
-import type { MatrixClient, Room, RoomMember } from '$types/matrix-sdk';
+import type { MatrixClient, MatrixEvent, Room, RoomMember } from '$types/matrix-sdk';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import classNames from 'classnames';
 
@@ -42,11 +42,17 @@ import {
   chipIcon,
   composerIcon,
   Funnel,
+  Lock,
   MagnifyingGlass,
+  Phone,
+  PushPin,
   userFallbackIcon,
   X,
 } from '$components/icons/phosphor';
 import { useRoomTypingMember } from '$hooks/useRoomTypingMembers';
+import { useRoomName, useRoomTopic } from '$hooks/useRoomMeta';
+import { useRoomPinnedEvents } from '$hooks/useRoomPinnedEvents';
+import { useCallMembers, useCallSession } from '$hooks/useCall';
 import { useMediaAuthentication } from '$hooks/useMediaAuthentication';
 import { useMembershipFilter, useMembershipFilterMenu } from '$hooks/useMemberFilter';
 import { useMemberPowerSort, useMemberSort, useMemberSortMenu } from '$hooks/useMemberSort';
@@ -69,6 +75,114 @@ type MemberDrawerHeaderProps = {
   room: Room;
   hideText?: boolean;
 };
+
+function ChannelDrawerHeader() {
+  return (
+    <Header data-part="strip" className={css.MembersDrawerHeader} variant="Background" size="600">
+      <Box grow="Yes" alignItems="Center" gap="200">
+        {chipIcon(Lock)}
+        <Text size="H5" truncate>
+          Channel
+        </Text>
+      </Box>
+    </Header>
+  );
+}
+
+/** Proof .ng-topicpanel: room name, topic and the encryption line at the top of the channel panel. */
+function ChannelInfoBlock({ room }: { room: Room }) {
+  const name = useRoomName(room);
+  const topic = useRoomTopic(room);
+  const encrypted = room.hasEncryptionStateEvent();
+
+  return (
+    <Box data-part="channel-info" direction="Column" gap="100" className={css.ChannelInfoBlock}>
+      <Text data-part="channel-name" size="H5" truncate>
+        {name}
+      </Text>
+      {topic && (
+        <Text data-part="channel-topic" size="T200" priority="300">
+          {topic}
+        </Text>
+      )}
+      <span data-part="channel-encryption">
+        {encrypted ? 'End-to-end encrypted' : 'Unencrypted'}
+      </span>
+    </Box>
+  );
+}
+
+/** Proof .ng-pins: the room's pinned messages, newest last, capped at three snippets. */
+function PinnedBlock({ room }: { room: Room }) {
+  const pinnedIds = useRoomPinnedEvents(room);
+  const pins = pinnedIds
+    .map((eventId) => room.findEventById(eventId))
+    .filter((evt): evt is MatrixEvent => !!evt)
+    .map((evt) => {
+      const body = evt.getContent().body;
+      const senderId = evt.getSender();
+      return {
+        eventId: evt.getId() ?? '',
+        sender: senderId ? (getMemberDisplayName(room, senderId) ?? senderId) : '',
+        body: typeof body === 'string' ? body : '',
+        ts: evt.getTs(),
+      };
+    })
+    .filter((pin) => pin.body.length > 0)
+    .slice(0, 3);
+
+  if (pins.length === 0) return null;
+
+  return (
+    <>
+      <Box data-part="strip" className={css.SideBlockStrip} direction="Column">
+        <Box alignItems="Center" gap="200">
+          {chipIcon(PushPin)}
+          <Text size="T200">Pinned</Text>
+          <span data-part="count">{pins.length}</span>
+        </Box>
+      </Box>
+      <Box data-part="pins" direction="Column" gap="100" className={css.SideBlock}>
+        {pins.map((pin) => (
+          <Box data-part="pin" key={pin.eventId} direction="Column" gap="100">
+            <b data-part="pin-meta">
+              {pin.sender} ·{' '}
+              {new Date(pin.ts).toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false,
+              })}
+            </b>
+            <p data-part="pin-body">{pin.body}</p>
+          </Box>
+        ))}
+      </Box>
+    </>
+  );
+}
+
+/** Proof .ng-call: shown only while the room has live call memberships. */
+function CallBlock({ room }: { room: Room }) {
+  const callSession = useCallSession(room);
+  const callMembers = useCallMembers(room, callSession);
+
+  if (callMembers.length === 0) return null;
+
+  return (
+    <>
+      <Box data-part="strip" className={css.SideBlockStrip} direction="Column">
+        <Box alignItems="Center" gap="200">
+          {chipIcon(Phone)}
+          <Text size="T200">Call</Text>
+          <span data-part="count">{callMembers.length}</span>
+        </Box>
+      </Box>
+      <Box data-part="call" direction="Column" gap="100" className={css.SideBlock}>
+        <p data-part="call-status">{`${callMembers.length} in call`}</p>
+      </Box>
+    </>
+  );
+}
 function MemberDrawerHeader({ room, hideText }: MemberDrawerHeaderProps) {
   const setPeopleDrawer = useSetSetting(settingsAtom, 'isPeopleDrawer');
 
@@ -341,6 +455,8 @@ export function MembersDrawer({ room, members }: MembersDrawerProps) {
         width: isMobile ? '100%' : toRem(curWidth),
       }}
     >
+      {!hideText && <ChannelDrawerHeader />}
+      {!hideText && <ChannelInfoBlock room={room} />}
       <MemberDrawerHeader room={room} hideText={hideText} />
       <Box className={css.MemberDrawerContentBase} grow="Yes">
         {!isMobile && (
@@ -359,6 +475,8 @@ export function MembersDrawer({ room, members }: MembersDrawerProps) {
           <Box className={css.MemberDrawerContent} direction="Column" gap="200">
             {!hideText && (
               <>
+                <CallBlock room={room} />
+                <PinnedBlock room={room} />
                 <Box
                   ref={scrollTopAnchorRef}
                   className={css.DrawerGroup}

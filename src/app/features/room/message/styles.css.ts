@@ -9,6 +9,15 @@ export const MessageBaseBubbleCollapsed = style({
   paddingTop: 0,
 });
 
+/**
+ * Default (Modern) layout content plate. Layout-neutral: a full-width block in every theme except
+ * Scarlet Register, where scarlet-register.css turns [data-part='bubble'] into the proof bubble.
+ */
+export const MessageBubble = style({
+  minWidth: 0,
+  maxWidth: '100%',
+});
+
 export const MessageForceHover = style({
   backgroundColor: `${color.Surface.ContainerHover} !important`,
 });

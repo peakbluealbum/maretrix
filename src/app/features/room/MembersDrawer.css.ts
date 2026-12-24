@@ -42,3 +42,24 @@ export const DrawerVirtualItem = style({
   left: 0,
   width: '100%',
 });
+
+/** Channel info block at the top of the panel (task 22 §4, proof .ng-topicpanel). */
+export const ChannelInfoBlock = style({
+  flexShrink: 0,
+  padding: `${config.space.S300} ${config.space.S300} ${config.space.S300}`,
+  borderBottom: '1px solid var(--mrx-bg-container-line)',
+});
+
+/** Section strips inside the panel (Call / Pinned), matching the members header strip. */
+export const SideBlockStrip = style({
+  flexShrink: 0,
+  padding: `0 ${config.space.S300}`,
+  minHeight: '34px',
+  justifyContent: 'center',
+  borderBottom: '1px solid var(--mrx-bg-container-line)',
+});
+
+/** Pins / call block body inside the scroll area. */
+export const SideBlock = style({
+  padding: `${config.space.S200} ${config.space.S300} ${config.space.S300}`,
+});

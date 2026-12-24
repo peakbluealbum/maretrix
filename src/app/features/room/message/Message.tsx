@@ -185,8 +185,10 @@ function WrappedMessage({
       onActionModeChange={handleSwipeActionChange}
     >
       <ModernLayout before={avatarJSX}>
-        {headerJSX}
-        {msgContentJSX}
+        <Box data-part="bubble" className={css.MessageBubble} direction="Column">
+          {headerJSX}
+          {msgContentJSX}
+        </Box>
       </ModernLayout>
     </SwipeableMessageWrapper>
   );
@@ -441,6 +443,7 @@ function MessageInternal(
     if (!collapsed)
       return (
         <Box
+          data-part="message-head"
           gap="300"
           direction={
             messageLayout === MessageLayout.Compact ||
