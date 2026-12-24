@@ -106,6 +106,37 @@ type ThemeCatalogSettingsProps = {
   onBrowseOpenChange?: (open: boolean) => void;
 };
 
+/** Local theme/tweak import card; shown on Appearance with or without a catalog. */
+export function ThemeImportSetting() {
+  const [importModalOpen, setImportModalOpen] = useState(false);
+
+  return (
+    <>
+      <SequenceCard className={SequenceCardStyle} variant="SurfaceVariant" direction="Column">
+        <SettingTile
+          title="Import a theme or tweak"
+          focusId="theme-import-open"
+          description="Add a theme or @mrx-tweak overlay from a link or a CSS file on your device."
+          after={
+            <Button
+              variant="Secondary"
+              fill="Soft"
+              outlined
+              size="300"
+              radii="300"
+              onClick={() => setImportModalOpen(true)}
+            >
+              <Text size="B300">Import…</Text>
+            </Button>
+          }
+        />
+      </SequenceCard>
+
+      <ThemeImportModal open={importModalOpen} onClose={() => setImportModalOpen(false)} />
+    </>
+  );
+}
+
 type CatalogTweakCardProps = {
   displayName: string;
   description: string;
@@ -236,7 +267,6 @@ export function ThemeCatalogSettings({ mode, onBrowseOpenChange }: ThemeCatalogS
 
   const isAppearanceMode = mode === 'appearance';
   const [browseOpen, setBrowseOpen] = useState(false);
-  const [importModalOpen, setImportModalOpen] = useState(false);
 
   const appearanceCatalogBrowseWasOpenRef = useRef(false);
   const tweakFavoritesSnapshotAtAppearanceCatalogOpenRef = useRef<Set<string>>(new Set());
@@ -1391,27 +1421,7 @@ export function ThemeCatalogSettings({ mode, onBrowseOpenChange }: ThemeCatalogS
               />
             </SequenceCard>
           )}
-          <SequenceCard className={SequenceCardStyle} variant="SurfaceVariant" direction="Column">
-            <SettingTile
-              title="Import a theme or tweak"
-              focusId="theme-import-open"
-              description="Add a theme or @mrx-tweak overlay from a link or a CSS file on your device."
-              after={
-                <Button
-                  variant="Secondary"
-                  fill="Soft"
-                  outlined
-                  size="300"
-                  radii="300"
-                  onClick={() => setImportModalOpen(true)}
-                >
-                  <Text size="B300">Import…</Text>
-                </Button>
-              }
-            />
-          </SequenceCard>
-
-          <ThemeImportModal open={importModalOpen} onClose={() => setImportModalOpen(false)} />
+          <ThemeImportSetting />
         </>
       )}
 
