@@ -185,6 +185,7 @@ import { AttachmentContent } from '$components/attachment-sheet/AttachmentConten
 import { MobileSwipeDownModal } from '$components/MobileSwipeDownModal';
 import { SchedulePickerDialog } from './schedule-send';
 import * as css from './schedule-send/SchedulePickerDialog.css';
+import * as roomInputCss from './RoomInput.css';
 import { accentIconStyle } from '$styles/accent';
 import {
   getAudioMsgContent,
@@ -2712,6 +2713,13 @@ export const RoomInput = forwardRef<HTMLDivElement, RoomInputProps>(
           }
           bottom={<MarkdownFormattingToolbarBottom controller={editor} />}
         />
+        {isMobile && emojiBoardTab !== undefined && (
+          <div
+            className={roomInputCss.MobilePickerLift}
+            data-testid="mobile-picker-lift"
+            aria-hidden="true"
+          />
+        )}
         {showSchedulePicker && !threadRootId && (
           <SchedulePickerDialog
             initialTime={scheduledTime?.getTime()}

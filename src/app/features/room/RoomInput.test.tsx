@@ -1463,6 +1463,27 @@ describe('RoomInput submit regressions', () => {
     expect(document.activeElement).not.toBe(editor);
   });
 
+  it('reserves the picker sheet height below the composer while the mobile board is open', () => {
+    testState.isMobile = true;
+    testState.editorTriggerButtons = true;
+    render(<RoomInputHarness />);
+
+    expect(screen.queryByTestId('mobile-picker-lift')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Open emoji board' }));
+    expect(screen.getByTestId('mobile-picker-lift')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Open emoji board' }));
+    expect(screen.queryByTestId('mobile-picker-lift')).not.toBeInTheDocument();
+  });
+
+  it('does not reserve picker space on desktop', () => {
+    testState.editorTriggerButtons = true;
+    render(<RoomInputHarness />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open emoji board' }));
+
+    expect(screen.queryByTestId('mobile-picker-lift')).not.toBeInTheDocument();
+  });
+
   it('keeps an unsent draft across a composer remount', async () => {
     const input = render(<RoomInputHarness />);
     render(<DraftObserver />);
