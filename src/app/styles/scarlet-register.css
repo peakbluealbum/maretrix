@@ -244,6 +244,28 @@ body.scarlet-register-light > #root {
   background: transparent;
 }
 
+/* Mobile field (task 22 §2). iOS Safari ignores `background-attachment: fixed` and treats it as
+   scroll, so the grid was cut at the body box and broke into gaps as the viewport moved. Paint
+   the same field in a viewport-fixed layer instead; the body's own copy is switched off so the
+   grid is drawn exactly once. */
+@media (max-width: 750px) {
+  body.scarlet-register-dark,
+  body.scarlet-register-light {
+    background-image: none;
+  }
+  body.scarlet-register-dark::before,
+  body.scarlet-register-light::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-color: var(--sr-field);
+    background-image: var(--sr-field-image);
+    background-size: var(--sr-field-size);
+  }
+}
+
 /* Field visibility (task 17 §4). The room route paints PageRoot (Background) and Page
    (Surface) with opaque container colours; both are ancestors of the timeline wrapper,
    so :has() clears them and the field shows through the glass chrome below. */
@@ -257,6 +279,41 @@ body.scarlet-register-dark [class*="Sidebar_Sidebar__"],
 body.scarlet-register-light [class*="Sidebar_Sidebar__"] {
   background-color: var(--sr-glass-rail);
   border-right-color: var(--sr-rule-soft);
+}
+
+/* Field continuity (task 22 §2). The grid must read as one continuous 32/160 field at 390 and
+   1440: every chrome surface on the room route is glass, and nothing paints an opaque container
+   colour over it.
+   - [data-chat-swipe] is SwipeableChatWrapper's mobile-only container, which painted
+     Surface.Container (#0c172a) over the whole room view below the header — the grid stopped
+     dead at the header and reappeared around the composer.
+   - the room list is PageNav; its NavItem rows paint --mrx-bg-container (opaque) unless the
+     variant is cleared. Room rows already clear it via [data-part='room']. */
+body.scarlet-register-dark [data-chat-swipe],
+body.scarlet-register-light [data-chat-swipe] {
+  background: transparent !important;
+}
+body.scarlet-register-dark [class*='style_PageNav_size_'],
+body.scarlet-register-light [class*='style_PageNav_size_'],
+body.scarlet-register-dark [class*='style_PageNav__'],
+body.scarlet-register-light [class*='style_PageNav__'] {
+  background-color: var(--sr-glass-list);
+}
+body.scarlet-register-dark [class*='styles_NavItemBase'],
+body.scarlet-register-light [class*='styles_NavItemBase'] {
+  background-color: transparent;
+}
+body.scarlet-register-dark [class*='styles_NavItemBase']:hover,
+body.scarlet-register-dark [class*='styles_NavItemBase'][data-hover='true'],
+body.scarlet-register-light [class*='styles_NavItemBase']:hover,
+body.scarlet-register-light [class*='styles_NavItemBase'][data-hover='true'] {
+  background-color: transparent;
+  background-image: linear-gradient(90deg, var(--sr-rule), transparent 72%);
+}
+body.scarlet-register-dark [class*='styles_NavItemBase'][aria-selected='true'],
+body.scarlet-register-light [class*='styles_NavItemBase'][aria-selected='true'] {
+  background-color: transparent;
+  background-image: linear-gradient(90deg, var(--sr-rule), transparent 58%);
 }
 
 /* --------------------------------------------------------------------------
@@ -482,6 +539,47 @@ body.scarlet-register-light [data-part='room-topic'] {
   color: var(--sr-dim);
 }
 
+/* Left panel grammar (task 22 §5, proof .ng-room / .ng-group / .ng-rail): numbered rows via a CSS
+   counter on the room list (the virtualizer renders rows in order), mono group headers, count
+   chips on unread badges, squared rail tiles with the proof's blue active bar. */
+body.scarlet-register-dark [class*='style_PageNavContent__'],
+body.scarlet-register-light [class*='style_PageNavContent__'] {
+  counter-reset: sr-room;
+}
+body.scarlet-register-dark [data-part='room'],
+body.scarlet-register-light [data-part='room'] {
+  counter-increment: sr-room;
+}
+body.scarlet-register-dark [data-part='room-name']::before,
+body.scarlet-register-light [data-part='room-name']::before {
+  content: counter(sr-room, decimal-leading-zero);
+  margin-right: 7px;
+  font-family: var(--sr-f-mono);
+  font-weight: 400;
+  font-size: 0.58rem;
+  letter-spacing: 0.06em;
+  color: var(--sr-dim);
+  font-variant-numeric: tabular-nums;
+}
+body.scarlet-register-dark [class*='styles_NavCategoryHeader'],
+body.scarlet-register-light [class*='styles_NavCategoryHeader'] {
+  font-family: var(--sr-f-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--sr-dim);
+}
+body.scarlet-register-dark [class*='Sidebar_SidebarItem__'],
+body.scarlet-register-light [class*='Sidebar_SidebarItem__'] {
+  border-radius: var(--sr-r-chip);
+}
+body.scarlet-register-dark [class*='Sidebar_SidebarItem__']::before,
+body.scarlet-register-light [class*='Sidebar_SidebarItem__']::before {
+  border-radius: 0;
+  background: var(--sr-blue);
+  box-shadow: var(--sr-glow-sm);
+}
+
 /* --------------------------------------------------------------------------
    §7 Timeline (proof §5.2, §5.5, §5.6). data-part: timeline, message, day,
    seam, bubble. The wrapper's inline Surface.Container fill is cleared to
@@ -552,44 +650,26 @@ body.scarlet-register-light [data-part='seam'] > div > div {
   background: linear-gradient(90deg, transparent, rgba(107, 155, 255, 0.55), transparent) !important;
 }
 
-/* Message rows (proof .ng-msg). */
+/* Message rows (proof .ng-msg): the row is a flat grid — the bubble carries the chrome. */
 body.scarlet-register-dark [data-part='message'],
 body.scarlet-register-light [data-part='message'] {
   border-radius: 0;
-  border-bottom: 1px solid var(--sr-rule-soft);
+  border-bottom: 0;
   transition:
     background-color 0.14s var(--sr-ease),
     box-shadow 0.14s var(--sr-ease);
 }
-body.scarlet-register-dark [data-part='message'][data-own='true'] {
-  background-image: linear-gradient(90deg, transparent 55%, rgba(92, 140, 255, 0.08));
+
+/* Own messages mirror the row: avatar on the right (proof .ng-msg.is-own). */
+body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='row'],
+body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='row'] {
+  flex-direction: row-reverse;
 }
-body.scarlet-register-dark [data-part='message']:hover,
-body.scarlet-register-dark [data-part='message'][data-hover='true'],
-body.scarlet-register-dark [data-part='message'][data-message-id]:hover {
-  background-color: transparent !important;
-  background-image: linear-gradient(
-    90deg,
-    rgba(255, 58, 88, 0.1),
-    rgba(92, 140, 255, 0.06) 55%,
-    transparent 80%
-  );
-  box-shadow:
-    inset 2px 0 0 var(--sr-hi),
-    0 0 14px -4px rgba(255, 58, 88, 0.45);
+body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='hold'],
+body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='hold'] {
+  align-items: flex-end;
 }
-body.scarlet-register-light [data-part='message']:hover,
-body.scarlet-register-light [data-part='message'][data-hover='true'],
-body.scarlet-register-light [data-part='message'][data-message-id]:hover {
-  background-color: transparent !important;
-  background-image: linear-gradient(
-    90deg,
-    rgba(200, 16, 46, 0.07),
-    rgba(47, 75, 134, 0.05) 55%,
-    transparent 80%
-  );
-  box-shadow: inset 2px 0 0 var(--sr-hi);
-}
+
 body.scarlet-register-dark [data-part='message'] [class*='Username__'],
 body.scarlet-register-light [data-part='message'] [class*='Username__'],
 body.scarlet-register-dark [data-part='message'] [class*='Username__'] *,
@@ -598,44 +678,171 @@ body.scarlet-register-light [data-part='message'] [class*='Username__'] * {
   font-weight: 700;
   letter-spacing: 0;
 }
+body.scarlet-register-dark [data-part='message'] [data-part='message-head'] [class*='Username__'],
+body.scarlet-register-light [data-part='message'] [data-part='message-head'] [class*='Username__'] {
+  font-size: 0.78rem;
+}
 body.scarlet-register-dark [data-part='message'] time,
 body.scarlet-register-light [data-part='message'] time {
   font-family: var(--sr-f-mono);
-  font-size: 0.6rem;
+  font-size: 0.56rem;
   letter-spacing: 0.08em;
   color: var(--sr-dim);
   font-variant-numeric: tabular-nums;
 }
-body.scarlet-register-dark [data-part='message'] [class*='MessageTextBody__'],
-body.scarlet-register-light [data-part='message'] [class*='MessageTextBody__'] {
+body.scarlet-register-dark [data-part='message'] [data-part='bubble'] [class*='MessageTextBody__'],
+body.scarlet-register-light [data-part='message'] [data-part='bubble'] [class*='MessageTextBody__'] {
   font-family: var(--sr-f-body);
+  font-size: 0.84rem !important; /* proof .ng-body: Nunito 13.44px */
+  line-height: 1.62;
+  color: var(--sr-bone);
 }
 body.scarlet-register-dark [data-part='message'] [class*='PronounPill'],
 body.scarlet-register-light [data-part='message'] [class*='PronounPill'] {
   font-family: var(--sr-f-mono);
   border-radius: var(--sr-r-chip);
 }
+body.scarlet-register-dark [data-part='bubble'] [data-part='message-head'],
+body.scarlet-register-light [data-part='bubble'] [data-part='message-head'] {
+  margin-bottom: 4px;
+}
 
-/* Bubbles (proof §5.6) — only the Bubble layout renders [data-part="bubble"]. */
+/* Bubbles (proof §5.6) — the default layout wraps header + content in [data-part="bubble"],
+   and the Bubble layout's BubbleContent already carries the same hook. Received: smoked glass
+   with a chamfered top-right corner. Own: the deep-blue wash, chamfered bottom-right. */
 body.scarlet-register-dark [data-part='bubble'],
 body.scarlet-register-light [data-part='bubble'] {
-  border-radius: var(--sr-r);
+  position: relative;
+  max-width: min(520px, 100%);
+  padding: 9px 13px 10px 13px;
   border: 1px solid var(--sr-rule-soft);
-  box-shadow: inset 2px 0 0 var(--sr-filament);
+  border-radius: 0;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--sr-cut)) 0,
+    100% var(--sr-cut),
+    100% 100%,
+    0 100%
+  );
   transition:
     border-color 0.14s var(--sr-ease),
-    background-color 0.14s var(--sr-ease);
+    background-color 0.14s var(--sr-ease),
+    opacity 0.14s var(--sr-ease);
+}
+body.scarlet-register-dark [data-part='bubble'] {
+  background: rgba(255, 255, 255, 0.035);
+}
+body.scarlet-register-light [data-part='bubble'] {
+  background: rgba(255, 255, 255, 0.55);
+}
+body.scarlet-register-dark [data-part='bubble']::before,
+body.scarlet-register-light [data-part='bubble']::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  background: var(--sr-filament);
+  opacity: 0.32;
+  transition: opacity 0.14s var(--sr-ease);
+}
+body.scarlet-register-dark [data-part='bubble']::after,
+body.scarlet-register-light [data-part='bubble']::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 17px;
+  height: 17px;
+  transform: translate(8.5px, -8.5px) rotate(45deg);
+  border-bottom: 1px solid var(--sr-rule-soft);
+  background: var(--sr-field);
+}
+/* The bubble layout's own arrow and plate are replaced by the chamfer. */
+body.scarlet-register-dark [data-part='bubble'] > svg,
+body.scarlet-register-light [data-part='bubble'] > svg {
+  display: none;
 }
 body.scarlet-register-dark [data-part='message']:hover [data-part='bubble'],
 body.scarlet-register-light [data-part='message']:hover [data-part='bubble'] {
   border-color: var(--sr-rule);
 }
-/* 07 hover glow on the hovered message row. */
 body.scarlet-register-dark [data-part='message']:hover [data-part='bubble'] {
+  background: rgba(255, 255, 255, 0.05);
+}
+body.scarlet-register-light [data-part='message']:hover [data-part='bubble'] {
+  background: rgba(255, 255, 255, 0.75);
+}
+body.scarlet-register-dark [data-part='message']:hover [data-part='bubble']::before,
+body.scarlet-register-light [data-part='message']:hover [data-part='bubble']::before {
+  opacity: 1;
+}
+/* 07 hover glow (owner pick) on the hovered message's bubble. drop-shadow follows the clipped
+   chamfer; a plain box-shadow would be cut away by clip-path. */
+body.scarlet-register-dark [data-part='message']:hover [data-part='bubble'],
+body.scarlet-register-dark [data-part='message'][data-hover='true'] [data-part='bubble'] {
   border-color: rgba(255, 58, 88, 0.55);
-  box-shadow:
-    inset 2px 0 0 var(--sr-hi),
-    0 0 14px -4px rgba(255, 58, 88, 0.5);
+  filter: drop-shadow(0 0 7px rgba(255, 58, 88, 0.5));
+}
+body.scarlet-register-dark [data-part='message']:hover [data-part='bubble']::before,
+body.scarlet-register-dark [data-part='message'][data-hover='true'] [data-part='bubble']::before {
+  background: var(--sr-hi);
+  box-shadow: var(--sr-glow-hi-sm);
+}
+body.scarlet-register-light [data-part='message']:hover [data-part='bubble'],
+body.scarlet-register-light [data-part='message'][data-hover='true'] [data-part='bubble'] {
+  border-color: rgba(47, 75, 134, 0.42);
+}
+body.scarlet-register-light [data-part='message']:hover [data-part='bubble']::before,
+body.scarlet-register-light [data-part='message'][data-hover='true'] [data-part='bubble']::before {
+  background: var(--sr-hi);
+}
+
+/* Own bubble: deep-blue wash, bottom-right chamfer, blue filament on the right edge. */
+body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='bubble'] {
+  max-width: min(500px, 100%);
+  background: linear-gradient(135deg, rgba(92, 140, 255, 0.22), rgba(92, 140, 255, 0.07) 62%);
+  border-color: rgba(107, 155, 255, 0.3);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--sr-cut)),
+    calc(100% - var(--sr-cut)) 100%,
+    0 100%
+  );
+}
+body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='bubble'] {
+  max-width: min(500px, 100%);
+  background: linear-gradient(135deg, rgba(47, 75, 134, 0.22), rgba(47, 75, 134, 0.07) 62%);
+  border-color: rgba(47, 75, 134, 0.3);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--sr-cut)),
+    calc(100% - var(--sr-cut)) 100%,
+    0 100%
+  );
+}
+body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='bubble']::before,
+body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='bubble']::before {
+  left: auto;
+  right: 0;
+  background: var(--sr-blue);
+  opacity: 1;
+  box-shadow: var(--sr-glow-sm);
+}
+body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='bubble']::after,
+body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='bubble']::after {
+  top: auto;
+  right: 0;
+  bottom: 0;
+  transform: translate(8.5px, 8.5px) rotate(45deg);
+  border-bottom: 0;
+  border-top: 1px solid rgba(107, 155, 255, 0.45);
+}
+body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='bubble']::after {
+  border-top-color: rgba(47, 75, 134, 0.45);
 }
 
 /* --------------------------------------------------------------------------
@@ -792,6 +999,85 @@ body.scarlet-register-light [data-part='panel'] [data-part='section-label'] {
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--sr-dim);
+}
+
+/* Channel info block (task 22 §4, proof .ng-topicpanel): name in the display face, topic in Nunito,
+   encryption line in mono microtype. */
+body.scarlet-register-dark [data-part='panel'] [data-part='channel-info'],
+body.scarlet-register-light [data-part='panel'] [data-part='channel-info'] {
+  border-bottom: 1px solid var(--sr-rule-soft);
+  background-color: transparent;
+}
+body.scarlet-register-dark [data-part='channel-name'],
+body.scarlet-register-light [data-part='channel-name'] {
+  font-family: var(--sr-f-display);
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: -0.01em;
+  color: var(--sr-bone);
+}
+body.scarlet-register-dark [data-part='channel-topic'],
+body.scarlet-register-light [data-part='channel-topic'] {
+  font-family: var(--sr-f-body);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--sr-mid);
+}
+body.scarlet-register-dark [data-part='channel-encryption'],
+body.scarlet-register-light [data-part='channel-encryption'] {
+  font-family: var(--sr-f-mono);
+  font-size: 0.52rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sr-dim);
+}
+
+/* Pinned + Call blocks (proof .ng-pins / .ng-call). */
+body.scarlet-register-dark [data-part='panel'] [data-part='pins'],
+body.scarlet-register-light [data-part='panel'] [data-part='pins'],
+body.scarlet-register-dark [data-part='panel'] [data-part='call'],
+body.scarlet-register-light [data-part='panel'] [data-part='call'] {
+  padding: 6px 10px 10px;
+}
+body.scarlet-register-dark [data-part='pin'],
+body.scarlet-register-light [data-part='pin'] {
+  padding: 7px 9px 8px;
+  border-left: 1px solid rgba(92, 140, 255, 0.4);
+  background: rgba(0, 0, 0, 0.22);
+}
+body.scarlet-register-light [data-part='pin'] {
+  border-left-color: rgba(47, 75, 134, 0.4);
+  background: rgba(255, 255, 255, 0.5);
+}
+body.scarlet-register-dark [data-part='pin-meta'],
+body.scarlet-register-light [data-part='pin-meta'] {
+  display: block;
+  font-family: var(--sr-f-mono);
+  font-weight: 400;
+  font-size: 0.5rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sr-dim);
+}
+body.scarlet-register-dark [data-part='pin-body'],
+body.scarlet-register-light [data-part='pin-body'] {
+  margin: 3px 0 0;
+  font-family: var(--sr-f-body);
+  font-size: 0.7rem;
+  line-height: 1.45;
+  color: var(--sr-mid);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+body.scarlet-register-dark [data-part='call-status'],
+body.scarlet-register-light [data-part='call-status'] {
+  margin: 0;
+  font-family: var(--sr-f-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  color: var(--sr-mid);
 }
 
 /* --------------------------------------------------------------------------
