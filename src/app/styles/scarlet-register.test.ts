@@ -104,3 +104,65 @@ describe('Scarlet Register structural half (scarlet-register.css)', () => {
     expect(fixed).toHaveLength(MODES.length);
   });
 });
+
+describe('Scarlet Register pass 4a (task 25)', () => {
+  it('paints the bubble filament scarlet at rest, received and own', () => {
+    const before = cssNoComments.match(/\[data-part='bubble'\]::before[^{]*\{([^}]*)\}/);
+    expect(before?.[1]).toMatch(/background:\s*var\(--sr-hi\)/);
+    const ownBefore = cssNoComments.match(
+      /\[data-own='true'\] \[data-part='bubble'\]::before[^{]*\{([^}]*)\}/
+    );
+    expect(ownBefore?.[1]).toMatch(/background:\s*var\(--sr-hi\)/);
+  });
+
+  it('puts the edge glow on the unclipped hold (the bubble clip-path would clip it)', () => {
+    const glow = cssNoComments.match(
+      /\[data-part='hold'\]:has\(> \[data-part='bubble'\]\)::before[^{]*\{([^}]*)\}/
+    );
+    expect(glow?.[1]).toMatch(/box-shadow:\s*var\(--sr-glow-hi-sm\)/);
+    expect(glow?.[1]).toMatch(/z-index:\s*2/);
+    // no filter/box-shadow halo left on the clipped bubble itself
+    expect(cssNoComments).not.toMatch(/\[data-part='bubble'\][^{]*\{[^}]*filter:\s*drop-shadow/);
+  });
+
+  it('keeps the hovered row transparent (app row wash and pressed fill overridden)', () => {
+    expect(cssNoComments).toMatch(
+      /\[data-part='message'\]\[data-message-id\]:hover[\s\S]*?background-color:\s*transparent !important/
+    );
+    expect(cssNoComments).toMatch(
+      /\[data-part='message'\]\[data-hover='true'\]\s*\{[^}]*background-color:\s*transparent !important/
+    );
+  });
+
+  it('anchors the message tools to the bubble edge', () => {
+    const hold = cssNoComments.match(
+      /\[data-part='hold'\]:has\(> \[data-part='bubble'\]\)\s*\{([^}]*)\}/
+    );
+    expect(hold?.[1]).toMatch(/flex-grow:\s*0/);
+    expect(hold?.[1]).toMatch(/width:\s*fit-content/);
+    const tools = cssNoComments.match(/\[data-part='message-tools'\]\s*\{([^}]*)\}/);
+    expect(tools?.[1]).toMatch(/position:\s*absolute/);
+    expect(tools?.[1]).toMatch(/right:\s*4px/);
+  });
+
+  it('gives the composer a resting scarlet edge + glow and no contenteditable ring', () => {
+    const plate = cssNoComments.match(/\[class\*="Editor_Editor__"\][^{]*\{([^}]*)\}/);
+    expect(plate?.[1]).toMatch(/border-left:\s*2px solid var\(--sr-hi\)/);
+    expect(plate?.[1]).toMatch(/box-shadow:\s*var\(--sr-glow-hi-md\)/);
+    expect(cssNoComments).toMatch(
+      /\[class\*='Editor_Editor__'\] \[contenteditable='true'\]:focus-visible[\s\S]*?outline:\s*none/
+    );
+  });
+
+  it('rings the message avatar with a 1px scarlet hairline at the 2px chip radius', () => {
+    const avatar = cssNoComments.match(/\[class\*='MessageAvatar__'\][^{]*\{([^}]*)\}/);
+    expect(avatar?.[1]).toMatch(/border:\s*1px solid rgba\(255, 58, 88, 0\.75\)/);
+    expect(avatar?.[1]).toMatch(/border-radius:\s*var\(--sr-r-chip\)/);
+  });
+
+  it('drops the avatar gutter only for collapsed mobile rows', () => {
+    expect(cssNoComments).toMatch(
+      /@media \(max-width: 750px\) \{\s*body\.scarlet-register-dark \[data-part='message'\]\[data-collapsed='true'\] \[data-part='before'\][^{]*\{[^}]*display:\s*none/
+    );
+  });
+});

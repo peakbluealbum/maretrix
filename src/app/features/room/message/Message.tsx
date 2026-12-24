@@ -138,6 +138,7 @@ type WrappedMessageProps = {
   headerJSX: JSX.Element;
   avatarJSX: JSX.Element;
   msgContentJSX: JSX.Element;
+  optionsJSX?: ReactNode;
   messageLayout?: MessageLayout;
   handleSwipeReply?: () => void;
   handleSwipeEdit?: () => void;
@@ -148,6 +149,7 @@ function WrappedMessage({
   headerJSX,
   avatarJSX,
   msgContentJSX,
+  optionsJSX,
   messageLayout,
   handleSwipeReply,
   handleSwipeEdit,
@@ -184,7 +186,7 @@ function WrappedMessage({
       onEdit={handleSwipeEdit}
       onActionModeChange={handleSwipeActionChange}
     >
-      <ModernLayout before={avatarJSX}>
+      <ModernLayout before={avatarJSX} tools={optionsJSX}>
         <Box data-part="bubble" className={css.MessageBubble} direction="Column">
           {headerJSX}
           {msgContentJSX}
@@ -862,10 +864,39 @@ function MessageInternal(
   );
   const [swipeActionMode, setSwipeActionMode] = useState<SwipeActionMode>('none');
 
+  const optionsJSX =
+    !edit && (isDesktopHover || !!menu.anchor || isEmoji) ? (
+      <div className={css.MessageOptionsBase} ref={optionsRef} data-part="message-tools">
+        <OptionQuickMenu
+          mEvent={mEvent}
+          room={room}
+          closeMenu={closeMenu}
+          onReactionToggle={onReactionToggle}
+          relations={relations}
+          onReplyClick={onReplyClick}
+          onEditId={onEditId}
+          onReproxyId={onReproxyId}
+          hideReadReceipts={hideReadReceipts}
+          hideReplyButton={hideReplyButton}
+          showDeveloperTools={showDeveloperTools}
+          canPinEvent={canPinEvent}
+          canDelete={canDelete}
+          handleOpenMenu={handleOpenMenu}
+          menuAnchor={menu.anchor}
+          imagePackRooms={imagePackRooms}
+          setIsEmoji={setIsEmoji}
+          canSendReaction={canSendReaction}
+          isGif={isGif}
+        />
+      </div>
+    ) : null;
+  const toolsInHold = messageLayout === MessageLayout.Modern;
+
   return (
     <MessageBase
       data-part="message"
       data-own={senderId === mx.getUserId() ? 'true' : undefined}
+      data-collapsed={collapse ? 'true' : undefined}
       className={classNames(css.MessageBase, className, {
         [css.MessageBaseBubbleCollapsed]: messageLayout === MessageLayout.Bubble && collapse,
         [css.MessageForceHover]: menu.isPressing || isEmoji || !!menu.anchor,
@@ -886,31 +917,9 @@ function MessageInternal(
       {...focusWithinProps}
       ref={messageRef}
     >
-      {!edit && (isDesktopHover || !!menu.anchor || isEmoji) && (
-        <div className={css.MessageOptionsBase} ref={optionsRef}>
-          <OptionQuickMenu
-            mEvent={mEvent}
-            room={room}
-            closeMenu={closeMenu}
-            onReactionToggle={onReactionToggle}
-            relations={relations}
-            onReplyClick={onReplyClick}
-            onEditId={onEditId}
-            onReproxyId={onReproxyId}
-            hideReadReceipts={hideReadReceipts}
-            hideReplyButton={hideReplyButton}
-            showDeveloperTools={showDeveloperTools}
-            canPinEvent={canPinEvent}
-            canDelete={canDelete}
-            handleOpenMenu={handleOpenMenu}
-            menuAnchor={menu.anchor}
-            imagePackRooms={imagePackRooms}
-            setIsEmoji={setIsEmoji}
-            canSendReaction={canSendReaction}
-            isGif={isGif}
-          />
-        </div>
-      )}
+      {/* Modern layout renders the tools inside the bubble's hold (task 25 §3); the other layouts
+          keep the bar at the row level. */}
+      {!toolsInHold && optionsJSX}
 
       <div
         style={{
@@ -935,6 +944,7 @@ function MessageInternal(
           headerJSX={headerJSX(collapse)}
           avatarJSX={avatarJSX(collapse)}
           msgContentJSX={msgContentJSX}
+          optionsJSX={toolsInHold ? optionsJSX : undefined}
           messageLayout={messageLayout}
           handleSwipeReply={handleSwipeReply}
           handleSwipeEdit={handleSwipeEdit}
