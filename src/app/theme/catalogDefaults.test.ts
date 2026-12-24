@@ -21,4 +21,28 @@ describe('catalogDefaults', () => {
       'https://example.com/themes/'
     );
   });
+
+  it('treats the upstream Sable catalog as no catalog', () => {
+    expect(
+      themeCatalogListingBaseUrl('https://raw.githubusercontent.com/SableClient/themes/main/')
+    ).toBe('');
+    expect(themeCatalogListingBaseUrl('https://raw.githubusercontent.com/SableClient/themes')).toBe(
+      ''
+    );
+    expect(
+      themeCatalogListingBaseUrl('  https://raw.githubusercontent.com/sableclient/themes/main  ')
+    ).toBe('');
+    expect(themeCatalogListingBaseUrl('https://github.com/SableClient/themes')).toBe('');
+    expect(themeCatalogListingBaseUrl('https://github.com/SableClient/themes/')).toBe('');
+    expect(themeCatalogListingBaseUrl('https://www.github.com/SableClient/themes')).toBe('');
+  });
+
+  it('keeps other configured catalog bases', () => {
+    expect(themeCatalogListingBaseUrl('https://raw.githubusercontent.com/other/themes/main')).toBe(
+      'https://raw.githubusercontent.com/other/themes/main/'
+    );
+    expect(themeCatalogListingBaseUrl('https://github.com/example/themes')).toBe(
+      'https://github.com/example/themes/'
+    );
+  });
 });
