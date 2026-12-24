@@ -1,18 +1,55 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import changelogSource from '../../../../CHANGELOG.md?raw';
+import { parseLatestRelease, type ChangelogBlock, type ChangelogInline } from './changelog';
 import { WelcomePage } from './WelcomePage';
+
+function inlineText(runs: ChangelogInline[]): string {
+  return runs
+    .map((run) => {
+      switch (run.type) {
+        case 'text':
+        case 'code':
+          return run.text;
+        case 'strong':
+        case 'emphasis':
+        case 'link':
+          return inlineText(run.children);
+        default:
+          return '';
+      }
+    })
+    .join('');
+}
+
+/** Plain text of the first list item in a release section, or null when it has no list. */
+function firstItemText(blocks: ChangelogBlock[]): string | null {
+  for (const block of blocks) {
+    if (block.type === 'list') {
+      const first = block.items[0];
+      if (first) return inlineText(first);
+    }
+  }
+  return null;
+}
 
 describe('WelcomePage', () => {
   it('renders a collapsed release-notes block between the title and the links', () => {
+    const release = parseLatestRelease(changelogSource);
+    expect(release).not.toBeNull();
+    if (!release) return;
+    const firstItem = firstItemText(release.blocks);
+    expect(firstItem).toBeTruthy();
+    if (!firstItem) return;
+
     const { container } = render(<WelcomePage />);
     const details = container.querySelector('details');
     expect(details).not.toBeNull();
     expect(details?.open).toBe(false);
 
     const summary = details?.querySelector('summary');
-    expect(summary?.textContent).toContain('Release notes — v');
-    expect(details?.textContent).toContain('iOS');
-    expect(details?.textContent).toContain('A channel that is mostly threads opens full.');
+    expect(summary?.textContent).toBe(`Release notes — v${release.version}`);
+    expect(details?.textContent).toContain(firstItem);
 
     const title = screen.getByText('Welcome to Maretrix');
     const sourceLink = screen.getByText('Source Code');
