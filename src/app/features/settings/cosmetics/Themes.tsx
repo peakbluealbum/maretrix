@@ -1,8 +1,11 @@
 import type { ChangeEventHandler, KeyboardEventHandler } from 'react';
 import { type MouseEventHandler, useEffect, useMemo, useState } from 'react';
-import { Box, Chip, Input, Switch, Text, toRem } from 'folds';
-import { CaretDown, menuIcon } from '$components/icons/phosphor';
+import { Box, Button, Chip, Input, Menu, MenuItem, Switch, Text, config, toRem } from 'folds';
+import type { RectCords } from 'folds';
+import { CaretDown, composerIcon, menuIcon } from '$components/icons/phosphor';
 import { isKeyHotkey } from 'is-hotkey';
+import FocusTrap from 'focus-trap-react';
+import { PopOut } from '$components/overlay-stack';
 
 import {
   PANEL_SIZE_OPTIONS,
@@ -21,9 +24,10 @@ import {
 } from '$plugins/arborium';
 import { ThemeKind, useActiveTheme } from '$hooks/useTheme';
 import { useSetting } from '$state/hooks/settings';
-import type { PixelatedImageRenderingMode } from '$state/settings';
+import type { PixelatedImageRenderingMode, RenderUserCardsMode } from '$state/settings';
 import { ShowRoomIcon } from '$state/settings';
 import { settingsAtom } from '$state/settings';
+import { stopPropagation } from '$utils/keyboard';
 import { ThemeAppearanceSection } from './ThemeAppearanceSection';
 import { SelectShowPerRoomRoomIcon } from '$features/common-settings/appearance/Appearance';
 
@@ -604,6 +608,82 @@ function SelectShowRoomIcon() {
     />
   );
 }
+
+const profileCardRenderItems: { id: RenderUserCardsMode; name: string }[] = [
+  { id: 'both', name: 'Light & dark' },
+  { id: 'light', name: 'Light only' },
+  { id: 'dark', name: 'Dark only' },
+  { id: 'none', name: 'Off' },
+];
+
+function SelectRenderCustomProfileCards() {
+  const [menuCords, setMenuCords] = useState<RectCords>();
+  const [renderUserCardsMode, setRenderUserCardsMode] = useSetting(settingsAtom, 'renderUserCards');
+
+  const handleMenu: MouseEventHandler<HTMLButtonElement> = (evt) => {
+    setMenuCords(evt.currentTarget.getBoundingClientRect());
+  };
+
+  const handleSelect = (mode: RenderUserCardsMode) => {
+    setRenderUserCardsMode(mode);
+    setMenuCords(undefined);
+  };
+
+  const currentLabel =
+    profileCardRenderItems.find((i) => i.id === renderUserCardsMode)?.name ?? 'Light & dark';
+
+  return (
+    <>
+      <Button
+        size="300"
+        variant="Secondary"
+        outlined
+        fill="Soft"
+        radii="300"
+        after={composerIcon(CaretDown)}
+        onClick={handleMenu}
+      >
+        <Text size="T300">{currentLabel}</Text>
+      </Button>
+      <PopOut
+        anchor={menuCords}
+        offset={5}
+        position="Bottom"
+        align="End"
+        content={
+          <FocusTrap
+            focusTrapOptions={{
+              initialFocus: false,
+              onDeactivate: () => setMenuCords(undefined),
+              clickOutsideDeactivates: true,
+              isKeyForward: (evt: KeyboardEvent) =>
+                evt.key === 'ArrowDown' || evt.key === 'ArrowRight',
+              isKeyBackward: (evt: KeyboardEvent) =>
+                evt.key === 'ArrowUp' || evt.key === 'ArrowLeft',
+              escapeDeactivates: stopPropagation,
+            }}
+          >
+            <Menu>
+              <Box direction="Column" gap="100" style={{ padding: config.space.S100 }}>
+                {profileCardRenderItems.map((item) => (
+                  <MenuItem
+                    key={item.id}
+                    size="300"
+                    variant={renderUserCardsMode === item.id ? 'Primary' : 'Surface'}
+                    radii="300"
+                    onClick={() => handleSelect(item.id)}
+                  >
+                    <Text size="T300">{item.name}</Text>
+                  </MenuItem>
+                ))}
+              </Box>
+            </Menu>
+          </FocusTrap>
+        }
+      />
+    </>
+  );
+}
 export function Appearance({
   onThemeBrowserOpenChange,
 }: {
@@ -620,6 +700,11 @@ export function Appearance({
     'closeFoldersByDefault'
   );
   const [roomIconOverlay, setRoomIconOverlay] = useSetting(settingsAtom, 'roomIconOverlay');
+  const [legacyUsernameColor, setLegacyUsernameColor] = useSetting(
+    settingsAtom,
+    'legacyUsernameColor'
+  );
+  const [uniformIcons, setUniformIcons] = useSetting(settingsAtom, 'uniformIcons');
 
   return (
     <Box direction="Column" gap="700">
@@ -741,6 +826,31 @@ export function Appearance({
                 }
               />
             </SequenceCard>
+
+            <SettingToggle
+              title="Colorful Names"
+              focusId="colorful-names"
+              description="Assign unique colors to users based on their ID. Does not override room/space custom colors. Will override default role colors."
+              value={legacyUsernameColor}
+              onChange={setLegacyUsernameColor}
+            />
+
+            <SequenceCard className={SequenceCardStyle} variant="SurfaceVariant" direction="Column">
+              <SettingTile
+                title="Render Custom Profile Cards"
+                focusId="custom-profile-cards"
+                description="Choose whose profile card colors to show: everyone with a scheme, only light or dark schemes, or hide them."
+                after={<SelectRenderCustomProfileCards />}
+              />
+            </SequenceCard>
+
+            <SettingToggle
+              title="Consistent Icon Style"
+              focusId="consistent-icon-style"
+              description="Harmonize icon appearance with background fill"
+              value={uniformIcons}
+              onChange={setUniformIcons}
+            />
           </Box>
         </>
       )}

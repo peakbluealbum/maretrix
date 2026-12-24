@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ClientConfigProvider } from '$hooks/useClientConfig';
 import type * as ThemeModule from '$hooks/useTheme';
 
 import { Appearance } from './Themes';
@@ -32,6 +33,9 @@ type SettingsShape = {
   showEasterEggs: boolean;
   subspaceHierarchyLimit: number;
   pageZoom: number;
+  legacyUsernameColor: boolean;
+  uniformIcons: boolean;
+  renderUserCards: string;
 };
 
 let currentSettings: SettingsShape;
@@ -96,10 +100,13 @@ beforeEach(() => {
     incomingInlineImagesDefaultHeight: 32,
     incomingInlineImagesMaxHeight: 64,
     linkPreviewImageMaxHeight: 320,
-    twitterEmoji: true,
+    twitterEmoji: false,
     showEasterEggs: true,
     subspaceHierarchyLimit: 3,
     pageZoom: 100,
+    legacyUsernameColor: true,
+    uniformIcons: false,
+    renderUserCards: 'both',
   };
 });
 
@@ -208,5 +215,47 @@ describe('Appearance settings', () => {
 
     expect(screen.getAllByRole('button', { name: 'Scarlet Register Light' }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('button', { name: 'Scarlet Register' }).length).toBeGreaterThan(0);
+  });
+
+  it('shows no catalog onboarding, "Enable catalog" or catalog settings when no catalog base is configured', () => {
+    currentSettings = {
+      ...currentSettings,
+      themeCatalogOnboardingDone: false,
+      themeRemoteCatalogEnabled: true,
+    };
+
+    render(<Appearance />);
+
+    expect(screen.queryByText('Remote themes')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Enable catalog' })).not.toBeInTheDocument();
+    expect(screen.queryAllByText('Enable catalog')).toHaveLength(0);
+    expect(screen.queryByText('Browse catalog')).not.toBeInTheDocument();
+    expect(screen.queryByText('Saved')).not.toBeInTheDocument();
+    expect(screen.getAllByText('System Theme').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Manual Theme').length).toBeGreaterThan(0);
+    expect(screen.getByText('Import a theme or tweak')).toBeInTheDocument();
+  });
+
+  it('shows the catalog controls when a catalog base is configured', () => {
+    render(
+      <ClientConfigProvider value={{ themeCatalogBaseUrl: 'https://catalog.example/themes' }}>
+        <Appearance />
+      </ClientConfigProvider>
+    );
+
+    expect(screen.getByRole('button', { name: 'Enable catalog' })).toBeInTheDocument();
+  });
+
+  it('folds the identity options into Visual Tweaks without an Identity heading', () => {
+    render(<Appearance />);
+
+    expect(screen.queryByText('Identity')).not.toBeInTheDocument();
+    const visualTweaksHeading = screen.getByText('Visual Tweaks');
+    const colorfulNames = screen.getByText('Colorful Names');
+    expect(visualTweaksHeading.compareDocumentPosition(colorfulNames)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    );
+    expect(screen.getByText('Render Custom Profile Cards')).toBeInTheDocument();
+    expect(screen.getByText('Consistent Icon Style')).toBeInTheDocument();
   });
 });

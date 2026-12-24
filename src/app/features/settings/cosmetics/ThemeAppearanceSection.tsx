@@ -6,12 +6,14 @@ import { SequenceCard, SequenceCardStyle } from '$components/sequence-card';
 import { SettingTile } from '$components/setting-tile';
 import type { Theme } from '$hooks/useTheme';
 import { DarkTheme, LightTheme, ThemeKind, useThemeNames, useThemes } from '$hooks/useTheme';
+import { useOptionalClientConfig } from '$hooks/useClientConfig';
 import { useSetting } from '$state/hooks/settings';
 import { settingsAtom } from '$state/settings';
 import { useStore } from 'jotai/react';
 
+import { themeCatalogListingBaseUrl } from '../../../theme/catalogDefaults';
 import { useThemeCatalogOnboardingGate } from './ThemeCatalogOnboarding';
-import { ThemeCatalogSettings } from './ThemeCatalogSettings';
+import { ThemeCatalogSettings, ThemeImportSetting } from './ThemeCatalogSettings';
 
 function makeThemeOptions(themes: Theme[], themeNames: Record<string, string>) {
   return themes.map((theme) => ({
@@ -83,7 +85,7 @@ function SystemThemePreferences() {
   );
 }
 
-function ClassicThemeSection({ onRequestCatalogEnable }: { onRequestCatalogEnable: () => void }) {
+function ClassicThemeSection({ onRequestCatalogEnable }: { onRequestCatalogEnable?: () => void }) {
   const [systemTheme, setSystemTheme] = useSetting(settingsAtom, 'useSystemTheme');
 
   return (
@@ -112,25 +114,27 @@ function ClassicThemeSection({ onRequestCatalogEnable }: { onRequestCatalogEnabl
         />
       </SequenceCard>
 
-      <SequenceCard className={SequenceCardStyle} variant="SurfaceVariant" direction="Column">
-        <SettingTile
-          title="Enable catalog"
-          focusId="browse-remote-catalog"
-          description="Load remote themes and tweaks from the community catalog. You will be asked to confirm before any catalog content is fetched."
-          after={
-            <Button
-              variant="Secondary"
-              fill="Soft"
-              outlined
-              size="300"
-              radii="300"
-              onClick={onRequestCatalogEnable}
-            >
-              <Text size="B300">Enable catalog</Text>
-            </Button>
-          }
-        />
-      </SequenceCard>
+      {onRequestCatalogEnable && (
+        <SequenceCard className={SequenceCardStyle} variant="SurfaceVariant" direction="Column">
+          <SettingTile
+            title="Enable catalog"
+            focusId="browse-remote-catalog"
+            description="Load remote themes and tweaks from the community catalog. You will be asked to confirm before any catalog content is fetched."
+            after={
+              <Button
+                variant="Secondary"
+                fill="Soft"
+                outlined
+                size="300"
+                radii="300"
+                onClick={onRequestCatalogEnable}
+              >
+                <Text size="B300">Enable catalog</Text>
+              </Button>
+            }
+          />
+        </SequenceCard>
+      )}
     </Box>
   );
 }
@@ -143,11 +147,11 @@ function RemoteCatalogThemeSection({
   return <ThemeCatalogSettings mode="appearance" onBrowseOpenChange={onBrowseOpenChange} />;
 }
 
-export function ThemeAppearanceSection({
+function CatalogThemeAppearanceSection({
   onBrowseOpenChange,
 }: {
   onBrowseOpenChange?: (open: boolean) => void;
-} = {}) {
+}) {
   const store = useStore();
   const [onboardingDone] = useSetting(settingsAtom, 'themeCatalogOnboardingDone');
   const [catalogEnabled] = useSetting(settingsAtom, 'themeRemoteCatalogEnabled');
@@ -181,4 +185,28 @@ export function ThemeAppearanceSection({
       )}
     </Box>
   );
+}
+
+export function ThemeAppearanceSection({
+  onBrowseOpenChange,
+}: {
+  onBrowseOpenChange?: (open: boolean) => void;
+} = {}) {
+  const clientConfig = useOptionalClientConfig();
+  const catalogBase = themeCatalogListingBaseUrl(clientConfig.themeCatalogBaseUrl?.trim());
+  const hasCatalog = catalogBase.length > 0;
+
+  if (!hasCatalog) {
+    // 1.2.0 ships no remote catalog: no onboarding, no "Enable catalog", no catalog settings.
+    // Local theme/tweak import stays available.
+    return (
+      <Box direction="Column" gap="100">
+        <Text size="L400">Theme</Text>
+        <ClassicThemeSection />
+        <ThemeImportSetting />
+      </Box>
+    );
+  }
+
+  return <CatalogThemeAppearanceSection onBrowseOpenChange={onBrowseOpenChange} />;
 }
