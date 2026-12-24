@@ -5,7 +5,7 @@ This fork versions independently of upstream, starting at 1.0.0. Upstream's own 
 
 ## Unreleased
 
-Nothing yet — 1.1.1 shipped 2026-11-30 and the 1.2.0 line has not opened.
+1.2.0 is in progress (freeze 2026-12-31). Its section is written at the cut.
 
 ## 1.1.1
 
