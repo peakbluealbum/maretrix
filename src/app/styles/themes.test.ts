@@ -173,6 +173,18 @@ describe('neutral built-in themes (themes.css)', () => {
     expect(failures).toEqual([]);
   });
 
+  it('keeps Midnight pitch black for OLED (bg #000, near-black neutral ramp)', () => {
+    const midnight = block('midnight-theme');
+    expect(token(midnight, '--mrx-bg-container')).toBe('#000000');
+    for (const base of RAMP_BASES) {
+      for (const state of RAMP_STATES) {
+        const hex = token(midnight, `--mrx-${base}${state}`);
+        const [r, g, b] = hexToRgb(hex);
+        expect(Math.max(r, g, b), `${base}${state} ${hex}`).toBeLessThanOrEqual(0x1c);
+      }
+    }
+  });
+
   it('keeps the classic scarlet accent glow', () => {
     for (const { name, classic } of NEUTRALS) {
       expect(token(block(name), '--mrx-accent-glow')).toBe(
