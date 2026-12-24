@@ -235,7 +235,7 @@ const MemoizedTimelineItem = memo(
     const dividers = showDividers ? (
       <>
         {eventData.willRenderDayDivider && (
-          <MessageBase space={messageSpacing}>
+          <MessageBase space={messageSpacing} data-part="day">
             <TimelineDivider variant="Surface">
               <Badge as="span" size="500" variant="Secondary" fill="None" radii="300">
                 <Text size="L400">{getDayDividerText(eventData.mEvent.getTs())}</Text>
@@ -244,7 +244,7 @@ const MemoizedTimelineItem = memo(
           </MessageBase>
         )}
         {eventData.willRenderNewDivider && (
-          <MessageBase space={messageSpacing}>
+          <MessageBase space={messageSpacing} data-part="seam">
             <TimelineDivider style={{ color: color.Success.Main }} variant="Inherit">
               <Badge as="span" size="500" variant="Success" fill="Solid" radii="300">
                 <Text size="L400">New Messages</Text>
@@ -2389,6 +2389,7 @@ export function RoomTimeline({
       <div
         ref={messageListRef}
         data-testid="timeline"
+        data-part="timeline"
         style={{
           flex: 1,
           minHeight: 0,

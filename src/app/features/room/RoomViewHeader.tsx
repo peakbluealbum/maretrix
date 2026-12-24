@@ -330,7 +330,10 @@ export function RoomViewHeader({ callView }: Readonly<{ callView?: boolean }>) {
   };
 
   return (
-    <PageHeader className={classNames(ContainerColor({ variant: 'Surface' }), css.HeaderBalance)}>
+    <PageHeader
+      data-part="header"
+      className={classNames(ContainerColor({ variant: 'Surface' }), css.HeaderBalance)}
+    >
       <Box grow="Yes" gap="300">
         {screenSize === ScreenSize.Mobile && (
           <BackRouteHandler>
@@ -362,7 +365,7 @@ export function RoomViewHeader({ callView }: Readonly<{ callView?: boolean }>) {
             </Avatar>
           )}
           <Box direction="Column">
-            <Text size={topic ? 'H5' : 'H3'} truncate>
+            <Text data-part="header-name" size={topic ? 'H5' : 'H3'} truncate>
               {name}
             </Text>
             {topic && (
@@ -379,6 +382,7 @@ export function RoomViewHeader({ callView }: Readonly<{ callView?: boolean }>) {
                     <Text
                       as="button"
                       type="button"
+                      data-part="header-topic"
                       onClick={() => setViewTopic(true)}
                       className={css.HeaderTopic}
                       size="T200"

@@ -861,6 +861,8 @@ function MessageInternal(
 
   return (
     <MessageBase
+      data-part="message"
+      data-own={senderId === mx.getUserId() ? 'true' : undefined}
       className={classNames(css.MessageBase, className, {
         [css.MessageBaseBubbleCollapsed]: messageLayout === MessageLayout.Bubble && collapse,
         [css.MessageForceHover]: menu.isPressing || isEmoji || !!menu.anchor,
