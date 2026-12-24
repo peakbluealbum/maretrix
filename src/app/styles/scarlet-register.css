@@ -15,13 +15,15 @@
      [data-part="message"]   each Message row (data-own="true" on own messages)
      [data-part="day"]       day divider strip
      [data-part="seam"]      new-messages seam
-     [data-part="bubble"]    BubbleContent
+     [data-part="bubble"]    BubbleContent / the Modern layout's bubble wrapper
+     [data-part="message-tools"] OptionQuickMenu bar inside the bubble's hold (task 25)
      [data-part="header"]    room header (name / topic children carry their own)
      [data-part="panel"]     MembersDrawer side panel (+ strip / count / member)
      [data-part="room"]      each RoomNavItem row (room-name / room-topic)
-   Stems that remain are regions whose source file is outside task 17's `touches`
-   (composer `Editor_Editor__`, auth `AuthLayout__`/`AuthCard__`, shell `#root > div`,
-   rail `Sidebar_Sidebar__`) — kept as the documented fallback, not a TODO.
+     [data-part="composer"]  RoomInput root (the editor plate is `Editor_Editor__`) (task 25)
+     Stems that remain are regions whose source file is outside the tasks' `touches`
+     (auth `AuthLayout__`/`AuthCard__`, shell `#root > div`, rail `Sidebar_Sidebar__`) — kept as the
+     documented fallback, not a TODO.
 
    Budget (proposal §8.8): zero backdrop-filter; one background-attachment: fixed element
    per theme (body); no animation beyond colour/opacity; no texture inside the timeline.
@@ -374,6 +376,14 @@ body.scarlet-register-light [contenteditable='true']:focus-visible {
     0 0 0 3px var(--sr-glow-hi-sm),
     0 0 12px var(--sr-glow-hi-md);
 }
+/* The composer plate carries its own focus state (:focus-within, §8). The editor's contenteditable
+   must not also draw the generic input ring: inside the plate the ring shows as a stray vertical
+   line at the textarea's right edge, right before the tool cluster (task 25 §2). */
+body.scarlet-register-dark [class*='Editor_Editor__'] [contenteditable='true']:focus-visible,
+body.scarlet-register-light [class*='Editor_Editor__'] [contenteditable='true']:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
 
 /* --------------------------------------------------------------------------
    §5 Shell plate + 11px registration ticks (proof §5.1). The app frame is the
@@ -660,6 +670,76 @@ body.scarlet-register-light [data-part='message'] {
     box-shadow 0.14s var(--sr-ease);
 }
 
+/* Hover paints the bubble, never the row (task 25 §3). RoomTimeline/ThreadDrawer put the app's
+   `--mrx-surface-container-hover` fill on `[data-message-id]:hover` (!important), and Message adds
+   MessageForceHover/selected while the toolbar is open — under a translucent bubble that reads as a
+   solid blue plate. Hover is a brighter bubble + scarlet glow only (07 proof). */
+body.scarlet-register-dark [data-part='message'][data-message-id],
+body.scarlet-register-light [data-part='message'][data-message-id],
+body.scarlet-register-dark [data-part='message'][data-message-id]:hover,
+body.scarlet-register-light [data-part='message'][data-message-id]:hover,
+body.scarlet-register-dark [data-part='message'][data-hover='true'],
+body.scarlet-register-light [data-part='message'][data-hover='true'] {
+  background-color: transparent !important;
+}
+
+/* Bubble-sized hold (task 25 §3): the content column shrink-wraps the bubble so the message tools
+   anchor to the bubble's edge, not the row's far right. :has() keeps this to the hold that wraps
+   the bubble (EventContent's inner ModernLayout hold is untouched). 520/500 are the received/own
+   bubble max-widths. */
+body.scarlet-register-dark [data-part='message'] [data-part='hold']:has(> [data-part='bubble']),
+body.scarlet-register-light [data-part='message'] [data-part='hold']:has(> [data-part='bubble']) {
+  position: relative;
+  flex-grow: 0;
+  width: fit-content;
+  max-width: 520px;
+}
+body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='hold']:has(> [data-part='bubble']),
+body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='hold']:has(> [data-part='bubble']) {
+  max-width: 500px;
+}
+/* Edge glow (task 25 §1). The hold wraps the bubble and is not clipped, so its ::before is the
+   glowing scarlet filament: same geometry as the bubble's own ::before, painted above the bubble
+   (z-index 2) and haloed outward by the glow tokens. Own messages mirror it to the right edge. */
+body.scarlet-register-dark [data-part='message'] [data-part='hold']:has(> [data-part='bubble'])::before,
+body.scarlet-register-light [data-part='message'] [data-part='hold']:has(> [data-part='bubble'])::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  z-index: 2;
+  pointer-events: none;
+  background: var(--sr-hi);
+  opacity: 0.85;
+  box-shadow: var(--sr-glow-hi-sm);
+  transition:
+    opacity 0.14s var(--sr-ease),
+    box-shadow 0.14s var(--sr-ease);
+}
+body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='hold']:has(> [data-part='bubble'])::before,
+body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='hold']:has(> [data-part='bubble'])::before {
+  left: auto;
+  right: 0;
+  opacity: 1;
+}
+body.scarlet-register-dark [data-part='message']:hover [data-part='hold']:has(> [data-part='bubble'])::before,
+body.scarlet-register-light [data-part='message']:hover [data-part='hold']:has(> [data-part='bubble'])::before,
+body.scarlet-register-dark [data-part='message'][data-hover='true'] [data-part='hold']:has(> [data-part='bubble'])::before,
+body.scarlet-register-light [data-part='message'][data-hover='true'] [data-part='hold']:has(> [data-part='bubble'])::before {
+  opacity: 1;
+  box-shadow: var(--sr-glow-hi-sm), var(--sr-glow-hi-md);
+}
+/* Message tools (OptionQuickMenu) sit at the bubble's top-right corner (proof .ng-tools). The base
+   class is position: fixed against the row (MessageBase has contain: layout). */
+body.scarlet-register-dark [data-part='message'] [data-part='message-tools'],
+body.scarlet-register-light [data-part='message'] [data-part='message-tools'] {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+
 /* Own messages mirror the row: avatar on the right (proof .ng-msg.is-own). */
 body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='row'],
 body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='row'] {
@@ -729,11 +809,18 @@ body.scarlet-register-light [data-part='bubble'] {
     background-color 0.14s var(--sr-ease),
     opacity 0.14s var(--sr-ease);
 }
+/* Scarlet bubble edges (task 25 §1): the filament is scarlet at rest, received and own, with a soft
+   halo; the border is warmed toward scarlet. The halo cannot live on the bubble: clip-path clips a
+   filter/box-shadow on the same element (and on its ::before), so the glow is a second filament on
+   the unclipped [data-part='hold'] that wraps the bubble (see the hold::before rules below).
+   Hover only brightens. */
 body.scarlet-register-dark [data-part='bubble'] {
   background: rgba(255, 255, 255, 0.035);
+  border-color: rgba(255, 58, 88, 0.22);
 }
 body.scarlet-register-light [data-part='bubble'] {
   background: rgba(255, 255, 255, 0.55);
+  border-color: rgba(200, 16, 46, 0.22);
 }
 body.scarlet-register-dark [data-part='bubble']::before,
 body.scarlet-register-light [data-part='bubble']::before {
@@ -743,9 +830,11 @@ body.scarlet-register-light [data-part='bubble']::before {
   top: 10px;
   bottom: 10px;
   width: 2px;
-  background: var(--sr-filament);
-  opacity: 0.32;
-  transition: opacity 0.14s var(--sr-ease);
+  background: var(--sr-hi);
+  opacity: 0.85;
+  transition:
+    opacity 0.14s var(--sr-ease),
+    background-color 0.14s var(--sr-ease);
 }
 body.scarlet-register-dark [data-part='bubble']::after,
 body.scarlet-register-light [data-part='bubble']::after {
@@ -765,45 +854,29 @@ body.scarlet-register-light [data-part='bubble'] > svg {
   display: none;
 }
 body.scarlet-register-dark [data-part='message']:hover [data-part='bubble'],
-body.scarlet-register-light [data-part='message']:hover [data-part='bubble'] {
-  border-color: var(--sr-rule);
-}
-body.scarlet-register-dark [data-part='message']:hover [data-part='bubble'] {
-  background: rgba(255, 255, 255, 0.05);
-}
-body.scarlet-register-light [data-part='message']:hover [data-part='bubble'] {
-  background: rgba(255, 255, 255, 0.75);
-}
-body.scarlet-register-dark [data-part='message']:hover [data-part='bubble']::before,
-body.scarlet-register-light [data-part='message']:hover [data-part='bubble']::before {
-  opacity: 1;
-}
-/* 07 hover glow (owner pick) on the hovered message's bubble. drop-shadow follows the clipped
-   chamfer; a plain box-shadow would be cut away by clip-path. */
-body.scarlet-register-dark [data-part='message']:hover [data-part='bubble'],
 body.scarlet-register-dark [data-part='message'][data-hover='true'] [data-part='bubble'] {
+  background: rgba(255, 255, 255, 0.05);
   border-color: rgba(255, 58, 88, 0.55);
-  filter: drop-shadow(0 0 7px rgba(255, 58, 88, 0.5));
-}
-body.scarlet-register-dark [data-part='message']:hover [data-part='bubble']::before,
-body.scarlet-register-dark [data-part='message'][data-hover='true'] [data-part='bubble']::before {
-  background: var(--sr-hi);
-  box-shadow: var(--sr-glow-hi-sm);
 }
 body.scarlet-register-light [data-part='message']:hover [data-part='bubble'],
 body.scarlet-register-light [data-part='message'][data-hover='true'] [data-part='bubble'] {
-  border-color: rgba(47, 75, 134, 0.42);
+  background: rgba(255, 255, 255, 0.75);
+  border-color: rgba(200, 16, 46, 0.5);
 }
+body.scarlet-register-dark [data-part='message']:hover [data-part='bubble']::before,
 body.scarlet-register-light [data-part='message']:hover [data-part='bubble']::before,
+body.scarlet-register-dark [data-part='message'][data-hover='true'] [data-part='bubble']::before,
 body.scarlet-register-light [data-part='message'][data-hover='true'] [data-part='bubble']::before {
-  background: var(--sr-hi);
+  opacity: 1;
+  box-shadow: var(--sr-glow-hi-sm), var(--sr-glow-hi-md);
 }
 
-/* Own bubble: deep-blue wash, bottom-right chamfer, blue filament on the right edge. */
+/* Own bubble: deep-blue wash, bottom-right chamfer, scarlet filament on the right edge (task 25 §1:
+   received and own edges are scarlet). */
 body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='bubble'] {
   max-width: min(500px, 100%);
   background: linear-gradient(135deg, rgba(92, 140, 255, 0.22), rgba(92, 140, 255, 0.07) 62%);
-  border-color: rgba(107, 155, 255, 0.3);
+  border-color: rgba(255, 58, 88, 0.3);
   clip-path: polygon(
     0 0,
     100% 0,
@@ -815,7 +888,7 @@ body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='bu
 body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='bubble'] {
   max-width: min(500px, 100%);
   background: linear-gradient(135deg, rgba(47, 75, 134, 0.22), rgba(47, 75, 134, 0.07) 62%);
-  border-color: rgba(47, 75, 134, 0.3);
+  border-color: rgba(200, 16, 46, 0.3);
   clip-path: polygon(
     0 0,
     100% 0,
@@ -828,9 +901,9 @@ body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='bu
 body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='bubble']::before {
   left: auto;
   right: 0;
-  background: var(--sr-blue);
+  background: var(--sr-hi);
   opacity: 1;
-  box-shadow: var(--sr-glow-sm);
+  box-shadow: var(--sr-glow-hi-sm);
 }
 body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='bubble']::after,
 body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='bubble']::after {
@@ -845,31 +918,59 @@ body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='b
   border-top-color: rgba(47, 75, 134, 0.45);
 }
 
+/* Profile pictures (task 25 §5): a 1px scarlet hairline around the message avatar, squared to the
+   proof's 2px chip radius. Dark alpha .75 / light .70 — blended border clears the 3:1 boundary floor
+   against both the field and the surface container (EVIDENCE/1.2.0/25-theme-pass4a/contrast.txt). */
+body.scarlet-register-dark [data-part='message'] [class*='MessageAvatar__'],
+body.scarlet-register-light [data-part='message'] [class*='MessageAvatar__'] {
+  border: 1px solid rgba(255, 58, 88, 0.75);
+  border-radius: var(--sr-r-chip);
+}
+body.scarlet-register-light [data-part='message'] [class*='MessageAvatar__'] {
+  border-color: rgba(200, 16, 46, 0.7);
+}
+
+/* Mobile message runs (task 25 §4): the first message of a run keeps the avatar gutter; collapsed
+   consecutive messages drop the empty avatar slot so the bubble hugs the edge. Desktop grouping
+   (the 36px gutter on every row) is unchanged. */
+@media (max-width: 750px) {
+  body.scarlet-register-dark [data-part='message'][data-collapsed='true'] [data-part='before'],
+  body.scarlet-register-light [data-part='message'][data-collapsed='true'] [data-part='before'] {
+    display: none;
+  }
+}
+
 /* --------------------------------------------------------------------------
-   §8 Composer (proof §5.7). TODO: [data-part="composer"].
-   The editor plate is `Editor_Editor__*`; 2px blue edge, squared, recess fill.
+   §8 Composer (proof §5.7). data-part="composer" on the RoomInput root; the
+   plate is `Editor_Editor__`. Task 25 §2: the scarlet edge + soft glow is the
+   resting state, focus only intensifies it.
    -------------------------------------------------------------------------- */
 body.scarlet-register-dark [class*="Editor_Editor__"],
 body.scarlet-register-light [class*="Editor_Editor__"] {
   border-radius: var(--sr-r);
   border: 1px solid var(--sr-line-strong);
-  border-left: 2px solid var(--sr-filament);
+  border-left: 2px solid var(--sr-hi);
   background-color: var(--sr-recess);
-  box-shadow: none;
+  box-shadow: var(--sr-glow-hi-md);
   transition:
     border-color 0.14s var(--sr-ease),
     box-shadow 0.16s var(--sr-ease);
 }
 body.scarlet-register-dark [class*="Editor_Editor__"]:focus-within,
 body.scarlet-register-light [class*="Editor_Editor__"]:focus-within {
-  border-color: rgba(255, 58, 88, 0.5);
+  border-color: rgba(255, 58, 88, 0.55);
   border-left-color: var(--sr-hi);
   box-shadow:
     0 0 0 3px rgba(255, 58, 88, 0.1),
-    0 0 22px -10px rgba(255, 58, 88, 0.6);
+    0 0 22px -10px rgba(255, 58, 88, 0.6),
+    var(--sr-glow-hi-sm);
 }
 body.scarlet-register-light [class*="Editor_Editor__"]:focus-within {
   border-color: rgba(200, 16, 46, 0.5);
+  box-shadow:
+    0 0 0 3px rgba(200, 16, 46, 0.1),
+    0 0 22px -10px rgba(200, 16, 46, 0.45),
+    var(--sr-glow-hi-sm);
 }
 
 /* --------------------------------------------------------------------------

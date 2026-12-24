@@ -1929,7 +1929,7 @@ export const RoomInput = forwardRef<HTMLDivElement, RoomInputProps>(
     };
 
     return (
-      <div ref={ref}>
+      <div ref={ref} data-part="composer">
         <Overlay
           open={dropZoneVisible}
           backdrop={<OverlayBackdrop />}

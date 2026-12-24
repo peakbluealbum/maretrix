@@ -97,4 +97,38 @@ describe('Message forwarded ref', () => {
 
     expect(ref.current).toBeNull();
   });
+
+  it('marks the row data-collapsed only when the message is collapsed', () => {
+    const baseProps = {
+      room: createRoom(),
+      mEvent: createMessageEvent(),
+      highlight: false,
+      messageSpacing: '400' as const,
+      onUserClick: () => {},
+      onUsernameClick: () => {},
+      onReplyClick: () => {},
+      onReactionToggle: () => {},
+      hour24Clock: true,
+      dateFormatString: 'dd MMM yyyy',
+      senderId: '@alice:example.com',
+      senderDisplayName: 'Alice',
+    };
+
+    const { container, rerender } = render(
+      <Message {...baseProps} collapse>
+        hello world
+      </Message>
+    );
+    expect(container.querySelector('[data-part="message"]')).toHaveAttribute(
+      'data-collapsed',
+      'true'
+    );
+
+    rerender(
+      <Message {...baseProps} collapse={false}>
+        hello world
+      </Message>
+    );
+    expect(container.querySelector('[data-part="message"]')).not.toHaveAttribute('data-collapsed');
+  });
 });
