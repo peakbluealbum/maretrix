@@ -67,6 +67,10 @@ import { useGetMemberPowerLevel, usePowerLevelsContext } from '$hooks/usePowerLe
 import { MemberMenuList } from '$components/MemberSortMenu';
 import { ResponsiveMenu } from '$components/ResponsiveMenu';
 import { useMenuAnchor } from '$hooks/useMenuAnchor';
+import { RoomPinMenu } from './room-pin-menu';
+import { CustomAccountDataEvent } from '$types/matrix/accountData';
+import { getClientSyncDiagnostics } from '$client/initMatrix';
+import { createLogger } from '$utils/debug';
 import { useOpenUserRoomProfile, useUserRoomProfileState } from '$state/hooks/userRoomProfile';
 import { useSpaceOptionally } from '$hooks/useSpace';
 import { ContainerColor } from '$styles/ContainerColor.css';
@@ -84,11 +88,13 @@ type MemberDrawerHeaderProps = {
   hideText?: boolean;
 };
 
+const log = createLogger('MembersDrawer');
+
 function ChannelDrawerHeader() {
   return (
     <Header data-part="strip" className={css.MembersDrawerHeader} variant="Background" size="600">
       <Box grow="Yes" alignItems="Center" gap="200">
-        {chipIcon(Lock)}
+        <span data-part="panel-glyph">{chipIcon(Lock)}</span>
         <Text size="H5" truncate>
           Channel
         </Text>
@@ -129,7 +135,25 @@ function ChannelInfoBlock({ room }: { room: Room }) {
  *  showed "No pinned messages". */
 const MAX_PINNED = 3;
 
-function PinnedEventRow({ room, eventId }: { room: Room; eventId: string }) {
+/** Task 32: same hash the header pin button uses for its read marker (`RoomViewHeader.getPinsHash`). */
+async function getPinsHash(pinnedIds: string[]): Promise<string> {
+  const sorted = [...pinnedIds].toSorted().join(',');
+  const data = new TextEncoder().encode(sorted);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  const hashHex = hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
+  return hashHex.slice(0, 10);
+}
+
+function PinnedEventRow({
+  room,
+  eventId,
+  onOpen,
+}: {
+  room: Room;
+  eventId: string;
+  onOpen: (row: HTMLElement) => void;
+}) {
   const evt = useRoomEvent(room, eventId);
 
   if (evt === undefined) {
@@ -142,7 +166,14 @@ function PinnedEventRow({ room, eventId }: { room: Room; eventId: string }) {
   if (typeof body !== 'string' || body.length === 0) return null;
 
   return (
-    <Box data-part="pin" direction="Column" gap="100">
+    <Box
+      data-part="pin"
+      as="button"
+      type="button"
+      direction="Column"
+      gap="100"
+      onClick={(e) => onOpen(e.currentTarget)}
+    >
       <b data-part="pin-meta">
         {senderId ? (getMemberDisplayName(room, senderId) ?? senderId) : ''} ·{' '}
         {new Date(evt.getTs()).toLocaleTimeString([], {
@@ -157,32 +188,76 @@ function PinnedEventRow({ room, eventId }: { room: Room; eventId: string }) {
 }
 
 export function PinnedBlock({ room }: { room: Room }) {
+  const mx = useMatrixClient();
   const pinnedIds = useRoomPinnedEvents(room);
   const shownIds = pinnedIds.slice(0, MAX_PINNED);
   const hasPins = pinnedIds.length > 0;
+  const pinMenu = useMenuAnchor<HTMLElement>();
+  const [currentHash, setCurrentHash] = useState('');
+
+  useEffect(() => {
+    getPinsHash(pinnedIds)
+      .then(setCurrentHash)
+      .catch((err) => {
+        log.warn('Failed to compute pins hash:', err);
+      });
+  }, [pinnedIds]);
+
+  // Task 32: clicking a pinned row opens the pinned-messages panel (the same RoomPinMenu the
+  // header pin button opens) anchored to that row, and updates the pin read marker like the
+  // header does so the unread-pin badge clears.
+  const handleOpenPinMenu = (row: HTMLElement) => {
+    pinMenu.openAt(row);
+
+    const updateMarker = async () => {
+      if (pinnedIds.length === 0) return;
+      const hash = await getPinsHash(pinnedIds);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await mx.setRoomAccountData(room.roomId, CustomAccountDataEvent.MaretrixPinStatus as any, {
+        hash,
+        count: pinnedIds.length,
+        last_seen_id: pinnedIds.at(-1),
+      });
+    };
+
+    updateMarker().catch((err) => {
+      log.warn('Failed to update pin marker:', err);
+    });
+  };
 
   return (
     <>
       <Box data-part="strip" className={css.SideBlockStrip} direction="Column">
         <Box alignItems="Center" gap="200">
-          {chipIcon(PushPin)}
+          <span data-part="panel-glyph">{chipIcon(PushPin)}</span>
           <Text size="T200">Pinned</Text>
           <span data-part="count">{pinnedIds.length}</span>
         </Box>
       </Box>
-      <Box
-        data-part="pins"
-        data-empty={!hasPins ? 'true' : undefined}
-        direction="Column"
-        gap="100"
-        className={css.SideBlock}
+      <ResponsiveMenu
+        anchor={pinMenu.anchor}
+        requestClose={pinMenu.close}
+        position="Left"
+        align="Start"
+        offset={4}
+        menu={<RoomPinMenu room={room} requestClose={pinMenu.close} currentHash={currentHash} />}
       >
-        {!hasPins ? (
-          <p data-part="pin-empty">No pinned messages</p>
-        ) : (
-          shownIds.map((eventId) => <PinnedEventRow key={eventId} room={room} eventId={eventId} />)
-        )}
-      </Box>
+        <Box
+          data-part="pins"
+          data-empty={!hasPins ? 'true' : undefined}
+          direction="Column"
+          gap="100"
+          className={css.SideBlock}
+        >
+          {!hasPins ? (
+            <p data-part="pin-empty">No pinned messages</p>
+          ) : (
+            shownIds.map((eventId) => (
+              <PinnedEventRow key={eventId} room={room} eventId={eventId} onOpen={handleOpenPinMenu} />
+            ))
+          )}
+        </Box>
+      </ResponsiveMenu>
     </>
   );
 }
@@ -226,7 +301,7 @@ export function CallBlock({ room }: { room: Room }) {
     <>
       <Box data-part="strip" className={css.SideBlockStrip} direction="Column">
         <Box alignItems="Center" gap="200">
-          {chipIcon(Phone)}
+          <span data-part="panel-glyph">{chipIcon(Phone)}</span>
           <Text size="T200">Call</Text>
           <span data-part="count">{callMembers.length}</span>
         </Box>
@@ -284,6 +359,10 @@ export function StatusBlock() {
   const mx = useMatrixClient();
   const [syncState, setSyncState] = useState<string | null>(() => mx.getSyncState());
   useSyncState(mx, (state) => setSyncState(state));
+  // Task 32: the transport actually running (sliding vs classic) — `getSlidingSyncManager` is
+  // only registered when sliding sync started, so a server without support reports classic.
+  const syncKind =
+    getClientSyncDiagnostics(mx).transport === 'sliding' ? 'Sliding sync' : 'Classic sync';
 
   const [probe, setProbe] = useState<{ reachable: boolean | null; latencyMs: number | null }>({
     reachable: null,
@@ -343,9 +422,14 @@ export function StatusBlock() {
         </Box>
       </Box>
       <Box data-part="status" direction="Column" gap="100" className={css.SideBlock}>
-        <div data-part="status-row" className={css.StatusRow} title="Client sync state">
+        <div
+          data-part="status-row"
+          data-sync-kind={syncKind === 'Sliding sync' ? 'sliding' : 'classic'}
+          className={css.StatusRow}
+          title={`Client sync state — ${syncKind}`}
+        >
           <span data-part="status-label" className={css.StatusLabel}>
-            Sync
+            {syncKind}
           </span>
           <span data-part="status-value" data-tone={syncCopy.tone} className={css.StatusValue}>
             <span data-part="status-dot" data-tone={syncCopy.tone} className={css.StatusDot} />
@@ -418,6 +502,7 @@ function MemberDrawerHeader({ room, hideText }: MemberDrawerHeaderProps) {
             {(triggerRef) => (
               <IconButton
                 ref={triggerRef}
+                data-part="panel-close"
                 variant="Background"
                 onClick={() => setPeopleDrawer(false)}
               >
@@ -705,6 +790,7 @@ export function MembersDrawer({ room, members }: MembersDrawerProps) {
                       }
                     >
                       <Chip
+                        data-part="panel-chip"
                         onClick={filterMenu.triggerProps.onClick}
                         variant="Background"
                         size="400"
@@ -730,6 +816,7 @@ export function MembersDrawer({ room, members }: MembersDrawerProps) {
                       }
                     >
                       <Chip
+                        data-part="panel-chip"
                         onClick={sortMenu.triggerProps.onClick}
                         variant="Background"
                         size="400"
@@ -740,7 +827,7 @@ export function MembersDrawer({ room, members }: MembersDrawerProps) {
                       </Chip>
                     </ResponsiveMenu>
                   </Box>
-                  <Box direction="Column" gap="100">
+                  <Box data-part="member-search" direction="Column" gap="100">
                     <Input
                       ref={searchInputRef}
                       onChange={handleSearchChange}
@@ -749,7 +836,7 @@ export function MembersDrawer({ room, members }: MembersDrawerProps) {
                       variant="Surface"
                       size="400"
                       radii="400"
-                      before={chipIcon(MagnifyingGlass)}
+                      before={<span data-part="panel-glyph">{chipIcon(MagnifyingGlass)}</span>}
                       after={
                         result && (
                           <Chip

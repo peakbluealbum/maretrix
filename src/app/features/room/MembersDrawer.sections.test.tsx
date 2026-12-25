@@ -1,7 +1,9 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as JotaiModule from 'jotai';
 import type { Room } from '$types/matrix-sdk';
+import { CustomAccountDataEvent } from '$types/matrix/accountData';
 import { CallBlock, PanelTitleBlock, PinnedBlock, StatusBlock } from './MembersDrawer';
 
 const {
@@ -13,6 +15,8 @@ const {
   callEmbedRoomMock,
   capabilitiesMock,
   mxMock,
+  transportMock,
+  setRoomAccountDataMock,
 } = vi.hoisted(() => ({
   pinnedIdsMock: vi.fn<() => string[]>(),
   callMembersMock: vi.fn<() => unknown[]>(),
@@ -21,7 +25,9 @@ const {
   joinedMock: vi.fn<() => boolean>(),
   callEmbedRoomMock: vi.fn<() => { roomId: string } | undefined>(),
   capabilitiesMock: vi.fn<() => { canRenderCallButton: boolean; canStart: boolean }>(),
-  mxMock: vi.fn<() => { baseUrl: string; getSyncState: () => string | null }>(),
+  mxMock: vi.fn<() => { baseUrl: string; getSyncState: () => string | null; setRoomAccountData: (...args: unknown[]) => Promise<void> }>(),
+  transportMock: vi.fn<() => 'sliding' | 'classic'>(),
+  setRoomAccountDataMock: vi.fn<(...args: unknown[]) => Promise<void>>(),
 }));
 
 vi.mock('$hooks/useRoomPinnedEvents', () => ({
@@ -38,6 +44,34 @@ vi.mock('$hooks/useSyncState', () => ({
 
 vi.mock('$hooks/useMatrixClient', () => ({
   useMatrixClient: () => mxMock(),
+}));
+
+vi.mock('$client/initMatrix', () => ({
+  getClientSyncDiagnostics: () => ({ transport: transportMock() }),
+}));
+
+// Task 32: the pinned rows open the pinned-messages panel (RoomPinMenu) through ResponsiveMenu.
+vi.mock('$components/ResponsiveMenu', () => ({
+  ResponsiveMenu: ({
+    anchor,
+    menu,
+    children,
+  }: {
+    anchor?: unknown;
+    menu: ReactNode;
+    children?: ReactNode;
+  }) => (
+    <div data-testid="responsive-menu" data-open={String(!!anchor)}>
+      {children}
+      {anchor ? <div data-testid="responsive-menu-content">{menu}</div> : null}
+    </div>
+  ),
+}));
+
+vi.mock('./room-pin-menu', () => ({
+  RoomPinMenu: ({ room, currentHash }: { room: { roomId: string }; currentHash: string }) => (
+    <div data-testid="room-pin-menu" data-room={room.roomId} data-hash={currentHash} />
+  ),
 }));
 
 vi.mock('$hooks/useCall', () => ({
@@ -94,6 +128,12 @@ const stubFetch = (impl: () => Promise<{ ok: boolean }>) => {
   return fetchMock;
 };
 
+const mxValue = (syncState = 'SYNCING') => ({
+  baseUrl: 'https://matrix.example.org',
+  getSyncState: () => syncState,
+  setRoomAccountData: setRoomAccountDataMock,
+});
+
 describe('MembersDrawer always-on CALL / PINNED sections (1.2.0-26)', () => {
   beforeEach(() => {
     pinnedIdsMock.mockReset().mockReturnValue([]);
@@ -107,9 +147,7 @@ describe('MembersDrawer always-on CALL / PINNED sections (1.2.0-26)', () => {
     joinedMock.mockReset().mockReturnValue(false);
     callEmbedRoomMock.mockReset().mockReturnValue(undefined);
     capabilitiesMock.mockReset().mockReturnValue({ canRenderCallButton: true, canStart: true });
-    mxMock
-      .mockReset()
-      .mockReturnValue({ baseUrl: 'https://matrix.example.org', getSyncState: () => 'SYNCING' });
+    mxMock.mockReset().mockReturnValue(mxValue());
   });
 
   it('renders the PINNED strip, count 0 and the empty state when the room has no pins', () => {
@@ -270,9 +308,8 @@ describe('MembersDrawer CALL join action (1.2.0-28)', () => {
 
 describe('MembersDrawer STATUS block (1.2.0-28)', () => {
   beforeEach(() => {
-    mxMock
-      .mockReset()
-      .mockReturnValue({ baseUrl: 'https://matrix.example.org', getSyncState: () => 'SYNCING' });
+    mxMock.mockReset().mockReturnValue(mxValue());
+    transportMock.mockReset().mockReturnValue('sliding');
   });
 
   afterEach(() => {
@@ -303,11 +340,88 @@ describe('MembersDrawer STATUS block (1.2.0-28)', () => {
   });
 
   it('shows ERROR sync state as Error', () => {
-    mxMock.mockReturnValue({ baseUrl: 'https://matrix.example.org', getSyncState: () => 'ERROR' });
+    mxMock.mockReturnValue(mxValue('ERROR'));
     stubFetch(() => Promise.reject(new Error('offline')));
 
     render(<StatusBlock />);
 
     expect(screen.getByText('Error')).toBeTruthy();
+  });
+});
+
+describe('MembersDrawer pinned interaction + sync kind (1.2.0-32)', () => {
+  beforeEach(() => {
+    pinnedIdsMock.mockReset().mockReturnValue([]);
+    roomEventMock
+      .mockReset()
+      .mockImplementation((room, eventId) =>
+        (room as { findEventById: (id: string) => unknown }).findEventById(eventId)
+      );
+    transportMock.mockReset().mockReturnValue('sliding');
+    setRoomAccountDataMock.mockReset().mockResolvedValue(undefined);
+    mxMock.mockReset().mockReturnValue(mxValue());
+    vi.stubGlobal('crypto', {
+      subtle: {
+        digest: vi.fn<() => Promise<ArrayBuffer>>(async () => new Uint8Array([1, 2, 3, 4, 5]).buffer),
+      },
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('opens the pinned-messages panel when a pinned row is clicked and updates the pin marker', async () => {
+    pinnedIdsMock.mockReturnValue(['$p1']);
+    render(
+      <PinnedBlock
+        room={makeRoom({
+          $p1: makeEvent('$p1', '@kestrel:example.org', 'Pin body', 1000),
+        })}
+      />
+    );
+
+    expect(screen.queryByTestId('room-pin-menu')).toBeNull();
+    const row = screen.getByText('Pin body').closest("[data-part='pin']");
+    expect(row?.tagName.toLowerCase()).toBe('button');
+
+    fireEvent.click(row as HTMLElement);
+
+    const menu = await screen.findByTestId('room-pin-menu');
+    expect(menu.getAttribute('data-room')).toBe('!room:example.org');
+    expect(
+      document.querySelector("[data-testid='responsive-menu']")?.getAttribute('data-open')
+    ).toBe('true');
+    await waitFor(() =>
+      expect(setRoomAccountDataMock).toHaveBeenCalledWith(
+        '!room:example.org',
+        CustomAccountDataEvent.MaretrixPinStatus,
+        { hash: '0102030405', count: 1, last_seen_id: '$p1' }
+      )
+    );
+  });
+
+  it('names the sync kind on the STATUS sync row: Sliding sync', () => {
+    transportMock.mockReturnValue('sliding');
+    stubFetch(() => Promise.resolve({ ok: true }));
+
+    render(<StatusBlock />);
+
+    expect(screen.getByText('Sliding sync')).toBeTruthy();
+    expect(
+      document.querySelector("[data-part='status-row']")?.getAttribute('data-sync-kind')
+    ).toBe('sliding');
+  });
+
+  it('names the sync kind on the STATUS sync row: Classic sync', () => {
+    transportMock.mockReturnValue('classic');
+    stubFetch(() => Promise.resolve({ ok: true }));
+
+    render(<StatusBlock />);
+
+    expect(screen.getByText('Classic sync')).toBeTruthy();
+    expect(
+      document.querySelector("[data-part='status-row']")?.getAttribute('data-sync-kind')
+    ).toBe('classic');
   });
 });
