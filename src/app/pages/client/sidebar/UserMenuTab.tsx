@@ -629,7 +629,15 @@ export function UnverifiedMenuOption() {
   );
 }
 
-export function UserMenuTab({ isBottom, isMobile }: { isBottom?: boolean; isMobile?: boolean }) {
+export function UserMenuTab({
+  isBottom,
+  isMobile,
+  rail,
+}: {
+  isBottom?: boolean;
+  isMobile?: boolean;
+  rail?: boolean;
+}) {
   const mx = useMatrixClient();
   const [oldSidebar] = useSetting(settingsAtom, 'oldSidebar');
   const useAuthentication = useMediaAuthentication();
@@ -664,7 +672,9 @@ export function UserMenuTab({ isBottom, isMobile }: { isBottom?: boolean; isMobi
     : undefined;
 
   const handleToggle: MouseEventHandler<HTMLButtonElement | HTMLDivElement> = (evt) => {
-    if (isMobile) {
+    // `rail` (task 29): mobile rail tile in the sidebar drawer — tap opens the profile page,
+    // same as the old bottom-bar Account tab.
+    if (isMobile || rail) {
       navigate(getProfilePath());
       return;
     }
@@ -675,7 +685,7 @@ export function UserMenuTab({ isBottom, isMobile }: { isBottom?: boolean; isMobi
 
   const handleCloseMenu = () => setMenuAnchor(undefined);
   const mobileTapActivation = useMobileTapActivation(
-    isMobile ?? false,
+    isMobile ?? rail ?? false,
     () => {
       navigate(getProfilePath());
     },
@@ -702,7 +712,11 @@ export function UserMenuTab({ isBottom, isMobile }: { isBottom?: boolean; isMobi
         }
       >
         <AvatarPresence badge={<PresenceBadge presence={currentPresence} size="200" />}>
-          <SidebarAvatar size={isMobile ? '300' : '400'} as="button">
+          <SidebarAvatar
+            size={isMobile ? '300' : '400'}
+            as="button"
+            data-part={isBottom ? undefined : 'rail-account'}
+          >
             <UserAvatar
               userId={userId}
               src={avatarUrl}

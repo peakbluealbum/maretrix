@@ -23,7 +23,15 @@ import { settingsAtom } from '$state/settings';
 import { resolveUnreadBadgeMode } from '$components/unread-badge';
 import { useMobileTapActivation } from '$hooks/useMobileTapActivation';
 
-export function MessageTab({ isBottom, isMobile }: { isBottom?: boolean; isMobile?: boolean }) {
+export function MessageTab({
+  isBottom,
+  isMobile,
+  rail,
+}: {
+  isBottom?: boolean;
+  isMobile?: boolean;
+  rail?: boolean;
+}) {
   const rooms = useAtomValue(allRoomsAtom);
   const unread = useRoomsUnread(rooms, roomToUnreadAtom);
 
@@ -46,7 +54,9 @@ export function MessageTab({ isBottom, isMobile }: { isBottom?: boolean; isMobil
 
     navigate(getSpacePath(lastSpaceId));
   };
-  const mobileTapActivation = useMobileTapActivation(isMobile ?? false, onBack, onBack);
+  // `rail` (task 29): mobile rail tile in the sidebar drawer — tap activation on, desktop
+  // active/outlined/icon-size look, no label.
+  const mobileTapActivation = useMobileTapActivation(isMobile ?? rail ?? false, onBack, onBack);
 
   const [showUnreadCounts] = useSetting(settingsAtom, 'showUnreadCounts');
   const [badgeCountDMsOnly] = useSetting(settingsAtom, 'badgeCountDMsOnly');

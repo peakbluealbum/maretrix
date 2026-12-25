@@ -28,7 +28,15 @@ import { accentGlowStyle } from '$styles/accent';
 import { BookmarkIcon, ChatCircleDotsIcon } from '@phosphor-icons/react';
 import { useMobileTapActivation } from '$hooks/useMobileTapActivation';
 
-export function InboxTab({ isBottom, isMobile }: { isBottom?: boolean; isMobile?: boolean }) {
+export function InboxTab({
+  isBottom,
+  isMobile,
+  rail,
+}: {
+  isBottom?: boolean;
+  isMobile?: boolean;
+  rail?: boolean;
+}) {
   const screenSize = useScreenSizeContext();
   const navigate = useNavigate();
   const navToActivePath = useAtomValue(useNavToActivePathAtom());
@@ -57,8 +65,9 @@ export function InboxTab({ isBottom, isMobile }: { isBottom?: boolean; isMobile?
     const path = inviteCount > 0 ? getInboxInvitesPath() : getInboxNotificationsPath();
     navigate(path);
   };
+  // `rail` (task 29): mobile rail tile in the sidebar drawer — tap activation on, no label.
   const mobileTapActivation = useMobileTapActivation(
-    isMobile ?? false,
+    isMobile ?? rail ?? false,
     handleInboxClick,
     handleInboxClick
   );
