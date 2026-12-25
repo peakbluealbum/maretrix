@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { SidebarNav } from './SidebarNav';
 
-const state = vi.hoisted(() => ({ screenSize: 'Mobile' }));
+const state = vi.hoisted(() => ({ screenSize: 'Mobile', oldSidebar: false }));
 
 vi.mock('$hooks/useScreenSize', () => ({
   ScreenSize: { Desktop: 'Desktop', Tablet: 'Tablet', Mobile: 'Mobile' },
@@ -14,7 +14,7 @@ vi.mock('$state/settings', () => ({ settingsAtom: {} }));
 
 vi.mock('$state/hooks/settings', () => ({
   useSetting: (_atom: unknown, key: string) => [
-    key === 'roomSidebarWidth' ? 256 : false,
+    key === 'roomSidebarWidth' ? 256 : key === 'oldSidebar' ? state.oldSidebar : false,
     vi.fn<() => void>(),
   ],
 }));
@@ -72,10 +72,31 @@ describe('SidebarNav mobile rail (task 29)', () => {
 
   it('leaves the desktop rail unchanged: no mobile tabs, plain account tile', () => {
     state.screenSize = 'Desktop';
+    state.oldSidebar = false;
     render(<SidebarNav />);
 
     expect(screen.queryByTestId('messages')).not.toBeInTheDocument();
     expect(screen.queryByTestId('navigate')).not.toBeInTheDocument();
     expect(screen.getByTestId('account')).toHaveAttribute('data-rail', 'false');
+  });
+});
+
+describe('SidebarNav desktop rail (task 33)', () => {
+  it('keeps the settings gear above the account tile when oldSidebar is on', () => {
+    state.screenSize = 'Desktop';
+    state.oldSidebar = true;
+    render(<SidebarNav />);
+
+    const settings = screen.getByTestId('settings');
+    const account = screen.getByTestId('account');
+    expect(settings.compareDocumentPosition(account)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('renders no rail settings tab when the sidebar is expanded (oldSidebar off)', () => {
+    state.screenSize = 'Desktop';
+    state.oldSidebar = false;
+    render(<SidebarNav />);
+
+    expect(screen.queryByTestId('settings')).not.toBeInTheDocument();
   });
 });

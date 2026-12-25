@@ -733,7 +733,11 @@ export function UserMenuTab({
       </Box>
 
       {hasUnverified && (
-        <SidebarItemBadge mode="count">
+        <SidebarItemBadge
+          mode="count"
+          data-part="rail-badge"
+          data-critical={unverified ? 'true' : 'false'}
+        >
           <Badge
             variant={unverified ? 'Critical' : 'Warning'}
             size="300"

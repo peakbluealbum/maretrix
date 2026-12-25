@@ -52,6 +52,13 @@ describe('mergePersistedSettings', () => {
     expect(merged).not.toHaveProperty('livekitJsCallsEnabled');
   });
 
+  it('defaults the old sidebar layout on and keeps a stored choice (task 33)', () => {
+    expect(defaultSettings.oldSidebar).toBe(true);
+
+    localStorage.setItem('settings', JSON.stringify({ oldSidebar: false }));
+    expect(mergePersistedSettings(localStorage.getItem('settings'), {}).oldSidebar).toBe(false);
+  });
+
   it('layers deployer defaults over code defaults when localStorage is empty', () => {
     const merged = mergePersistedSettings(null, { twitterEmoji: false });
     expect(merged.twitterEmoji).toBe(false);

@@ -36,6 +36,7 @@ type SettingsShape = {
   legacyUsernameColor: boolean;
   uniformIcons: boolean;
   renderUserCards: string;
+  oldSidebar: boolean;
 };
 
 let currentSettings: SettingsShape;
@@ -107,6 +108,7 @@ beforeEach(() => {
     legacyUsernameColor: true,
     uniformIcons: false,
     renderUserCards: 'both',
+    oldSidebar: true,
   };
 });
 
@@ -257,5 +259,15 @@ describe('Appearance settings', () => {
     );
     expect(screen.getByText('Render Custom Profile Cards')).toBeInTheDocument();
     expect(screen.getByText('Consistent Icon Style')).toBeInTheDocument();
+  });
+
+  it('labels the sidebar toggle as Keep User Settings in the left Sidebar (task 33)', () => {
+    render(<Appearance />);
+
+    expect(screen.getByText('Keep User Settings in the left Sidebar')).toBeInTheDocument();
+    expect(
+      screen.getByText('Disabling this may break some themes, including Scarletpunk.')
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Go back to old sidebar')).not.toBeInTheDocument();
   });
 });

@@ -274,9 +274,9 @@ function ThemeVisualPreferences() {
       <Text size="L400">Display</Text>
 
       <SettingToggle
-        title="Go back to old sidebar"
+        title="Keep User Settings in the left Sidebar"
         focusId="old-sidebar"
-        description="Reset the sidebar to its old style"
+        description="Disabling this may break some themes, including Scarletpunk."
         value={oldSidebar}
         onChange={setOldSidebar}
       />

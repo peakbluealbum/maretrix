@@ -238,6 +238,29 @@ describe('Scarlet Register sidebar sizes (1.2.0-26, proof 06)', () => {
   });
 });
 
+describe('Scarlet Register rail account badge (1.2.0-33)', () => {
+  it('pins the unverified-devices badge inside the rail at the account tile top-right', () => {
+    expect(cssNoComments).toMatch(
+      /\[class\*='Sidebar_Sidebar__'\] \[data-part='rail-badge'\][^{]*\{[^}]*top:\s*2px[^}]*left:\s*auto[^}]*right:\s*3px/
+    );
+  });
+
+  it('styles the count chip as a mono hairline scarlet chip', () => {
+    expect(cssNoComments).toMatch(
+      /\[class\*='Sidebar_Sidebar__'\] \[data-part='rail-badge'\] > span[^{]*\{[^}]*border:\s*1px solid var\(--sr-hi\)[^}]*border-radius:\s*var\(--sr-r-chip\)[^}]*color:\s*var\(--sr-hi\)[^}]*font-family:\s*var\(--sr-f-mono\)[^}]*font-size:\s*0\.5625rem/
+    );
+  });
+
+  it('fills critical (this device) with --sr-hi and the theme ink', () => {
+    expect(cssNoComments).toMatch(
+      /body\.scarlet-register-dark \[class\*='Sidebar_Sidebar__'\] \[data-part='rail-badge'\]\[data-critical='true'\] > span[^{]*\{[^}]*background-color:\s*var\(--sr-hi\)[^}]*color:\s*var\(--sr-field\)/
+    );
+    expect(cssNoComments).toMatch(
+      /body\.scarlet-register-light \[class\*='Sidebar_Sidebar__'\] \[data-part='rail-badge'\]\[data-critical='true'\] > span[^{]*\{[^}]*background-color:\s*var\(--sr-hi\)[^}]*color:\s*var\(--sr-raise\)/
+    );
+  });
+});
+
 describe('Scarlet Register rail tiles (1.2.0-29, proof .ng-rail + 07 hover glow)', () => {
   it('gives rail tiles the proof 38px chip: transparent hairline, chip radius, idle --sr-mid', () => {
     expect(cssNoComments).toMatch(

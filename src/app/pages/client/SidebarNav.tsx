@@ -132,18 +132,12 @@ export function SidebarNav() {
               )}
               {(oldSidebar || isCollapsed) && !compact && (
                 <SidebarStack>
-                  {oldSidebar ? (
-                    <>
-                      <NavigateTab />
-                      <InboxTab />
-                    </>
-                  ) : (
-                    <>
-                      <NavigateTab />
-                      <InboxTab />
-                      <SettingsTab />
-                    </>
-                  )}
+                  {/* Task 33: the settings gear sits above the account tile in the rail again
+                      (it was dropped when oldSidebar was on, leaving Settings only in the
+                      profile menu). */}
+                  <NavigateTab />
+                  <InboxTab />
+                  <SettingsTab />
                 </SidebarStack>
               )}
               <div
