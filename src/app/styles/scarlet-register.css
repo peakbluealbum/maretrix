@@ -16,7 +16,7 @@
      [data-part="day"]       day divider strip
      [data-part="seam"]      new-messages seam
      [data-part="bubble"]    BubbleContent / the Modern layout's bubble wrapper
-     [data-part="message-tools"] OptionQuickMenu bar inside the bubble's hold (task 25)
+     [data-part="message-tools"] OptionQuickMenu bar, a child of the message row (task 31)
      [data-part="header"]    room header (name / topic children carry their own)
      [data-part="panel"]     MembersDrawer side panel (+ strip / count / member)
      [data-part="room"]      each RoomNavItem row (room-name / room-topic)
@@ -924,13 +924,32 @@ body.scarlet-register-light [data-part='message'][data-hover='true'] [data-part=
   opacity: 1;
   box-shadow: var(--sr-glow-hi-sm), var(--sr-glow-hi-md);
 }
-/* Message tools (OptionQuickMenu) sit at the bubble's top-right corner (proof .ng-tools). The base
-   class is position: fixed against the row (MessageBase has contain: layout). */
+/* Message tools (OptionQuickMenu) are a child of the message row, not of the bubble's hold
+   (task 31). The row is the positioning context (MessageBase is position:relative), so the bar
+   pins to the bubble's top-right corner as an overlay outside the text — proof `.ng-msg .ng-tools
+   { position:absolute; top:4px; right:0; }`: short received messages leave it at the row's far
+   right, wide ones at the bubble corner, and the bubble never changes size on hover. Own messages
+   mirror the 36px avatar + 12px gap + 8px row padding to the right, so `right:44px` lands the bar
+   at the own bubble's top-right corner (proof `.ng-msg.is-own .ng-tools { right:4px }`). */
 body.scarlet-register-dark [data-part='message'] [data-part='message-tools'],
 body.scarlet-register-light [data-part='message'] [data-part='message-tools'] {
   position: absolute;
   top: 4px;
-  right: 4px;
+  right: 0;
+}
+body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='message-tools'],
+body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='message-tools'] {
+  right: 44px;
+}
+/* Collapsed mobile own rows drop the avatar gutter (task 25 §4), so the bubble reaches the row
+   edge: the bar returns to the proof's 4px inset instead of clearing a hidden avatar. */
+@media (max-width: 750px) {
+  body.scarlet-register-dark [data-part='message'][data-own='true'][data-collapsed='true']
+    [data-part='message-tools'],
+  body.scarlet-register-light [data-part='message'][data-own='true'][data-collapsed='true']
+    [data-part='message-tools'] {
+    right: 4px;
+  }
 }
 
 /* Own messages mirror the row: avatar on the right (proof .ng-msg.is-own). */

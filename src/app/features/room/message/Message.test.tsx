@@ -1,9 +1,14 @@
 import { createRef } from 'react';
-import { render } from '@testing-library/react';
+import { fireEvent, render, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { Message } from './Message';
+import { MessageLayout } from '$state/settings';
 
 /* oxlint-disable typescript/no-explicit-any */
+
+vi.mock('$components/message/modals/Options', () => ({
+  OptionQuickMenu: () => <div data-testid="quick-menu" />,
+}));
 
 vi.mock('$hooks/useMatrixClient', () => ({
   useMatrixClient: () =>
@@ -31,6 +36,7 @@ vi.mock('$hooks/useRoomMemberHydration', () => ({
 
 vi.mock('$hooks/useRenderableMediaUrl', () => ({
   useRenderableMediaUrl: () => undefined,
+  useAvatarMediaSource: () => ({ mediaSrc: undefined, error: false, onError: () => {} }),
 }));
 
 vi.mock('$hooks/useMentionClickHandler', () => ({
@@ -130,5 +136,47 @@ describe('Message forwarded ref', () => {
       </Message>
     );
     expect(container.querySelector('[data-part="message"]')).not.toHaveAttribute('data-collapsed');
+  });
+
+  it('renders the hover toolbar as a child of the message row, outside the bubble', async () => {
+    const baseProps = {
+      room: createRoom(),
+      mEvent: createMessageEvent(),
+      highlight: false,
+      messageSpacing: '400' as const,
+      onUserClick: () => {},
+      onUsernameClick: () => {},
+      onReplyClick: () => {},
+      onReactionToggle: () => {},
+      hour24Clock: true,
+      dateFormatString: 'dd MMM yyyy',
+      senderId: '@alice:example.com',
+      senderDisplayName: 'Alice',
+      messageLayout: MessageLayout.Modern,
+    };
+
+    const { container } = render(
+      <Message {...baseProps} collapse={false}>
+        hello world
+      </Message>
+    );
+    const row = container.querySelector('[data-part="message"]') as HTMLElement;
+    expect(row.querySelector('[data-part="hold"]')).not.toBeNull();
+    expect(row.querySelector('[data-part="message-tools"]')).toBeNull();
+
+    fireEvent.pointerEnter(row);
+
+    const tools = await waitFor(() => {
+      const el = row.querySelector('[data-part="message-tools"]');
+      expect(el).not.toBeNull();
+      return el as HTMLElement;
+    });
+
+    // The bar is pinned by the row (scarlet-register.css: [data-part='message'] [data-part='message-tools']),
+    // never inside the bubble's hold — so it overlays the corner instead of covering the text.
+    expect(tools.parentElement).toBe(row);
+    expect(row.querySelector('[data-part="hold"] [data-part="message-tools"]')).toBeNull();
+    // Hover no longer reveals the sender MXID in the header (it widened the bubble on hover).
+    expect(row.textContent).not.toContain('@alice:example.com');
   });
 });

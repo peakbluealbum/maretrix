@@ -134,15 +134,22 @@ describe('Scarlet Register pass 4a (task 25)', () => {
     );
   });
 
-  it('anchors the message tools to the bubble edge', () => {
+  it('anchors the message tools to the message row, outside the bubble', () => {
     const hold = cssNoComments.match(
       /\[data-part='hold'\]:has\(> \[data-part='bubble'\]\)\s*\{([^}]*)\}/
     );
     expect(hold?.[1]).toMatch(/flex-grow:\s*0/);
     expect(hold?.[1]).toMatch(/width:\s*fit-content/);
-    const tools = cssNoComments.match(/\[data-part='message-tools'\]\s*\{([^}]*)\}/);
+    const tools = cssNoComments.match(
+      /\[data-part='message'\] \[data-part='message-tools'\],\s*body\.scarlet-register-light[^{]*\{([^}]*)\}/
+    );
     expect(tools?.[1]).toMatch(/position:\s*absolute/);
-    expect(tools?.[1]).toMatch(/right:\s*4px/);
+    expect(tools?.[1]).toMatch(/top:\s*4px/);
+    expect(tools?.[1]).toMatch(/right:\s*0/);
+    const own = cssNoComments.match(
+      /\[data-part='message'\]\[data-own='true'\] \[data-part='message-tools'\],\s*body\.scarlet-register-light[^{]*\{([^}]*)\}/
+    );
+    expect(own?.[1]).toMatch(/right:\s*44px/);
   });
 
   it('gives the composer a resting scarlet edge + glow and no contenteditable ring', () => {
