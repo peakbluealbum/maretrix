@@ -560,27 +560,100 @@ body.scarlet-register-dark [data-part='room'],
 body.scarlet-register-light [data-part='room'] {
   counter-increment: sr-room;
 }
+/* Proof sizes (task 26): row 58px high (--ng-row), padding 0 10px 0 12px, gap 8px; index cell
+   1.65rem wide in Plex 0.62rem; name Syne 700 0.86rem. The collapsed icon list sets inline
+   width/height 100% + padding 0, which wins over these declarations, so it is untouched. */
+body.scarlet-register-dark [data-part='room'],
+body.scarlet-register-light [data-part='room'] {
+  height: 58px;
+  min-height: 58px;
+  padding: 0 10px 0 12px;
+}
+body.scarlet-register-dark [data-part='room'] [class*='styles_NavItemContent__'],
+body.scarlet-register-light [data-part='room'] [class*='styles_NavItemContent__'] {
+  padding-left: 0;
+  padding-right: 0;
+}
 body.scarlet-register-dark [data-part='room-name']::before,
 body.scarlet-register-light [data-part='room-name']::before {
   content: counter(sr-room, decimal-leading-zero);
+  display: inline-block;
+  width: 1.65rem;
   margin-right: 7px;
   font-family: var(--sr-f-mono);
   font-weight: 400;
-  font-size: 0.58rem;
+  font-size: 0.62rem;
   letter-spacing: 0.06em;
   color: var(--sr-dim);
   font-variant-numeric: tabular-nums;
 }
+/* Section headers (proof .ng-group / .ng-rhead): Plex 0.58rem, 0.22em, uppercase, 8px 13px 6px. */
 body.scarlet-register-dark [class*='styles_NavCategoryHeader'],
 body.scarlet-register-light [class*='styles_NavCategoryHeader'] {
+  min-height: 0;
+  padding: 8px 13px 6px;
   font-family: var(--sr-f-mono);
   font-size: 0.58rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--sr-dim);
 }
+/* Direct section header inside the room list (proof .ng-rhead): Plex 0.56rem / 0.22em, dim,
+   padding 12px 13px 4px, the hairline rule fills the rest of the row. Rows under it are
+   ordinary [data-part='room'] rows, so the sr-room counter continues across sections
+   (01–06 rooms, then Direct, 07–09 DMs). Rule uses --sr-rule (proof 0.25 alpha, nearest token). */
+body.scarlet-register-dark [data-part='room-section'],
+body.scarlet-register-light [data-part='room-section'] {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 12px 13px 4px;
+  font-family: var(--sr-f-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.22em;
+  color: var(--sr-dim);
+}
+body.scarlet-register-dark [data-part='room-section'] i,
+body.scarlet-register-light [data-part='room-section'] i {
+  flex: 1;
+  height: 1px;
+  background: var(--sr-rule);
+}
+/* List strip (proof .ng-strip): 34px min height, 0 12px padding, Syne 800 0.82rem, 0.05em. */
+body.scarlet-register-dark [class*='style_PageNavHeader__'],
+body.scarlet-register-light [class*='style_PageNavHeader__'] {
+  min-height: 34px;
+  padding: 0 12px;
+  background-color: transparent;
+  border-bottom: 1px solid var(--sr-rule-soft);
+}
+body.scarlet-register-dark [class*='style_PageNavHeader__'] p,
+body.scarlet-register-light [class*='style_PageNavHeader__'] p {
+  font-family: var(--sr-f-display);
+  font-weight: 800;
+  font-size: 0.82rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--sr-bone);
+}
+/* Rail (proof .ng-rail / --ng-rail): 56px column, 38px tiles, 6px gap, 12px 0 10px padding. */
+body.scarlet-register-dark [class*='Sidebar_Sidebar__'],
+body.scarlet-register-light [class*='Sidebar_Sidebar__'] {
+  width: 56px;
+}
+body.scarlet-register-dark [class*='Sidebar_SidebarStack__'],
+body.scarlet-register-light [class*='Sidebar_SidebarStack__'] {
+  gap: 6px;
+  padding: 12px 0 10px;
+}
+body.scarlet-register-dark [class*='Sidebar_Sidebar__'] [class*='Sidebar_SidebarAvatar_size_'],
+body.scarlet-register-light [class*='Sidebar_Sidebar__'] [class*='Sidebar_SidebarAvatar_size_'] {
+  width: 38px;
+  height: 38px;
+}
 body.scarlet-register-dark [class*='Sidebar_SidebarItem__'],
 body.scarlet-register-light [class*='Sidebar_SidebarItem__'] {
+  min-width: 0;
   border-radius: var(--sr-r-chip);
 }
 body.scarlet-register-dark [class*='Sidebar_SidebarItem__']::before,
@@ -588,6 +661,19 @@ body.scarlet-register-light [class*='Sidebar_SidebarItem__']::before {
   border-radius: 0;
   background: var(--sr-blue);
   box-shadow: var(--sr-glow-sm);
+}
+/* Room-list column (proof --ng-list: 300px) and the quick-tools bar that spans list + rail.
+   PageNav's class is `style_PageNav_size_100%__…` (recipe variant), so the size_ stem is the one
+   that matches — `style_PageNav__` alone never does. */
+@media (min-width: 751px) {
+  body.scarlet-register-dark div:has(> [class*='style_PageNav_size_']):has(> [class*='SidebarResizer_']),
+  body.scarlet-register-light div:has(> [class*='style_PageNav_size_']):has(> [class*='SidebarResizer_']) {
+    width: 300px !important;
+  }
+  body.scarlet-register-dark [class*='UserQuickTools_UserQuickTools__'],
+  body.scarlet-register-light [class*='UserQuickTools_UserQuickTools__'] {
+    width: calc(100% + 56px) !important;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -1179,6 +1265,61 @@ body.scarlet-register-light [data-part='call-status'] {
   font-size: 0.62rem;
   letter-spacing: 0.04em;
   color: var(--sr-mid);
+}
+
+/* Empty states for the always-present CALL / PINNED blocks (task 26). Proof microtype .ng-more:
+   Plex 0.56rem, 0.16em, uppercase, dim. */
+body.scarlet-register-dark [data-part='pin-empty'],
+body.scarlet-register-light [data-part='pin-empty'],
+body.scarlet-register-dark [data-part='call-empty'],
+body.scarlet-register-light [data-part='call-empty'] {
+  margin: 0;
+  font-family: var(--sr-f-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sr-dim);
+}
+
+/* Panel footer title block (proof .ng-titleblock / .ng-cell): Build | Theme, hairline top rule. */
+body.scarlet-register-dark [data-part='titleblock'],
+body.scarlet-register-light [data-part='titleblock'] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--sr-rule-soft);
+  background-color: transparent;
+}
+body.scarlet-register-dark [data-part='titleblock-cell'],
+body.scarlet-register-light [data-part='titleblock-cell'] {
+  min-width: 0;
+  padding: 8px 10px 9px;
+  border-left: 1px solid var(--sr-rule-soft);
+}
+body.scarlet-register-dark [data-part='titleblock-cell']:first-child,
+body.scarlet-register-light [data-part='titleblock-cell']:first-child {
+  border-left: 0;
+}
+body.scarlet-register-dark [data-part='titleblock-cell'] span,
+body.scarlet-register-light [data-part='titleblock-cell'] span {
+  display: block;
+  margin-bottom: 3px;
+  font-family: var(--sr-f-mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--sr-dim);
+}
+body.scarlet-register-dark [data-part='titleblock-cell'] b,
+body.scarlet-register-light [data-part='titleblock-cell'] b {
+  display: block;
+  font-family: var(--sr-f-mono);
+  font-weight: 500;
+  font-size: 0.58rem;
+  letter-spacing: 0.06em;
+  color: var(--sr-mid);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* --------------------------------------------------------------------------

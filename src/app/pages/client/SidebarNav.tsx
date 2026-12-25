@@ -6,7 +6,7 @@ import { useMenuAnchor } from '$hooks/useMenuAnchor';
 import { useSetting } from '$state/hooks/settings';
 import { settingsAtom } from '$state/settings';
 import { Sidebar, SidebarContent, SidebarStack } from '$components/sidebar';
-import { DirectTab, DirectDMsList, HomeTab, SpaceTabs, InboxTab } from './sidebar';
+import { DirectTab, HomeTab, SpaceTabs, InboxTab } from './sidebar';
 import { CreateTab } from './sidebar/CreateTab';
 import { NavigateTab } from './sidebar/NavigateTab';
 import { SettingsTab } from './sidebar/SettingsTab';
@@ -110,7 +110,7 @@ export function SidebarNav() {
               <SidebarStack>
                 <HomeTab />
                 <DirectTab />
-                <DirectDMsList />
+                {/* DMs are folded into the Home room list's Direct section (proof 06) — no rail tiles. */}
               </SidebarStack>
               <SpaceTabs scrollRef={scrollRef} />
               <SidebarStack>

@@ -16,6 +16,8 @@ import {
 } from '$components/nav';
 import {
   encodeSearchParamValueArray,
+  getDirectForumPath,
+  getDirectRoomPath,
   getExploreFeaturedPath,
   getExplorePath,
   getExploreServerPath,
@@ -60,7 +62,7 @@ import {
 } from '$components/icons/phosphor';
 import { UseStateProvider } from '$components/UseStateProvider';
 import { JoinAddressPrompt } from '$components/join-address-prompt';
-import { useHomeRooms } from './useHomeRooms';
+import { buildHomeListEntries, useHomeDirects, useHomeRooms } from './useHomeRooms';
 import { useSidebarWidth } from '$hooks/useSidebarWidth';
 import { useClientConfig } from '$hooks/useClientConfig';
 import { getMxIdServer } from '$utils/mxIdHelper';
@@ -163,6 +165,7 @@ export function Home() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [isShowingAllRoomsInHome] = useSetting(settingsAtom, 'isShowingAllRoomsInHome');
   const rooms = useHomeRooms(isShowingAllRoomsInHome);
+  const directs = useHomeDirects(isShowingAllRoomsInHome);
   const notificationPreferences = useRoomsNotificationPreferencesContext();
   const roomToUnread = useAtomValue(roomToUnreadAtom);
   const navigate = useNavigate();
@@ -189,12 +192,12 @@ export function Home() {
   };
 
   const [joinCallOnSingleClick] = useSetting(settingsAtom, 'joinCallOnSingleClick');
+  const [customDMCards] = useSetting(settingsAtom, 'customDMCards');
 
   const selectedRoomId = useSelectedOrLastRoom();
   const createRoomSelected = useHomeCreateSelected();
   const openShallowRoute = useOpenShallowRoute();
   const searchSelected = useHomeSearchSelected();
-  const noRoomToDisplay = rooms.length === 0;
   const [closedCategories, setClosedCategories] = useAtom(useClosedNavCategoriesAtom());
 
   const defaultCategoryClosed = closedCategories.has(DEFAULT_CATEGORY_ID);
@@ -217,10 +220,33 @@ export function Home() {
     return orderedRooms.filter((rId) => hasUnread(rId) || rId === selectedRoomId);
   }, [orderedRooms, defaultCategoryClosed, roomToUnread, selectedRoomId]);
 
-  const getItemKey = useCallback((index: number) => sortedRooms[index] ?? index, [sortedRooms]);
+  // Direct section (proof 06): DMs folded into the Home list, same comparator as the rooms.
+  const orderedDirects = useMemo(
+    () =>
+      Array.from(directs).toSorted(
+        sortRoomsByActivity ? factoryRoomIdByActivity(mx) : factoryRoomIdByAtoZ(mx)
+      ),
+    [mx, directs, sortRoomsByActivity]
+  );
+
+  const noRoomToDisplay = rooms.length === 0 && orderedDirects.length === 0;
+
+  const homeEntries = useMemo(
+    () => buildHomeListEntries(sortedRooms, orderedDirects, !hideText),
+    [sortedRooms, orderedDirects, hideText]
+  );
+
+  const getItemKey = useCallback(
+    (index: number) => {
+      const entry = homeEntries[index];
+      if (!entry) return index;
+      return entry.kind === 'direct-header' ? 'direct-header' : `${entry.kind}:${entry.roomId}`;
+    },
+    [homeEntries]
+  );
 
   const virtualizer = useVirtualizer({
-    count: sortedRooms.length,
+    count: homeEntries.length,
     getScrollElement: () => scrollRef.current,
     estimateSize: () => 38,
     overscan: 10,
@@ -406,12 +432,38 @@ export function Home() {
                 }}
               >
                 {virtualizer.getVirtualItems().map((vItem) => {
-                  const roomId = sortedRooms[vItem.index];
-                  if (!roomId) return null;
+                  const entry = homeEntries[vItem.index];
+                  if (!entry) return null;
+
+                  if (entry.kind === 'direct-header') {
+                    return (
+                      <VirtualTile
+                        virtualItem={vItem}
+                        key={vItem.key}
+                        ref={virtualizer.measureElement}
+                      >
+                        <div data-part="room-section">
+                          <span>Direct</span>
+                          <i />
+                        </div>
+                      </VirtualTile>
+                    );
+                  }
+
+                  const { roomId } = entry;
+                  const isDirect = entry.kind === 'direct';
                   const room = mx.getRoom(roomId);
                   if (!room) return null;
                   const selected = selectedRoomId === roomId;
                   const canonicalName = getCanonicalAliasOrRoomId(mx, roomId);
+                  const isForum = room.getType() === CustomRoomType.Forum;
+                  const linkPath = isDirect
+                    ? isForum
+                      ? getDirectForumPath(canonicalName)
+                      : getDirectRoomPath(canonicalName)
+                    : isForum
+                      ? getHomeForumPath(canonicalName)
+                      : getHomeRoomPath(canonicalName);
 
                   return (
                     <VirtualTile
@@ -435,13 +487,11 @@ export function Home() {
                         <RoomNavItem
                           room={room}
                           selected={selected}
-                          showAvatar={showIcons()}
+                          showAvatar={isDirect || showIcons()}
+                          direct={isDirect}
+                          customDMCards={isDirect ? customDMCards : undefined}
                           hideText={hideText}
-                          linkPath={
-                            room.getType() === CustomRoomType.Forum
-                              ? getHomeForumPath(canonicalName)
-                              : getHomeRoomPath(canonicalName)
-                          }
+                          linkPath={linkPath}
                           notificationMode={getRoomNotificationMode(
                             notificationPreferences,
                             room.roomId
