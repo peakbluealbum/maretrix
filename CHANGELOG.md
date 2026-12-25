@@ -16,7 +16,7 @@ composer and welcome screen, and everything that still said Sable now says Maret
 
 **Themes**
 
-- **New default themes: Scarlet Register (dark) and Scarlet Register Light (light).** A full interface
+- **New default themes: Deep Scarletpunk (dark) and Scarletpunk (light).** A full interface
   redesign rather than a color swap: a deep blue-black field with a fine blueprint grid and a soft
   ambient glow; square-cornered panels, chamfered (cut-corner) message bubbles with hairline rules and
   a blue edge filament; a scarlet accent kept for unread counts, selections, primary actions and
@@ -25,10 +25,10 @@ composer and welcome screen, and everything that still said Sable now says Maret
   and a scarlet glow on hovered room rows and message bubbles. Light is the same interface on bright
   blue paper — same components, same grid — so switching with the system theme changes the colors,
   not the layout.
-- **The classic Scarlet pair stays.** Scarlet (classic) and Scarlet (classic) Light remain in the
-  picker with their 1.1.1 colors; fresh installs get the register pair and stored choices are kept.
-- **Midnight and White join the lineup** — neutral dark and light built-ins with the scarlet accent
-  and glow, no blue tint.
+- **The classic Scarlet pair stays.** Scarlet (classic) and Scarlet Dark (classic) remain in the
+  picker with their 1.1.1 colors; fresh installs get the Scarletpunk pair and stored choices are kept.
+- **Basic White and Basic Midnight (OLED) join the lineup** — neutral light and dark built-ins with the
+  scarlet accent and glow, no blue tint.
 - **The Sable community theme catalog is gone.** The built-ins and local theme-file import are the
   whole theme system; nothing fetches a Sable URL on startup.
 - **Theme files speak Maretrix.** Custom themes use `@mrx-theme` / `@mrx-tweak` and `--mrx-*`
