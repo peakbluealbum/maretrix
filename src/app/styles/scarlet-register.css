@@ -783,6 +783,56 @@ body.scarlet-register-light [class*='Sidebar_SidebarItem__']:not([class*='Sideba
   }
 }
 
+/* Rail account badge (task 33). The unverified-devices count was the stock folds Badge pinned
+   to the item's top-left (-6px): the account item spans the 56px rail, so that corner sat 6px
+   off the window edge and the solid Critical/Warning plate ignored the register. Restyle it as
+   the theme's count chip (mono, chip radius, hairline) inside the rail, at the account tile's
+   top-right: hairline scarlet for the warning variant, solid --sr-hi for critical (this
+   device). */
+body.scarlet-register-dark [class*='Sidebar_Sidebar__'] [data-part='rail-badge'],
+body.scarlet-register-light [class*='Sidebar_Sidebar__'] [data-part='rail-badge'] {
+  top: 2px;
+  left: auto;
+  right: 3px;
+  line-height: 1;
+}
+body.scarlet-register-dark [class*='Sidebar_Sidebar__'] [data-part='rail-badge'] > span,
+body.scarlet-register-light [class*='Sidebar_Sidebar__'] [data-part='rail-badge'] > span {
+  height: 15px;
+  min-width: 15px;
+  padding: 0 3px;
+  border: 1px solid var(--sr-hi);
+  border-radius: var(--sr-r-chip);
+  background-color: rgba(3, 7, 15, 0.82);
+  color: var(--sr-hi);
+  box-shadow: var(--sr-glow-hi-sm);
+  font-family: var(--sr-f-mono);
+  font-weight: 500;
+  font-size: 0.5625rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+body.scarlet-register-light [class*='Sidebar_Sidebar__'] [data-part='rail-badge'] > span {
+  background-color: rgba(223, 233, 247, 0.94);
+  box-shadow: none;
+}
+body.scarlet-register-dark [class*='Sidebar_Sidebar__'] [data-part='rail-badge'] > span > span,
+body.scarlet-register-light [class*='Sidebar_Sidebar__'] [data-part='rail-badge'] > span > span {
+  font-family: inherit;
+  font-weight: inherit;
+  font-size: inherit;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+body.scarlet-register-dark [class*='Sidebar_Sidebar__'] [data-part='rail-badge'][data-critical='true'] > span {
+  background-color: var(--sr-hi);
+  color: var(--sr-field);
+}
+body.scarlet-register-light [class*='Sidebar_Sidebar__'] [data-part='rail-badge'][data-critical='true'] > span {
+  background-color: var(--sr-hi);
+  color: var(--sr-raise);
+}
+
 /* --------------------------------------------------------------------------
    §7 Timeline (proof §5.2, §5.5, §5.6). data-part: timeline, message, day,
    seam, bubble. The wrapper's inline Surface.Container fill is cleared to
