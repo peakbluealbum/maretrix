@@ -1,6 +1,8 @@
 import { Box, Button, Text, config, toRem } from 'folds';
 import { CaretRight, Code, Globe, menuIcon } from '$components/icons/phosphor';
-import { Page, PageHero, PageHeroSection } from '$components/page';
+import { Page, PageHero } from '$components/page';
+import { useSetting } from '$state/hooks/settings';
+import { settingsAtom } from '$state/settings';
 import LogoSVG from '$public/res/svg/logo.svg';
 import {
   latestRelease,
@@ -123,12 +125,23 @@ function ReleaseNotesBlock({ block }: { block: ChangelogBlock }) {
 }
 
 function ReleaseNotes({ release }: { release: ReleaseSection }) {
+  // Open on first run; the user's own close (or reopen) is the setting — persisted like any toggle.
+  const [changelogOpen, setChangelogOpen] = useSetting(settingsAtom, 'welcomeChangelogOpen');
+
   return (
-    <details className={css.ReleaseNotesDetails}>
+    <details
+      className={css.ReleaseNotesDetails}
+      open={changelogOpen}
+      onToggle={(evt) => {
+        const { open } = evt.currentTarget;
+        if (open !== changelogOpen) setChangelogOpen(open);
+      }}
+    >
       <summary className={css.ReleaseNotesSummary}>
         <CaretRight className={css.ReleaseNotesChevron} size={16} aria-hidden />
-        <Text as="span" size="B400" priority="400">
-          Release notes — v{release.version}
+        <Text as="span" className={css.ReleaseNotesSummaryLabel} size="B400" priority="400">
+          Release notes —{' '}
+          <span className={css.ReleaseNotesVersion}>v{release.version}</span>
         </Text>
       </summary>
       <div className={css.ReleaseNotesBody}>
@@ -150,19 +163,24 @@ function ReleaseNotes({ release }: { release: ReleaseSection }) {
  * instance is run under. Upstream Maretrix shows two buttons here; the same shape is kept
  * so the layout does not drift.
  *
- * The latest release's section from `CHANGELOG.md` sits above the buttons in a collapsed
- * `<details>` block; the markdown is bundled at build time, never fetched.
+ * The latest release's section from `CHANGELOG.md` sits above the buttons in a `<details>`
+ * block that starts open and remembers a manual close (`welcomeChangelogOpen`); the markdown
+ * is bundled at build time, never fetched. The column is wider than the old hero section so
+ * the notes read at about the timeline's reading width.
  */
 export function WelcomePage() {
   return (
     <Page>
       <Box
         grow="Yes"
-        style={{ padding: config.space.S400, paddingBottom: config.space.S700 }}
-        alignItems="Center"
-        justifyContent="Center"
+        style={{
+          padding: config.space.S400,
+          paddingBottom: config.space.S700,
+          overflowY: 'auto',
+          minHeight: 0,
+        }}
       >
-        <PageHeroSection>
+        <div className={css.WelcomeSection}>
           <PageHero
             icon={<img width="70" height="70" src={LogoSVG} alt="Maretrix logo" />}
             title="Welcome to Maretrix"
@@ -211,7 +229,7 @@ export function WelcomePage() {
               </Box>
             </Box>
           </PageHero>
-        </PageHeroSection>
+        </div>
       </Box>
     </Page>
   );

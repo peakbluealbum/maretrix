@@ -262,6 +262,8 @@ export interface Settings {
   widgetSidebarWidth: number;
   isShowingAllRoomsInHome: boolean;
   sendIndividualAttachmentAsCaption: boolean;
+  /** Welcome empty-state release-notes block: open on first run, remembers a manual close. */
+  welcomeChangelogOpen: boolean;
 
   // accessibility stuff
   underlineLinks: boolean;
@@ -457,6 +459,7 @@ export const defaultSettings: Settings = {
   widgetSidebarWidth: 420,
   isShowingAllRoomsInHome: false,
   sendIndividualAttachmentAsCaption: true,
+  welcomeChangelogOpen: true,
   nameColorLightnessCorrection: 'strong',
   nameColorLightnessCorrectionMigrated: true,
 

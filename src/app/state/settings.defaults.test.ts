@@ -59,6 +59,15 @@ describe('mergePersistedSettings', () => {
     expect(mergePersistedSettings(localStorage.getItem('settings'), {}).oldSidebar).toBe(false);
   });
 
+  it('defaults the home changelog open and keeps a stored close (task 35)', () => {
+    expect(defaultSettings.welcomeChangelogOpen).toBe(true);
+
+    localStorage.setItem('settings', JSON.stringify({ welcomeChangelogOpen: false }));
+    expect(mergePersistedSettings(localStorage.getItem('settings'), {}).welcomeChangelogOpen).toBe(
+      false
+    );
+  });
+
   it('layers deployer defaults over code defaults when localStorage is empty', () => {
     const merged = mergePersistedSettings(null, { twitterEmoji: false });
     expect(merged.twitterEmoji).toBe(false);
