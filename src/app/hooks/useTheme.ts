@@ -116,12 +116,12 @@ export const useThemes = (): Theme[] => {
 export const useThemeNames = (): Record<string, string> =>
   useMemo(
     () => ({
-      [LightTheme.id]: 'Scarlet Register Light',
-      [WhiteTheme.id]: 'White',
-      [ScarletClassicLightTheme.id]: 'Scarlet (classic) Light',
-      [DarkTheme.id]: 'Scarlet Register',
-      [MidnightTheme.id]: 'Midnight',
-      [ScarletClassicDarkTheme.id]: 'Scarlet (classic)',
+      [LightTheme.id]: 'Scarletpunk',
+      [WhiteTheme.id]: 'Basic White',
+      [ScarletClassicLightTheme.id]: 'Scarlet (classic)',
+      [DarkTheme.id]: 'Deep Scarletpunk',
+      [MidnightTheme.id]: 'Basic Midnight (OLED)',
+      [ScarletClassicDarkTheme.id]: 'Scarlet Dark (classic)',
     }),
     []
   );

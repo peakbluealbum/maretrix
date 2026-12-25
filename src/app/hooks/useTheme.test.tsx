@@ -44,12 +44,12 @@ describe('neutral built-in themes', () => {
 
   it('labels the six built-ins in useThemeNames', () => {
     const { result } = renderHook(() => useThemeNames());
-    expect(result.current[LightTheme.id]).toBe('Scarlet Register Light');
-    expect(result.current[WhiteTheme.id]).toBe('White');
-    expect(result.current[ScarletClassicLightTheme.id]).toBe('Scarlet (classic) Light');
-    expect(result.current[DarkTheme.id]).toBe('Scarlet Register');
-    expect(result.current[MidnightTheme.id]).toBe('Midnight');
-    expect(result.current[ScarletClassicDarkTheme.id]).toBe('Scarlet (classic)');
+    expect(result.current[LightTheme.id]).toBe('Scarletpunk');
+    expect(result.current[WhiteTheme.id]).toBe('Basic White');
+    expect(result.current[ScarletClassicLightTheme.id]).toBe('Scarlet (classic)');
+    expect(result.current[DarkTheme.id]).toBe('Deep Scarletpunk');
+    expect(result.current[MidnightTheme.id]).toBe('Basic Midnight (OLED)');
+    expect(result.current[ScarletClassicDarkTheme.id]).toBe('Scarlet Dark (classic)');
   });
 });
 

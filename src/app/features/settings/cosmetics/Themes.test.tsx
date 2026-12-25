@@ -188,7 +188,7 @@ describe('Appearance settings', () => {
 
     render(<Appearance />);
 
-    expect(screen.getAllByRole('button', { name: 'Scarlet Register Light' }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: 'Scarletpunk' }).length).toBeGreaterThan(0);
   });
 
   it('falls back to the active code block system theme when the stored manual theme id is invalid', () => {
@@ -213,8 +213,8 @@ describe('Appearance settings', () => {
 
     render(<Appearance />);
 
-    expect(screen.getAllByRole('button', { name: 'Scarlet Register Light' }).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole('button', { name: 'Scarlet Register' }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: 'Scarletpunk' }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: 'Deep Scarletpunk' }).length).toBeGreaterThan(0);
   });
 
   it('shows no catalog onboarding, "Enable catalog" or catalog settings when no catalog base is configured', () => {
