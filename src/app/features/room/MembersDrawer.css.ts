@@ -63,3 +63,72 @@ export const SideBlockStrip = style({
 export const SideBlock = style({
   padding: `${config.space.S200} ${config.space.S300} ${config.space.S300}`,
 });
+
+/** JOIN button in the CALL block (task 28, proof .ng-btn): primary fill, hairline, uppercase
+ *  mono microtype. Scarlet Register overrides the tokens in scarlet-register.css. */
+export const CallJoinButton = style({
+  alignSelf: 'flex-start',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  height: '28px',
+  marginTop: '4px',
+  padding: '0 14px',
+  borderRadius: '2px',
+  border: '1px solid var(--mrx-primary-main-line)',
+  background: 'var(--mrx-primary-main)',
+  color: 'var(--mrx-primary-on-main)',
+  fontFamily: 'inherit',
+  fontWeight: 500,
+  fontSize: '0.62rem',
+  letterSpacing: '0.14em',
+  textTransform: 'uppercase',
+  cursor: 'pointer',
+  selectors: {
+    '&:hover:not(:disabled)': { background: 'var(--mrx-primary-main-hover)' },
+    '&:active:not(:disabled)': { background: 'var(--mrx-primary-main-active)' },
+    '&:disabled': { opacity: 0.36, cursor: 'not-allowed' },
+  },
+});
+
+/** STATUS block (task 28): label + live value rows with a status dot (proof C9 dot + word). */
+export const StatusRow = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '8px',
+  padding: '5px 9px',
+  borderLeft: '1px solid var(--mrx-bg-container-line)',
+  background: 'var(--mrx-surface-container)',
+});
+
+export const StatusLabel = style({
+  fontSize: '0.5rem',
+  letterSpacing: '0.18em',
+  textTransform: 'uppercase',
+  color: 'var(--mrx-surface-var-on-container)',
+});
+
+export const StatusValue = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '6px',
+  fontSize: '0.62rem',
+  letterSpacing: '0.04em',
+  color: 'var(--mrx-sec-main)',
+  fontVariantNumeric: 'tabular-nums',
+});
+
+export const StatusDot = style({
+  display: 'inline-block',
+  flexShrink: 0,
+  width: '5px',
+  height: '5px',
+  borderRadius: '50%',
+  background: 'var(--mrx-surface-var-on-container)',
+  selectors: {
+    "&[data-tone='live']": { background: 'var(--mrx-success-main)' },
+    "&[data-tone='warn']": { background: 'var(--mrx-warn-main)' },
+    "&[data-tone='off']": { background: 'var(--mrx-crit-main)' },
+  },
+});

@@ -1281,6 +1281,38 @@ body.scarlet-register-light [data-part='call-empty'] {
   color: var(--sr-dim);
 }
 
+/* Status block + CALL JOIN button (task 28). Proof .ng-call / .ng-btn, status dot + word (C9). */
+body.scarlet-register-dark [data-part='panel'] [data-part='status'],
+body.scarlet-register-light [data-part='panel'] [data-part='status'] {
+  padding: 6px 10px 10px;
+}
+body.scarlet-register-dark [data-part='panel'] [data-part='status-row'],
+body.scarlet-register-light [data-part='panel'] [data-part='status-row'] {
+  border-left-color: rgba(92, 140, 255, 0.4);
+  background: rgba(0, 0, 0, 0.22);
+}
+body.scarlet-register-light [data-part='panel'] [data-part='status-row'] {
+  border-left-color: rgba(47, 75, 134, 0.4);
+  background: rgba(255, 255, 255, 0.5);
+}
+body.scarlet-register-dark [data-part='panel'] [data-part='status-label'],
+body.scarlet-register-light [data-part='panel'] [data-part='status-label'] {
+  font-family: var(--sr-f-mono);
+  color: var(--sr-dim);
+}
+body.scarlet-register-dark [data-part='panel'] [data-part='status-value'],
+body.scarlet-register-light [data-part='panel'] [data-part='status-value'] {
+  font-family: var(--sr-f-mono);
+  color: var(--sr-mid);
+}
+body.scarlet-register-dark [data-part='panel'] [data-part='call-join'],
+body.scarlet-register-light [data-part='panel'] [data-part='call-join'] {
+  border-radius: var(--sr-r-chip);
+  font-family: var(--sr-f-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+}
+
 /* Panel footer title block (proof .ng-titleblock / .ng-cell): Build | Theme, hairline top rule. */
 body.scarlet-register-dark [data-part='titleblock'],
 body.scarlet-register-light [data-part='titleblock'] {

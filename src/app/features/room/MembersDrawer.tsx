@@ -17,7 +17,7 @@ import {
   toRem,
 } from 'folds';
 import { TooltipProvider } from '$components/overlay-stack';
-import type { MatrixClient, MatrixEvent, Room, RoomMember } from '$types/matrix-sdk';
+import type { MatrixClient, Room, RoomMember } from '$types/matrix-sdk';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import classNames from 'classnames';
 
@@ -52,7 +52,14 @@ import {
 import { useRoomTypingMember } from '$hooks/useRoomTypingMembers';
 import { useRoomName, useRoomTopic } from '$hooks/useRoomMeta';
 import { useRoomPinnedEvents } from '$hooks/useRoomPinnedEvents';
+import { useRoomEvent } from '$hooks/useRoomEvent';
+import { useSyncState } from '$hooks/useSyncState';
 import { useCallMembers, useCallSession } from '$hooks/useCall';
+import { useCallJoined, useCallStart } from '$hooks/useCallEmbed';
+import { useCallStartCapabilities } from '$features/call/useCallStartCapabilities';
+import { useCallPreferences } from '$state/hooks/callPreferences';
+import { callEmbedAtom } from '$state/callEmbed';
+import { useIsDirectRoom } from '$hooks/useRoom';
 import { useMediaAuthentication } from '$hooks/useMediaAuthentication';
 import { useMembershipFilter, useMembershipFilterMenu } from '$hooks/useMemberFilter';
 import { useMemberPowerSort, useMemberSort, useMemberSortMenu } from '$hooks/useMemberSort';
@@ -115,24 +122,44 @@ function ChannelInfoBlock({ room }: { room: Room }) {
 
 /** Proof .ng-pins: the room's pinned messages, newest last, capped at three snippets.
  *  Task 26: the PINNED section is always present — strip + count + an empty state when the room
- *  has no pins (proof order: CHANNEL, MEMBERS, CALL, PINNED). */
+ *  has no pins (proof order: CHANNEL, MEMBERS, CALL, PINNED).
+ *  Task 28: pinned events are resolved the same way the pin menu does — `useRoomEvent` checks the
+ *  room state first and fetches via `fetchRoomEvent` when the event is not in the loaded timeline.
+ *  The old `room.findEventById` lookup dropped pins outside the timeline, so rooms with pins
+ *  showed "No pinned messages". */
+const MAX_PINNED = 3;
+
+function PinnedEventRow({ room, eventId }: { room: Room; eventId: string }) {
+  const evt = useRoomEvent(room, eventId);
+
+  if (evt === undefined) {
+    return <p data-part="pin-loading">Loading pinned message…</p>;
+  }
+  if (evt === null) return null;
+
+  const body = evt.getContent().body;
+  const senderId = evt.getSender();
+  if (typeof body !== 'string' || body.length === 0) return null;
+
+  return (
+    <Box data-part="pin" direction="Column" gap="100">
+      <b data-part="pin-meta">
+        {senderId ? (getMemberDisplayName(room, senderId) ?? senderId) : ''} ·{' '}
+        {new Date(evt.getTs()).toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        })}
+      </b>
+      <p data-part="pin-body">{body}</p>
+    </Box>
+  );
+}
+
 export function PinnedBlock({ room }: { room: Room }) {
   const pinnedIds = useRoomPinnedEvents(room);
-  const pins = pinnedIds
-    .map((eventId) => room.findEventById(eventId))
-    .filter((evt): evt is MatrixEvent => !!evt)
-    .map((evt) => {
-      const body = evt.getContent().body;
-      const senderId = evt.getSender();
-      return {
-        eventId: evt.getId() ?? '',
-        sender: senderId ? (getMemberDisplayName(room, senderId) ?? senderId) : '',
-        body: typeof body === 'string' ? body : '',
-        ts: evt.getTs(),
-      };
-    })
-    .filter((pin) => pin.body.length > 0)
-    .slice(0, 3);
+  const shownIds = pinnedIds.slice(0, MAX_PINNED);
+  const hasPins = pinnedIds.length > 0;
 
   return (
     <>
@@ -140,32 +167,20 @@ export function PinnedBlock({ room }: { room: Room }) {
         <Box alignItems="Center" gap="200">
           {chipIcon(PushPin)}
           <Text size="T200">Pinned</Text>
-          <span data-part="count">{pins.length}</span>
+          <span data-part="count">{pinnedIds.length}</span>
         </Box>
       </Box>
       <Box
         data-part="pins"
-        data-empty={pins.length === 0 ? 'true' : undefined}
+        data-empty={!hasPins ? 'true' : undefined}
         direction="Column"
         gap="100"
         className={css.SideBlock}
       >
-        {pins.length === 0 ? (
+        {!hasPins ? (
           <p data-part="pin-empty">No pinned messages</p>
         ) : (
-          pins.map((pin) => (
-            <Box data-part="pin" key={pin.eventId} direction="Column" gap="100">
-              <b data-part="pin-meta">
-                {pin.sender} ·{' '}
-                {new Date(pin.ts).toLocaleTimeString([], {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  hour12: false,
-                })}
-              </b>
-              <p data-part="pin-body">{pin.body}</p>
-            </Box>
-          ))
+          shownIds.map((eventId) => <PinnedEventRow key={eventId} room={room} eventId={eventId} />)
         )}
       </Box>
     </>
@@ -173,10 +188,39 @@ export function PinnedBlock({ room }: { room: Room }) {
 }
 
 /** Proof .ng-call: the CALL section is always present (task 26) — strip + count + empty state
- *  when no call is live, the count row when members are in the call. */
+ *  when no call is live, the count row when members are in the call.
+ *  Task 28: when a call has members, show the proof's JOIN button wired to the same call-join
+ *  action as the header call button (`useCallStart` → `CallEmbed.getIntent` picks JoinExisting*
+ *  while a call is ongoing). JOIN only — mute lives in the call embed itself. */
 export function CallBlock({ room }: { room: Room }) {
   const callSession = useCallSession(room);
   const callMembers = useCallMembers(room, callSession);
+  const direct = useIsDirectRoom();
+  const callPref = useCallPreferences();
+  const startCall = useCallStart(direct);
+  const callEmbed = useAtomValue(callEmbedAtom);
+  const joined = useCallJoined(callEmbed);
+  const callStartCapabilities = useCallStartCapabilities(room);
+
+  const hasCall = callMembers.length > 0;
+  const isJoinedInThisRoom = joined && callEmbed?.roomId === room.roomId;
+  const callStartingInThisRoom = !!callEmbed && callEmbed.roomId === room.roomId && !joined;
+  const inAnotherCall = !!callEmbed && callEmbed.roomId !== room.roomId;
+  const showJoin = hasCall && callStartCapabilities.canRenderCallButton && !isJoinedInThisRoom;
+  const joinDisabled = !callStartCapabilities.canStart || inAnotherCall || callStartingInThisRoom;
+  const joinHint = inAnotherCall
+    ? 'Already in another call'
+    : callStartingInThisRoom
+      ? 'Call is starting'
+      : undefined;
+
+  const handleJoin = () => {
+    startCall(room, {
+      microphone: callPref.microphone,
+      video: false,
+      sound: callPref.sound,
+    });
+  };
 
   return (
     <>
@@ -189,16 +233,138 @@ export function CallBlock({ room }: { room: Room }) {
       </Box>
       <Box
         data-part="call"
-        data-empty={callMembers.length === 0 ? 'true' : undefined}
+        data-empty={!hasCall ? 'true' : undefined}
         direction="Column"
         gap="100"
         className={css.SideBlock}
       >
-        {callMembers.length === 0 ? (
+        {!hasCall ? (
           <p data-part="call-empty">No active call</p>
         ) : (
-          <p data-part="call-status">{`${callMembers.length} in call`}</p>
+          <>
+            <p data-part="call-status">{`${callMembers.length} in call`}</p>
+            {showJoin && (
+              <button
+                type="button"
+                data-part="call-join"
+                className={css.CallJoinButton}
+                onClick={handleJoin}
+                disabled={joinDisabled}
+                title={joinHint}
+              >
+                Join
+              </button>
+            )}
+          </>
         )}
+      </Box>
+    </>
+  );
+}
+
+/** Task 28: proof-style STATUS block with values that are actually measured — the client sync
+ *  state (from `useSyncState`, the existing sync-state hook) and a homeserver reachability /
+ *  latency probe: a `GET <baseUrl>/_matrix/client/versions` timed with `performance.now()`,
+ *  refreshed every 30 s, 5 s timeout. Nothing here is sampled or invented. */
+const STATUS_PROBE_INTERVAL_MS = 30_000;
+const STATUS_PROBE_TIMEOUT_MS = 5_000;
+
+type StatusTone = 'live' | 'warn' | 'off';
+
+const SYNC_STATE_COPY: Record<string, { label: string; tone: StatusTone }> = {
+  SYNCING: { label: 'Live', tone: 'live' },
+  PREPARED: { label: 'Ready', tone: 'live' },
+  CATCHUP: { label: 'Catching up', tone: 'warn' },
+  RECONNECTING: { label: 'Reconnecting', tone: 'warn' },
+  ERROR: { label: 'Error', tone: 'off' },
+  STOPPED: { label: 'Stopped', tone: 'off' },
+};
+
+export function StatusBlock() {
+  const mx = useMatrixClient();
+  const [syncState, setSyncState] = useState<string | null>(() => mx.getSyncState());
+  useSyncState(mx, (state) => setSyncState(state));
+
+  const [probe, setProbe] = useState<{ reachable: boolean | null; latencyMs: number | null }>({
+    reachable: null,
+    latencyMs: null,
+  });
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const runProbe = async () => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), STATUS_PROBE_TIMEOUT_MS);
+      const startedAt = performance.now();
+      try {
+        const res = await fetch(`${mx.baseUrl.replace(/\/+$/, '')}/_matrix/client/versions`, {
+          signal: controller.signal,
+          cache: 'no-store',
+        });
+        const elapsed = Math.round(performance.now() - startedAt);
+        if (cancelled) return;
+        setProbe(
+          res.ok ? { reachable: true, latencyMs: elapsed } : { reachable: false, latencyMs: null }
+        );
+      } catch {
+        if (!cancelled) setProbe({ reachable: false, latencyMs: null });
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
+    void runProbe();
+    const interval = setInterval(() => void runProbe(), STATUS_PROBE_INTERVAL_MS);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [mx]);
+
+  const syncCopy = syncState
+    ? (SYNC_STATE_COPY[syncState] ?? { label: syncState, tone: 'warn' as StatusTone })
+    : { label: 'Connecting', tone: 'warn' as StatusTone };
+  const serverTone: StatusTone =
+    probe.reachable === null ? 'warn' : probe.reachable ? 'live' : 'off';
+  const serverLabel =
+    probe.reachable === null
+      ? 'Checking'
+      : probe.reachable
+        ? `${probe.latencyMs ?? 0} ms`
+        : 'Unreachable';
+
+  return (
+    <>
+      <Box data-part="strip" className={css.SideBlockStrip} direction="Column">
+        <Box alignItems="Center" gap="200">
+          <span data-part="status-dot" data-tone={syncCopy.tone} className={css.StatusDot} />
+          <Text size="T200">Status</Text>
+        </Box>
+      </Box>
+      <Box data-part="status" direction="Column" gap="100" className={css.SideBlock}>
+        <div data-part="status-row" className={css.StatusRow} title="Client sync state">
+          <span data-part="status-label" className={css.StatusLabel}>
+            Sync
+          </span>
+          <span data-part="status-value" data-tone={syncCopy.tone} className={css.StatusValue}>
+            <span data-part="status-dot" data-tone={syncCopy.tone} className={css.StatusDot} />
+            {syncCopy.label}
+          </span>
+        </div>
+        <div
+          data-part="status-row"
+          className={css.StatusRow}
+          title="Time to GET /_matrix/client/versions on the homeserver, every 30 s"
+        >
+          <span data-part="status-label" className={css.StatusLabel}>
+            Server
+          </span>
+          <span data-part="status-value" data-tone={serverTone} className={css.StatusValue}>
+            <span data-part="status-dot" data-tone={serverTone} className={css.StatusDot} />
+            {serverLabel}
+          </span>
+        </div>
       </Box>
     </>
   );
@@ -697,6 +863,7 @@ export function MembersDrawer({ room, members }: MembersDrawerProps) {
               <>
                 <CallBlock room={room} />
                 <PinnedBlock room={room} />
+                <StatusBlock />
               </>
             )}
           </Box>
