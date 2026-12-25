@@ -598,6 +598,27 @@ body.scarlet-register-light [class*='styles_NavCategoryHeader'] {
   text-transform: uppercase;
   color: var(--sr-dim);
 }
+/* Direct section header inside the room list (proof .ng-rhead): Plex 0.56rem / 0.22em, dim,
+   padding 12px 13px 4px, the hairline rule fills the rest of the row. Rows under it are
+   ordinary [data-part='room'] rows, so the sr-room counter continues across sections
+   (01–06 rooms, then Direct, 07–09 DMs). Rule uses --sr-rule (proof 0.25 alpha, nearest token). */
+body.scarlet-register-dark [data-part='room-section'],
+body.scarlet-register-light [data-part='room-section'] {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 12px 13px 4px;
+  font-family: var(--sr-f-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.22em;
+  color: var(--sr-dim);
+}
+body.scarlet-register-dark [data-part='room-section'] i,
+body.scarlet-register-light [data-part='room-section'] i {
+  flex: 1;
+  height: 1px;
+  background: var(--sr-rule);
+}
 /* List strip (proof .ng-strip): 34px min height, 0 12px padding, Syne 800 0.82rem, 0.05em. */
 body.scarlet-register-dark [class*='style_PageNavHeader__'],
 body.scarlet-register-light [class*='style_PageNavHeader__'] {

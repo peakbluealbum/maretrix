@@ -217,4 +217,16 @@ describe('Scarlet Register sidebar sizes (1.2.0-26, proof 06)', () => {
     );
     expect(cssNoComments).toMatch(/\[data-part='titleblock-cell'\][^{]*\{[^}]*padding:\s*8px 10px 9px/);
   });
+
+  it('styles the Direct section header inside the room list (proof .ng-rhead)', () => {
+    expect(cssNoComments).toMatch(
+      /\[data-part='room-section'\][^{]*\{[^}]*padding:\s*12px 13px 4px/
+    );
+    expect(cssNoComments).toMatch(
+      /\[data-part='room-section'\][^{]*\{[^}]*font-size:\s*0\.56rem[^}]*letter-spacing:\s*0\.22em/
+    );
+    expect(cssNoComments).toMatch(
+      /\[data-part='room-section'\] i[^{]*\{[^}]*flex:\s*1;[^}]*height:\s*1px/
+    );
+  });
 });
