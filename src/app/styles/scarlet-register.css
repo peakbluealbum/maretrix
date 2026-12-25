@@ -75,8 +75,8 @@ body.scarlet-register-dark {
   --sr-mid: #a9bcdc;
   --sr-dim: #8298be;
 
-  --sr-grid-minor: rgba(92, 140, 255, 0.085);
-  --sr-grid-major: rgba(92, 140, 255, 0.16);
+  --sr-grid-minor: rgba(92, 140, 255, 0.10625);
+  --sr-grid-major: rgba(92, 140, 255, 0.2);
   --sr-scan: rgba(0, 0, 0, 0.17);
 
   --sr-filament: #6b9bff;
@@ -128,8 +128,8 @@ body.scarlet-register-light {
   --sr-mid: #38455c;
   --sr-dim: #4f5d76;
 
-  --sr-grid-minor: rgba(47, 75, 134, 0.065);
-  --sr-grid-major: rgba(47, 75, 134, 0.12);
+  --sr-grid-minor: rgba(47, 75, 134, 0.08125);
+  --sr-grid-major: rgba(47, 75, 134, 0.15);
   --sr-scan: rgba(15, 33, 68, 0.03);
 
   --sr-filament: #2f4b86;
@@ -275,6 +275,18 @@ body.scarlet-register-light > #root {
    so :has() clears them and the field shows through the glass chrome below. */
 body.scarlet-register-dark div[class*="ContainerColor__"]:has([data-part='timeline']),
 body.scarlet-register-light div[class*="ContainerColor__"]:has([data-part='timeline']) {
+  background-color: transparent;
+}
+
+/* Home field visibility (task 34). The home route has no timeline, so the rule above never
+   matches: PageRoot (Background, an ancestor of the Home nav's [data-part='home']) and the
+   WelcomePage's Page (Surface, a direct child of that PageRoot) paint opaque container colours
+   over the field. Clear both while the home nav is on screen; /home rooms keep the timeline
+   rule above, and the list column stays smoked glass (--sr-glass-list). */
+body.scarlet-register-dark div[class*='ContainerColor_ContainerColor_variant_Background__']:has([data-part='home']),
+body.scarlet-register-light div[class*='ContainerColor_ContainerColor_variant_Background__']:has([data-part='home']),
+body.scarlet-register-dark div[class*='ContainerColor_ContainerColor_variant_Background__']:has([data-part='home']) > div[class*='ContainerColor_ContainerColor_variant_Surface__'],
+body.scarlet-register-light div[class*='ContainerColor_ContainerColor_variant_Background__']:has([data-part='home']) > div[class*='ContainerColor_ContainerColor_variant_Surface__'] {
   background-color: transparent;
 }
 
@@ -1697,4 +1709,71 @@ body.scarlet-register-light samp {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+/* --------------------------------------------------------------------------
+   §14 Home actions (task 34). The four home actions are one horizontal row of
+   scarlet glow buttons above the room list ([data-part='home-actions'] /
+   [data-part='home-action']); the grid layout lives in Home.css.ts. Proof
+   .ng-btn: solid primary plate, chip radius, mono uppercase label, scarlet halo.
+   -------------------------------------------------------------------------- */
+body.scarlet-register-dark [data-part='home-actions'] [data-part='home-action'],
+body.scarlet-register-light [data-part='home-actions'] [data-part='home-action'] {
+  border: 1px solid var(--mrx-primary-main-line);
+  border-radius: var(--sr-r-chip);
+  background-color: var(--mrx-primary-main);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 46%);
+  color: var(--mrx-primary-on-main);
+  font-family: var(--sr-f-mono);
+  font-weight: 500;
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 0 10px -2px rgba(255, 58, 88, 0.5);
+  transition:
+    background-color 0.12s var(--sr-ease),
+    border-color 0.12s var(--sr-ease),
+    box-shadow 0.16s var(--sr-ease),
+    transform 0.12s var(--sr-ease);
+}
+body.scarlet-register-light [data-part='home-actions'] [data-part='home-action'] {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 0 10px -2px rgba(200, 16, 46, 0.5);
+}
+body.scarlet-register-dark [data-part='home-actions'] [data-part='home-action']:hover,
+body.scarlet-register-light [data-part='home-actions'] [data-part='home-action']:hover {
+  background-color: var(--mrx-primary-main-hover);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 0 16px -2px rgba(255, 58, 88, 0.6),
+    0 0 28px -10px rgba(255, 58, 88, 0.5);
+}
+body.scarlet-register-light [data-part='home-actions'] [data-part='home-action']:hover {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 0 16px -2px rgba(200, 16, 46, 0.6),
+    0 0 28px -10px rgba(200, 16, 46, 0.5);
+}
+body.scarlet-register-dark [data-part='home-actions'] [data-part='home-action']:active,
+body.scarlet-register-light [data-part='home-actions'] [data-part='home-action']:active {
+  background-color: var(--mrx-primary-main-active);
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+body.scarlet-register-dark [data-part='home-actions'] [data-part='home-action']:focus-visible,
+body.scarlet-register-light [data-part='home-actions'] [data-part='home-action']:focus-visible {
+  outline: 1px solid var(--sr-hi);
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 3px rgba(255, 58, 88, 0.18),
+    0 0 14px rgba(255, 58, 88, 0.45);
+}
+body.scarlet-register-dark [data-part='home-actions'] [data-part='home-action'][aria-pressed='true'],
+body.scarlet-register-dark [data-part='home-actions'] [data-part='home-action'][aria-current='page'],
+body.scarlet-register-light [data-part='home-actions'] [data-part='home-action'][aria-pressed='true'],
+body.scarlet-register-light [data-part='home-actions'] [data-part='home-action'][aria-current='page'] {
+  background-color: var(--mrx-primary-main-hover);
 }

@@ -349,3 +349,47 @@ describe('Scarlet Register sidebar polish (1.2.0-32)', () => {
     );
   });
 });
+
+describe('Scarlet Register grid boost + home actions (1.2.0-34)', () => {
+  it('raises both grid scales 25% over the baseline in both modes', () => {
+    const alpha = (mode: 'dark' | 'light', key: '--sr-grid-minor' | '--sr-grid-major') => {
+      const value = srTokens(mode)[key] ?? '';
+      const match = value.match(/^rgba\(\d+, \d+, \d+, ([0-9.]+)\)$/);
+      if (!match?.[1]) throw new Error(`${mode} ${key}: ${value}`);
+      return Number(match[1]);
+    };
+    const baseline = {
+      dark: { minor: 0.085, major: 0.16 },
+      light: { minor: 0.065, major: 0.12 },
+    };
+    for (const mode of MODES) {
+      expect(alpha(mode, '--sr-grid-minor') / baseline[mode].minor).toBeCloseTo(1.25, 6);
+      expect(alpha(mode, '--sr-grid-major') / baseline[mode].major).toBeCloseTo(1.25, 6);
+    }
+  });
+
+  it('clears the home PageRoot and its WelcomePage surface so the field grid shows on home', () => {
+    const rule = cssNoComments.match(
+      /div\[class\*='ContainerColor_ContainerColor_variant_Background__'\]:has\(\[data-part='home'\]\)[\s\S]*?\{([^}]*)\}/
+    );
+    expect(rule?.[1]).toMatch(/background-color:\s*transparent/);
+    expect(cssNoComments).toMatch(
+      /div\[class\*='ContainerColor_ContainerColor_variant_Background__'\]:has\(\[data-part='home'\]\) > div\[class\*='ContainerColor_ContainerColor_variant_Surface__'\]/
+    );
+  });
+
+  it('skins the home action row as proof .ng-btn scarlet glow buttons in both modes', () => {
+    expect(cssNoComments).toMatch(
+      /\[data-part='home-actions'\] \[data-part='home-action'\],\s*body\.scarlet-register-light[^{]*\{[^}]*font-family:\s*var\(--sr-f-mono\)[^}]*text-transform:\s*uppercase[^}]*0 0 10px -2px rgba\(255, 58, 88, 0\.5\)/
+    );
+    expect(cssNoComments).toMatch(
+      /body\.scarlet-register-light \[data-part='home-actions'\] \[data-part='home-action'\]\s*\{[^}]*0 0 10px -2px rgba\(200, 16, 46, 0\.5\)/
+    );
+    expect(cssNoComments).toMatch(
+      /\[data-part='home-actions'\] \[data-part='home-action'\]:hover,\s*body\.scarlet-register-light[^{]*\{[^}]*0 0 16px -2px rgba\(255, 58, 88, 0\.6\)[^}]*0 0 28px -10px rgba\(255, 58, 88, 0\.5\)/
+    );
+    expect(cssNoComments).toMatch(
+      /body\.scarlet-register-light \[data-part='home-actions'\] \[data-part='home-action'\]:hover\s*\{[^}]*0 0 16px -2px rgba\(200, 16, 46, 0\.6\)[^}]*0 0 28px -10px rgba\(200, 16, 46, 0\.5\)/
+    );
+  });
+});

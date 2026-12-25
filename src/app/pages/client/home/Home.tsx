@@ -1,19 +1,10 @@
-import { forwardRef, useCallback, useMemo, useRef } from 'react';
-import { useNavigate } from 'react-router';
-import { Avatar, Box, Button, MenuItem, Text, toRem } from 'folds';
+import { forwardRef, useCallback, useMemo, useRef, useState } from 'react';
+import { Link as RouterLink, useNavigate } from 'react-router';
+import { Box, Button, MenuItem, Text, toRem } from 'folds';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useAtom, useAtomValue } from 'jotai';
 import { factoryRoomIdByActivity, factoryRoomIdByAtoZ } from '$utils/sort';
-import {
-  NavButton,
-  NavCategory,
-  NavCategoryHeader,
-  NavEmptyCenter,
-  NavEmptyLayout,
-  NavItem,
-  NavItemContent,
-  NavLink,
-} from '$components/nav';
+import { NavCategory, NavCategoryHeader, NavEmptyCenter, NavEmptyLayout } from '$components/nav';
 import {
   encodeSearchParamValueArray,
   getDirectForumPath,
@@ -60,9 +51,9 @@ import {
   Plus,
   UsersThree,
 } from '$components/icons/phosphor';
-import { UseStateProvider } from '$components/UseStateProvider';
 import { JoinAddressPrompt } from '$components/join-address-prompt';
 import { buildHomeListEntries, useHomeDirects, useHomeRooms } from './useHomeRooms';
+import * as homeCss from './Home.css';
 import { useSidebarWidth } from '$hooks/useSidebarWidth';
 import { useClientConfig } from '$hooks/useClientConfig';
 import { getMxIdServer } from '$utils/mxIdHelper';
@@ -157,6 +148,87 @@ function HomeEmpty() {
   );
 }
 
+export type HomeActionsProps = {
+  hideText: boolean;
+  createRoomSelected?: boolean;
+  searchSelected?: boolean;
+  onCreateRoom: () => void;
+  onJoin: () => void;
+  onExplore: () => void;
+};
+
+/**
+ * The four home actions as one horizontal row of glow buttons above the room list (1.2.0-34),
+ * replacing the old vertical NavItem list. Presentational: Home wires the handlers and the
+ * JoinAddressPrompt. Labels collapse to icons with the collapsed sidebar (`hideText`).
+ */
+export function HomeActions({
+  hideText,
+  createRoomSelected = false,
+  searchSelected = false,
+  onCreateRoom,
+  onJoin,
+  onExplore,
+}: HomeActionsProps) {
+  return (
+    <div
+      className={
+        hideText ? `${homeCss.HomeActions} ${homeCss.HomeActionsCollapsed}` : homeCss.HomeActions
+      }
+      data-part="home-actions"
+      data-hide-text={hideText ? 'true' : 'false'}
+      role="group"
+      aria-label="Home actions"
+    >
+      <button
+        type="button"
+        className={homeCss.HomeAction}
+        data-part="home-action"
+        aria-label="Create Room"
+        aria-pressed={createRoomSelected}
+        title="Create Room"
+        onClick={onCreateRoom}
+      >
+        {menuIcon(Plus)}
+        {!hideText && <span className={homeCss.HomeActionLabel}>Create</span>}
+      </button>
+      <button
+        type="button"
+        className={homeCss.HomeAction}
+        data-part="home-action"
+        aria-label="Join with Address"
+        title="Join with Address"
+        onClick={onJoin}
+      >
+        {menuIcon(Link)}
+        {!hideText && <span className={homeCss.HomeActionLabel}>Join</span>}
+      </button>
+      <button
+        type="button"
+        className={homeCss.HomeAction}
+        data-part="home-action"
+        aria-label="Explore Spaces"
+        title="Explore Spaces"
+        onClick={onExplore}
+      >
+        {menuIcon(UsersThree)}
+        {!hideText && <span className={homeCss.HomeActionLabel}>Explore</span>}
+      </button>
+      <RouterLink
+        to={getHomeSearchPath()}
+        className={homeCss.HomeAction}
+        data-part="home-action"
+        aria-label="Message Search"
+        aria-current={searchSelected ? 'page' : undefined}
+        title="Message Search"
+      >
+        {menuIcon(MagnifyingGlass, { weight: searchSelected ? 'fill' : 'regular' })}
+        {!hideText && <span className={homeCss.HomeActionLabel}>Search</span>}
+      </RouterLink>
+    </div>
+  );
+}
+
 const DEFAULT_CATEGORY_ID = makeNavCategoryId('home', 'room');
 export function Home() {
   const mx = useMatrixClient();
@@ -169,6 +241,7 @@ export function Home() {
   const notificationPreferences = useRoomsNotificationPreferencesContext();
   const roomToUnread = useAtomValue(roomToUnreadAtom);
   const navigate = useNavigate();
+  const [joinOpen, setJoinOpen] = useState(false);
 
   const {
     curWidth,
@@ -287,226 +360,130 @@ export function Home() {
       isMobile={isMobile}
       oldSidebar={oldSidebar}
     >
-      {noRoomToDisplay ? (
-        <HomeEmpty />
-      ) : (
-        <PageNavContent scrollRef={scrollRef}>
-          <Box direction="Column" gap="300">
-            <NavCategory>
-              <NavItem variant="Background" radii="400" aria-selected={createRoomSelected}>
-                <NavButton onClick={() => openShallowRoute(getCreateRoomPath())}>
-                  <NavItemContent>
-                    <Box as="span" grow="Yes" alignItems="Center" justifyContent="Start" gap="200">
-                      <Avatar
-                        size={hideText ? undefined : '200'}
-                        radii="400"
-                        style={hideText ? { width: '100%', padding: '0' } : undefined}
-                      >
-                        {menuIcon(Plus)}
-                      </Avatar>
-                      {!hideText && (
-                        <Box as="span" grow="Yes">
-                          <Text as="span" size="Inherit" truncate>
-                            Create Room
-                          </Text>
-                        </Box>
-                      )}
-                    </Box>
-                  </NavItemContent>
-                </NavButton>
-              </NavItem>
-              <UseStateProvider initial={false}>
-                {(open, setOpen) => (
-                  <>
-                    <NavItem variant="Background" radii="400">
-                      <NavButton onClick={() => setOpen(true)}>
-                        <NavItemContent>
-                          <Box
-                            as="span"
-                            grow="Yes"
-                            alignItems="Center"
-                            justifyContent="Start"
-                            gap="200"
-                          >
-                            <Avatar
-                              size={hideText ? undefined : '200'}
-                              radii="400"
-                              style={hideText ? { width: '100%', padding: '0' } : undefined}
-                            >
-                              {menuIcon(Link)}
-                            </Avatar>
-                            {!hideText && (
-                              <Box as="span" grow="Yes">
-                                <Text as="span" size="Inherit" truncate>
-                                  Join with Address
-                                </Text>
-                              </Box>
-                            )}
-                          </Box>
-                        </NavItemContent>
-                      </NavButton>
-                    </NavItem>
-                    {open && (
-                      <JoinAddressPrompt
-                        onCancel={() => setOpen(false)}
-                        onOpen={(roomIdOrAlias, viaServers, eventId) => {
-                          setOpen(false);
-                          const path = getHomeRoomPath(roomIdOrAlias, eventId);
-                          navigate(
-                            viaServers
-                              ? withSearchParam(path, {
-                                  viaServers: encodeSearchParamValueArray(viaServers),
-                                })
-                              : path
-                          );
-                        }}
-                      />
-                    )}
-                  </>
-                )}
-              </UseStateProvider>
-              <NavItem variant="Background" radii="400">
-                <NavButton onClick={handleExploreClick}>
-                  <NavItemContent>
-                    <Box as="span" grow="Yes" alignItems="Center" justifyContent="Start" gap="200">
-                      <Avatar
-                        size={hideText ? undefined : '200'}
-                        radii="400"
-                        style={hideText ? { width: '100%' } : undefined}
-                      >
-                        {menuIcon(UsersThree, {
-                          weight: 'regular',
-                        })}
-                      </Avatar>
-                      {!hideText && (
-                        <Box as="span" grow="Yes">
-                          <Text as="span" size="Inherit" truncate>
-                            Explore Spaces
-                          </Text>
-                        </Box>
-                      )}
-                    </Box>
-                  </NavItemContent>
-                </NavButton>
-              </NavItem>
-              <NavItem variant="Background" radii="400" aria-selected={searchSelected}>
-                <NavLink to={getHomeSearchPath()}>
-                  <NavItemContent>
-                    <Box as="span" grow="Yes" alignItems="Center" justifyContent="Start" gap="200">
-                      <Avatar
-                        size={hideText ? undefined : '200'}
-                        radii="400"
-                        style={hideText ? { width: '100%' } : undefined}
-                      >
-                        {menuIcon(MagnifyingGlass, {
-                          weight: searchSelected ? 'fill' : 'regular',
-                        })}
-                      </Avatar>
-                      {!hideText && (
-                        <Box as="span" grow="Yes">
-                          <Text as="span" size="Inherit" truncate>
-                            Message Search
-                          </Text>
-                        </Box>
-                      )}
-                    </Box>
-                  </NavItemContent>
-                </NavLink>
-              </NavItem>
-            </NavCategory>
-            <NavCategory>
-              <NavCategoryHeader>
-                <RoomNavCategoryButton
-                  closed={closedCategories.has(DEFAULT_CATEGORY_ID)}
-                  data-category-id={DEFAULT_CATEGORY_ID}
-                  onClick={handleCategoryClick}
+      <div data-part="home" style={{ display: 'contents' }}>
+        {noRoomToDisplay ? (
+          <HomeEmpty />
+        ) : (
+          <PageNavContent scrollRef={scrollRef}>
+            <Box direction="Column" gap="300">
+              <HomeActions
+                hideText={hideText}
+                createRoomSelected={createRoomSelected}
+                searchSelected={searchSelected}
+                onCreateRoom={() => openShallowRoute(getCreateRoomPath())}
+                onJoin={() => setJoinOpen(true)}
+                onExplore={handleExploreClick}
+              />
+              <NavCategory>
+                <NavCategoryHeader>
+                  <RoomNavCategoryButton
+                    closed={closedCategories.has(DEFAULT_CATEGORY_ID)}
+                    data-category-id={DEFAULT_CATEGORY_ID}
+                    onClick={handleCategoryClick}
+                  >
+                    {!hideText && 'Rooms'}
+                  </RoomNavCategoryButton>
+                </NavCategoryHeader>
+                <div
+                  style={{
+                    position: 'relative',
+                    height: virtualizer.getTotalSize(),
+                    overflow: 'visible',
+                  }}
                 >
-                  {!hideText && 'Rooms'}
-                </RoomNavCategoryButton>
-              </NavCategoryHeader>
-              <div
-                style={{
-                  position: 'relative',
-                  height: virtualizer.getTotalSize(),
-                  overflow: 'visible',
-                }}
-              >
-                {virtualizer.getVirtualItems().map((vItem) => {
-                  const entry = homeEntries[vItem.index];
-                  if (!entry) return null;
+                  {virtualizer.getVirtualItems().map((vItem) => {
+                    const entry = homeEntries[vItem.index];
+                    if (!entry) return null;
 
-                  if (entry.kind === 'direct-header') {
+                    if (entry.kind === 'direct-header') {
+                      return (
+                        <VirtualTile
+                          virtualItem={vItem}
+                          key={vItem.key}
+                          ref={virtualizer.measureElement}
+                        >
+                          <div data-part="room-section">
+                            <span>Direct</span>
+                            <i />
+                          </div>
+                        </VirtualTile>
+                      );
+                    }
+
+                    const { roomId } = entry;
+                    const isDirect = entry.kind === 'direct';
+                    const room = mx.getRoom(roomId);
+                    if (!room) return null;
+                    const selected = selectedRoomId === roomId;
+                    const canonicalName = getCanonicalAliasOrRoomId(mx, roomId);
+                    const isForum = room.getType() === CustomRoomType.Forum;
+                    const linkPath = isDirect
+                      ? isForum
+                        ? getDirectForumPath(canonicalName)
+                        : getDirectRoomPath(canonicalName)
+                      : isForum
+                        ? getHomeForumPath(canonicalName)
+                        : getHomeRoomPath(canonicalName);
+
                     return (
                       <VirtualTile
                         virtualItem={vItem}
                         key={vItem.key}
                         ref={virtualizer.measureElement}
                       >
-                        <div data-part="room-section">
-                          <span>Direct</span>
-                          <i />
+                        <div
+                          style={
+                            hideText
+                              ? {
+                                  padding: '0',
+                                  width: '100%',
+                                  aspectRatio: 1,
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                }
+                              : {}
+                          }
+                        >
+                          <RoomNavItem
+                            room={room}
+                            selected={selected}
+                            showAvatar={isDirect || showIcons()}
+                            direct={isDirect}
+                            customDMCards={isDirect ? customDMCards : undefined}
+                            hideText={hideText}
+                            linkPath={linkPath}
+                            notificationMode={getRoomNotificationMode(
+                              notificationPreferences,
+                              room.roomId
+                            )}
+                            joinCallOnSingleClick={joinCallOnSingleClick}
+                          />
                         </div>
                       </VirtualTile>
                     );
-                  }
-
-                  const { roomId } = entry;
-                  const isDirect = entry.kind === 'direct';
-                  const room = mx.getRoom(roomId);
-                  if (!room) return null;
-                  const selected = selectedRoomId === roomId;
-                  const canonicalName = getCanonicalAliasOrRoomId(mx, roomId);
-                  const isForum = room.getType() === CustomRoomType.Forum;
-                  const linkPath = isDirect
-                    ? isForum
-                      ? getDirectForumPath(canonicalName)
-                      : getDirectRoomPath(canonicalName)
-                    : isForum
-                      ? getHomeForumPath(canonicalName)
-                      : getHomeRoomPath(canonicalName);
-
-                  return (
-                    <VirtualTile
-                      virtualItem={vItem}
-                      key={vItem.key}
-                      ref={virtualizer.measureElement}
-                    >
-                      <div
-                        style={
-                          hideText
-                            ? {
-                                padding: '0',
-                                width: '100%',
-                                aspectRatio: 1,
-                                display: 'flex',
-                                flexDirection: 'column',
-                              }
-                            : {}
-                        }
-                      >
-                        <RoomNavItem
-                          room={room}
-                          selected={selected}
-                          showAvatar={isDirect || showIcons()}
-                          direct={isDirect}
-                          customDMCards={isDirect ? customDMCards : undefined}
-                          hideText={hideText}
-                          linkPath={linkPath}
-                          notificationMode={getRoomNotificationMode(
-                            notificationPreferences,
-                            room.roomId
-                          )}
-                          joinCallOnSingleClick={joinCallOnSingleClick}
-                        />
-                      </div>
-                    </VirtualTile>
-                  );
-                })}
-              </div>
-            </NavCategory>
-            {!isMobile && <div style={{ height: toRem(40) }} />}
-          </Box>
-        </PageNavContent>
+                  })}
+                </div>
+              </NavCategory>
+              {!isMobile && <div style={{ height: toRem(40) }} />}
+            </Box>
+          </PageNavContent>
+        )}
+      </div>
+      {joinOpen && (
+        <JoinAddressPrompt
+          onCancel={() => setJoinOpen(false)}
+          onOpen={(roomIdOrAlias, viaServers, eventId) => {
+            setJoinOpen(false);
+            const path = getHomeRoomPath(roomIdOrAlias, eventId);
+            navigate(
+              viaServers
+                ? withSearchParam(path, {
+                    viaServers: encodeSearchParamValueArray(viaServers),
+                  })
+                : path
+            );
+          }}
+        />
       )}
     </PageNavShell>
   );
