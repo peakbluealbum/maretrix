@@ -8,11 +8,20 @@ import { useOpenShallowRoute } from '$pages/client/useShallowRoute';
 import { useNavigateSelected } from '$hooks/router/useRouteSelected';
 import { useMobileTapActivation } from '$hooks/useMobileTapActivation';
 
-export function NavigateTab({ isBottom, isMobile }: { isBottom?: boolean; isMobile?: boolean }) {
+export function NavigateTab({
+  isBottom,
+  isMobile,
+  rail,
+}: {
+  isBottom?: boolean;
+  isMobile?: boolean;
+  rail?: boolean;
+}) {
   const isNavigate = useNavigateSelected();
   const openShallowRoute = useOpenShallowRoute();
   const open = () => openShallowRoute(getNavigatePath());
-  const mobileTapActivation = useMobileTapActivation(isMobile ?? false, open);
+  // `rail` (task 29): mobile rail tile in the sidebar drawer — tap activation on, no label.
+  const mobileTapActivation = useMobileTapActivation(isMobile ?? rail ?? false, open);
 
   return (
     <SidebarItem active={isNavigate && !isMobile} isBottom={isBottom}>

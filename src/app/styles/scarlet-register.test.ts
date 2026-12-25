@@ -230,3 +230,47 @@ describe('Scarlet Register sidebar sizes (1.2.0-26, proof 06)', () => {
     );
   });
 });
+
+describe('Scarlet Register rail tiles (1.2.0-29, proof .ng-rail + 07 hover glow)', () => {
+  it('gives rail tiles the proof 38px chip: transparent hairline, chip radius, idle --sr-mid', () => {
+    expect(cssNoComments).toMatch(
+      /\[class\*='Sidebar_Sidebar__'\] \[class\*='Sidebar_SidebarAvatar_size_'\][^{]*\{[^}]*width:\s*38px[^}]*height:\s*38px[^}]*border:\s*1px solid transparent[^}]*border-radius:\s*var\(--sr-r-chip\)/
+    );
+  });
+
+  it('sets rail glyphs to the proof 17px, idle --sr-mid, inline accent halo dropped', () => {
+    expect(cssNoComments).toMatch(
+      /\[class\*='Sidebar_SidebarAvatar_size_'\] svg[^{]*\{[^}]*width:\s*17px[^}]*height:\s*17px[^}]*color:\s*var\(--sr-mid\) !important[^}]*filter:\s*none !important/
+    );
+  });
+
+  it('marks the active tile blue (tint, border, halo) and moves the indicator to the rail edge', () => {
+    expect(cssNoComments).toMatch(
+      /\[class\*='Sidebar_SidebarItem_active_true__'\] \[class\*='Sidebar_SidebarAvatar_size_'\][^{]*\{[^}]*border-color:\s*rgba\(107, 155, 255, 0\.42\)[^}]*background-color:\s*rgba\(107, 155, 255, 0\.12\)/
+    );
+    expect(cssNoComments).toMatch(
+      /\[class\*='Sidebar_SidebarItem__'\]::before[^{]*\{[^}]*left:\s*-9px[^}]*top:\s*9px[^}]*bottom:\s*9px[^}]*width:\s*2px/
+    );
+  });
+
+  it('paints the dark hover per proof 07 (scarlet tint + halo) and the light hover per 06', () => {
+    expect(cssNoComments).toMatch(
+      /body\.scarlet-register-dark \[class\*='Sidebar_Sidebar__'\] \[class\*='Sidebar_SidebarAvatar_size_'\]:hover[^{]*\{[^}]*background-color:\s*rgba\(255, 58, 88, 0\.1\)[^}]*border-color:\s*rgba\(255, 58, 88, 0\.45\)[^}]*box-shadow:\s*inset 0 0 0 1px rgba\(255, 58, 88, 0\.2\)/
+    );
+    expect(cssNoComments).toMatch(
+      /body\.scarlet-register-light \[class\*='Sidebar_Sidebar__'\] \[class\*='Sidebar_SidebarAvatar_size_'\]:hover[^{]*\{[^}]*background-color:\s*rgba\(47, 75, 134, 0\.1\)/
+    );
+  });
+
+  it('styles the account tile as proof .ng-me (30x30, hairline blue outline, blue tint)', () => {
+    expect(cssNoComments).toMatch(
+      /\[class\*='Sidebar_SidebarAvatar_size_'\]\[data-part='rail-account'\][^{]*\{[^}]*width:\s*30px[^}]*height:\s*30px[^}]*border-color:\s*rgba\(107, 155, 255, 0\.4\)[^}]*background-color:\s*rgba\(92, 140, 255, 0\.18\)/
+    );
+  });
+
+  it('draws the rail rule as the proof 24x1 blue gradient hairline', () => {
+    expect(cssNoComments).toMatch(
+      /\[class\*='Sidebar_Sidebar__'\] \[role='separator'\][^{]*\{[^}]*height:\s*1px[^}]*linear-gradient\(90deg, transparent, rgba\(92, 140, 255, 0\.6\), transparent\)/
+    );
+  });
+});

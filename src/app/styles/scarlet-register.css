@@ -636,7 +636,12 @@ body.scarlet-register-light [class*='style_PageNavHeader__'] p {
   text-transform: uppercase;
   color: var(--sr-bone);
 }
-/* Rail (proof .ng-rail / --ng-rail): 56px column, 38px tiles, 6px gap, 12px 0 10px padding. */
+/* Rail (proof .ng-rail / --ng-rail, task 29). 56px column, 6px gap, 12px 0 10px padding,
+   38x38 tiles. Proof tile (.ng-ibtn): 2px chip radius, 1px transparent border, transparent
+   fill, idle glyph --ng-mid; hover per proof 07 (scarlet tint + hairline + halo); active
+   (.is-on): blue glyph, blue tint, blue border, glow; active indicator 2px bar at the rail's
+   left edge (38px tile centred at x=9 → left -9px, top/bottom 9px); glyph 17px.
+   The account tile is proof .ng-me (30x30, hairline blue outline, blue tint). */
 body.scarlet-register-dark [class*='Sidebar_Sidebar__'],
 body.scarlet-register-light [class*='Sidebar_Sidebar__'] {
   width: 56px;
@@ -646,21 +651,123 @@ body.scarlet-register-light [class*='Sidebar_SidebarStack__'] {
   gap: 6px;
   padding: 12px 0 10px;
 }
+/* Proof .ng-rail-rule: 24x1 hairline with a blue gradient, margin 2px 0 8px. */
+body.scarlet-register-dark [class*='Sidebar_Sidebar__'] [role='separator'],
+body.scarlet-register-light [class*='Sidebar_Sidebar__'] [role='separator'] {
+  height: 1px;
+  margin: 2px auto 8px;
+  background: linear-gradient(90deg, transparent, rgba(92, 140, 255, 0.6), transparent);
+}
+body.scarlet-register-light [class*='Sidebar_Sidebar__'] [role='separator'] {
+  background: linear-gradient(90deg, transparent, rgba(47, 75, 134, 0.6), transparent);
+}
 body.scarlet-register-dark [class*='Sidebar_Sidebar__'] [class*='Sidebar_SidebarAvatar_size_'],
 body.scarlet-register-light [class*='Sidebar_Sidebar__'] [class*='Sidebar_SidebarAvatar_size_'] {
   width: 38px;
   height: 38px;
+  border: 1px solid transparent;
+  border-radius: var(--sr-r-chip);
+  background-color: transparent;
+  color: var(--sr-mid);
+  box-shadow: none;
+  transition:
+    color 0.12s var(--sr-ease),
+    background-color 0.12s var(--sr-ease),
+    border-color 0.12s var(--sr-ease);
+}
+/* Proof glyph: 17px (`.ng-rail .ng-ibtn svg`), idle --ng-mid, no app accent halo. The tab icons
+   carry inline colour/filter (accentIconStyle / Phosphor color prop), hence !important. */
+body.scarlet-register-dark [class*='Sidebar_Sidebar__'] [class*='Sidebar_SidebarAvatar_size_'] svg,
+body.scarlet-register-light [class*='Sidebar_Sidebar__'] [class*='Sidebar_SidebarAvatar_size_'] svg {
+  width: 17px;
+  height: 17px;
+  color: var(--sr-mid) !important;
+  filter: none !important;
+}
+/* Proof .ng-ibtn.is-on: blue glyph, blue tint, blue border, 6px halo. */
+body.scarlet-register-dark [class*='Sidebar_Sidebar__'] [class*='Sidebar_SidebarItem_active_true__'] [class*='Sidebar_SidebarAvatar_size_'],
+body.scarlet-register-light [class*='Sidebar_Sidebar__'] [class*='Sidebar_SidebarItem_active_true__'] [class*='Sidebar_SidebarAvatar_size_'] {
+  border-color: rgba(107, 155, 255, 0.42);
+  background-color: rgba(107, 155, 255, 0.12);
+  color: var(--sr-blue);
+  filter: drop-shadow(0 0 6px rgba(92, 140, 255, 0.35));
+}
+body.scarlet-register-light [class*='Sidebar_Sidebar__'] [class*='Sidebar_SidebarItem_active_true__'] [class*='Sidebar_SidebarAvatar_size_'] {
+  border-color: rgba(47, 75, 134, 0.42);
+  background-color: rgba(47, 75, 134, 0.12);
+  filter: drop-shadow(0 0 6px rgba(47, 75, 134, 0.35));
+}
+body.scarlet-register-dark [class*='Sidebar_Sidebar__'] [class*='Sidebar_SidebarItem_active_true__'] [class*='Sidebar_SidebarAvatar_size_'] svg,
+body.scarlet-register-light [class*='Sidebar_Sidebar__'] [class*='Sidebar_SidebarItem_active_true__'] [class*='Sidebar_SidebarAvatar_size_'] svg {
+  color: var(--sr-blue) !important;
+}
+/* Hover (07 hover glow, owner pick): scarlet tint + hairline + halo; light keeps 06's blue tint. */
+body.scarlet-register-dark [class*='Sidebar_Sidebar__'] [class*='Sidebar_SidebarAvatar_size_']:hover {
+  color: var(--sr-bone);
+  background-color: rgba(255, 58, 88, 0.1);
+  border-color: rgba(255, 58, 88, 0.45);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 58, 88, 0.2),
+    0 0 10px -2px rgba(255, 58, 88, 0.55);
+}
+body.scarlet-register-light [class*='Sidebar_Sidebar__'] [class*='Sidebar_SidebarAvatar_size_']:hover {
+  color: var(--sr-bone);
+  background-color: rgba(47, 75, 134, 0.1);
+  border-color: rgba(47, 75, 134, 0.28);
+}
+body.scarlet-register-dark [class*='Sidebar_Sidebar__'] [class*='Sidebar_SidebarAvatar_size_']:hover svg,
+body.scarlet-register-light [class*='Sidebar_Sidebar__'] [class*='Sidebar_SidebarAvatar_size_']:hover svg {
+  color: var(--sr-bone) !important;
+}
+/* Account tile (proof .ng-me): 30x30, hairline blue outline, blue tint, mono initials. */
+body.scarlet-register-dark [class*='Sidebar_Sidebar__'] [class*='Sidebar_SidebarAvatar_size_'][data-part='rail-account'] {
+  width: 30px;
+  height: 30px;
+  border-color: rgba(107, 155, 255, 0.4);
+  background-color: rgba(92, 140, 255, 0.18);
+  color: var(--sr-bone);
+  font-family: var(--sr-f-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.04em;
+}
+body.scarlet-register-light [class*='Sidebar_Sidebar__'] [class*='Sidebar_SidebarAvatar_size_'][data-part='rail-account'] {
+  width: 30px;
+  height: 30px;
+  border-color: rgba(47, 75, 134, 0.4);
+  background-color: rgba(47, 75, 134, 0.18);
+  color: var(--sr-bone);
+  font-family: var(--sr-f-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.04em;
 }
 body.scarlet-register-dark [class*='Sidebar_SidebarItem__'],
 body.scarlet-register-light [class*='Sidebar_SidebarItem__'] {
   min-width: 0;
   border-radius: var(--sr-r-chip);
 }
+/* Proof tiles do not shift on hover (the app pushed them 2px right). */
+body.scarlet-register-dark [class*='Sidebar_SidebarItem__']:hover,
+body.scarlet-register-light [class*='Sidebar_SidebarItem__']:hover {
+  transform: none;
+}
+/* Proof .ng-rail .ng-ibtn.is-on::after: 2px bar at the rail's left edge, 9px inset top/bottom. */
 body.scarlet-register-dark [class*='Sidebar_SidebarItem__']::before,
-body.scarlet-register-light [class*='Sidebar_SidebarItem__']::before {
+body.scarlet-register-dark [class*='Sidebar_SidebarItem__']:hover::before,
+body.scarlet-register-light [class*='Sidebar_SidebarItem__']::before,
+body.scarlet-register-light [class*='Sidebar_SidebarItem__']:hover::before {
+  left: -9px;
+  top: 9px;
+  bottom: 9px;
+  width: 2px;
+  height: auto;
   border-radius: 0;
   background: var(--sr-blue);
   box-shadow: var(--sr-glow-sm);
+}
+/* The app shows a hover bar; the proof shows the indicator only on the active tile. */
+body.scarlet-register-dark [class*='Sidebar_SidebarItem__']:not([class*='Sidebar_SidebarItem_active_true__']):hover::before,
+body.scarlet-register-light [class*='Sidebar_SidebarItem__']:not([class*='Sidebar_SidebarItem_active_true__']):hover::before {
+  display: none;
 }
 /* Room-list column (proof --ng-list: 300px) and the quick-tools bar that spans list + rail.
    PageNav's class is `style_PageNav_size_100%__…` (recipe variant), so the size_ stem is the one

@@ -4,7 +4,6 @@ import { NavigateTab } from './NavigateTab';
 import { SettingsTab } from './SettingsTab';
 import * as css from './UserQuickTools.css';
 import { UserMenuTab } from './UserMenuTab';
-import { MessageTab } from './MessageTab';
 
 export function UserQuickTools({
   width,
@@ -15,7 +14,12 @@ export function UserQuickTools({
   width?: number;
   compact: boolean;
 }) {
-  const isCollapsed = compact ? false : (width ?? 0) < 190 + 66;
+  // The mobile bottom bar is folded into the sidebar drawer rail (task 29): SidebarNav renders
+  // the four tabs (Messages, Inbox, Navigate, Account) on mobile, so the compact strip renders
+  // nothing. The desktop strip under the room list is unchanged.
+  if (compact) return null;
+
+  const isCollapsed = (width ?? 0) < 190 + 66;
 
   return (
     <>
@@ -24,53 +28,32 @@ export function UserQuickTools({
         <div style={{ position: 'relative' }}>
           <Box
             direction="Row"
-            justifyContent={compact ? 'SpaceAround' : 'SpaceBetween'}
+            justifyContent="SpaceBetween"
             alignItems="Center"
             className={css.UserQuickTools}
-            style={
-              compact
-                ? {
-                    borderTopLeftRadius: config.radii.R500,
-                    borderTopRightRadius: config.radii.R500,
-                    width: '100vw',
-                  }
-                : {
-                    width: toRem(width ?? 100),
-                    position: 'absolute',
-                    right: '0',
-                    padding: `0 ${config.space.S300}`,
-                  }
-            }
+            style={{
+              width: toRem(width ?? 100),
+              position: 'absolute',
+              right: '0',
+              padding: `0 ${config.space.S300}`,
+            }}
           >
-            {compact ? (
-              <>
-                <MessageTab isBottom isMobile />
-                <InboxTab isBottom isMobile />
-                <NavigateTab isBottom isMobile />
-                <Box style={{ paddingTop: config.space.S0 }}>
-                  <UserMenuTab isBottom isMobile />
-                </Box>
-              </>
-            ) : (
-              <>
-                <UserMenuTab isBottom />
-                <Box
-                  shrink="No"
-                  grow="No"
-                  style={{
-                    gap: config.space.S300,
-                  }}
-                >
-                  {!isCollapsed && (
-                    <>
-                      <InboxTab isBottom />
-                      <NavigateTab isBottom />
-                      <SettingsTab isBottom />
-                    </>
-                  )}
-                </Box>
-              </>
-            )}
+            <UserMenuTab isBottom />
+            <Box
+              shrink="No"
+              grow="No"
+              style={{
+                gap: config.space.S300,
+              }}
+            >
+              {!isCollapsed && (
+                <>
+                  <InboxTab isBottom />
+                  <NavigateTab isBottom />
+                  <SettingsTab isBottom />
+                </>
+              )}
+            </Box>
           </Box>
         </div>
       )}

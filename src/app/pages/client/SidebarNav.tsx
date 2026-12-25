@@ -8,6 +8,7 @@ import { settingsAtom } from '$state/settings';
 import { Sidebar, SidebarContent, SidebarStack } from '$components/sidebar';
 import { DirectTab, HomeTab, SpaceTabs, InboxTab } from './sidebar';
 import { CreateTab } from './sidebar/CreateTab';
+import { MessageTab } from './sidebar/MessageTab';
 import { NavigateTab } from './sidebar/NavigateTab';
 import { SettingsTab } from './sidebar/SettingsTab';
 import { useScreenSizeContext, ScreenSize } from '$hooks/useScreenSize';
@@ -120,7 +121,16 @@ export function SidebarNav() {
           }
           sticky={
             <>
-              {(oldSidebar || isCollapsed) && (
+              {/* Mobile (task 29): the bottom bar (Messages / Inbox / Navigate / Account) is
+                  folded into the rail here; UserQuickTools renders nothing in compact mode. */}
+              {compact && (
+                <SidebarStack>
+                  <MessageTab rail />
+                  <InboxTab rail />
+                  <NavigateTab rail />
+                </SidebarStack>
+              )}
+              {(oldSidebar || isCollapsed) && !compact && (
                 <SidebarStack>
                   {oldSidebar ? (
                     <>
@@ -136,16 +146,14 @@ export function SidebarNav() {
                   )}
                 </SidebarStack>
               )}
-              {!compact && (
-                <div
-                  style={{
-                    paddingBottom: config.space.S400,
-                    paddingTop: !oldSidebar ? config.space.S400 : undefined,
-                  }}
-                >
-                  <UserMenuTab />
-                </div>
-              )}
+              <div
+                style={{
+                  paddingBottom: config.space.S400,
+                  paddingTop: !oldSidebar || compact ? config.space.S400 : undefined,
+                }}
+              >
+                {compact ? <UserMenuTab rail /> : <UserMenuTab />}
+              </div>
             </>
           }
         />
