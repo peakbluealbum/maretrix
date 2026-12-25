@@ -18,8 +18,10 @@
      [data-part="bubble"]    BubbleContent / the Modern layout's bubble wrapper
      [data-part="message-tools"] OptionQuickMenu bar inside the bubble's hold (task 25)
      [data-part="header"]    room header (name / topic children carry their own)
-     [data-part="panel"]     MembersDrawer side panel (+ strip / count / member)
+     [data-part="panel"]     MembersDrawer side panel (+ strip / count / member / panel-chip /
+                             panel-close / member-search / panel-glyph, task 32)
      [data-part="room"]      each RoomNavItem row (room-name / room-topic)
+     [data-part="category-button"]  Rooms / Chats / space list dropdown (label + rule, task 32)
      [data-part="composer"]  RoomInput root (the editor plate is `Editor_Editor__`) (task 25)
      Stems that remain are regions whose source file is outside the tasks' `touches`
      (auth `AuthLayout__`/`AuthCard__`, shell `#root > div`, rail `Sidebar_Sidebar__`) — kept as the
@@ -587,13 +589,15 @@ body.scarlet-register-light [data-part='room-name']::before {
   color: var(--sr-dim);
   font-variant-numeric: tabular-nums;
 }
-/* Section headers (proof .ng-group / .ng-rhead): Plex 0.58rem, 0.22em, uppercase, 8px 13px 6px. */
+/* Section headers (proof .ng-group / .ng-rhead): Plex 0.56rem, 0.22em, uppercase, 12px 13px 4px —
+   task 32: the same metrics as the Direct header, and no container block. */
 body.scarlet-register-dark [class*='styles_NavCategoryHeader'],
 body.scarlet-register-light [class*='styles_NavCategoryHeader'] {
   min-height: 0;
-  padding: 8px 13px 6px;
+  padding: 12px 13px 4px;
+  background-color: transparent;
   font-family: var(--sr-f-mono);
-  font-size: 0.58rem;
+  font-size: 0.56rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--sr-dim);
@@ -618,6 +622,60 @@ body.scarlet-register-light [data-part='room-section'] i {
   flex: 1;
   height: 1px;
   background: var(--sr-rule);
+}
+/* Category dropdown (Rooms / Chats / space name) — task 32: the Direct motif (proof .ng-rhead).
+   No container block: transparent button, mono label + hairline rule, dim caret; hover keeps the
+   plate transparent (the app's Chip fill and hover wash are cleared). */
+body.scarlet-register-dark [data-part='category-button'],
+body.scarlet-register-light [data-part='category-button'] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--sr-dim);
+  font-family: var(--sr-f-mono);
+  font-weight: 400;
+  font-size: 0.56rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+body.scarlet-register-dark [data-part='category-button']:hover,
+body.scarlet-register-light [data-part='category-button']:hover,
+body.scarlet-register-dark [data-part='category-button']:focus-visible,
+body.scarlet-register-light [data-part='category-button']:focus-visible,
+body.scarlet-register-dark [data-part='category-button']:active,
+body.scarlet-register-light [data-part='category-button']:active,
+body.scarlet-register-dark [data-part='category-button'][aria-pressed='true'],
+body.scarlet-register-light [data-part='category-button'][aria-pressed='true'],
+body.scarlet-register-dark [data-part='category-button'][aria-selected='true'],
+body.scarlet-register-light [data-part='category-button'][aria-selected='true'] {
+  background-color: transparent;
+  color: var(--sr-mid);
+}
+body.scarlet-register-dark [data-part='category-button'] [data-part='category-label'],
+body.scarlet-register-light [data-part='category-button'] [data-part='category-label'] {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--sr-f-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: inherit;
+}
+body.scarlet-register-dark [data-part='category-button'] [data-part='category-rule'],
+body.scarlet-register-light [data-part='category-button'] [data-part='category-rule'] {
+  flex: 1;
+  height: 1px;
+  background: var(--sr-rule);
+}
+body.scarlet-register-dark [data-part='category-button'] [class*='CategoryButtonIcon'],
+body.scarlet-register-light [data-part='category-button'] [class*='CategoryButtonIcon'] {
+  color: var(--sr-dim);
+  opacity: 1;
 }
 /* List strip (proof .ng-strip): 34px min height, 0 12px padding, Syne 800 0.82rem, 0.05em. */
 body.scarlet-register-dark [class*='style_PageNavHeader__'],
@@ -1335,13 +1393,26 @@ body.scarlet-register-light [data-part='panel'] [data-part='call'] {
 }
 body.scarlet-register-dark [data-part='pin'],
 body.scarlet-register-light [data-part='pin'] {
+  width: 100%;
   padding: 7px 9px 8px;
   border-left: 1px solid rgba(92, 140, 255, 0.4);
   background: rgba(0, 0, 0, 0.22);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s var(--sr-ease);
 }
 body.scarlet-register-light [data-part='pin'] {
   border-left-color: rgba(47, 75, 134, 0.4);
   background: rgba(255, 255, 255, 0.5);
+}
+/* Task 32: pinned rows are buttons — the left filament turns scarlet on hover (07 glow). */
+body.scarlet-register-dark [data-part='pin']:hover,
+body.scarlet-register-light [data-part='pin']:hover,
+body.scarlet-register-dark [data-part='pin']:focus-visible,
+body.scarlet-register-light [data-part='pin']:focus-visible {
+  border-left-color: var(--sr-hi);
 }
 body.scarlet-register-dark [data-part='pin-meta'],
 body.scarlet-register-light [data-part='pin-meta'] {
@@ -1395,11 +1466,10 @@ body.scarlet-register-light [data-part='panel'] [data-part='status'] {
 }
 body.scarlet-register-dark [data-part='panel'] [data-part='status-row'],
 body.scarlet-register-light [data-part='panel'] [data-part='status-row'] {
-  border-left-color: rgba(92, 140, 255, 0.4);
+  border-left: 2px solid var(--sr-hi);
   background: rgba(0, 0, 0, 0.22);
 }
 body.scarlet-register-light [data-part='panel'] [data-part='status-row'] {
-  border-left-color: rgba(47, 75, 134, 0.4);
   background: rgba(255, 255, 255, 0.5);
 }
 body.scarlet-register-dark [data-part='panel'] [data-part='status-label'],
@@ -1418,6 +1488,76 @@ body.scarlet-register-light [data-part='panel'] [data-part='call-join'] {
   font-family: var(--sr-f-mono);
   font-size: 0.56rem;
   letter-spacing: 0.14em;
+}
+
+/* Panel controls + glyph accents (task 32). The member-list controls drop their folds container
+   blocks (chips, close button, search plate) for the transparent hairline motif; the lock,
+   search, pin and call glyphs go scarlet. */
+body.scarlet-register-dark [data-part='panel'] [data-part='panel-chip'],
+body.scarlet-register-light [data-part='panel'] [data-part='panel-chip'] {
+  background-color: transparent;
+  border: 1px solid var(--sr-rule-soft);
+  border-radius: var(--sr-r-chip);
+  color: var(--sr-dim);
+  font-family: var(--sr-f-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+body.scarlet-register-dark [data-part='panel'] [data-part='panel-chip']:hover,
+body.scarlet-register-light [data-part='panel'] [data-part='panel-chip']:hover,
+body.scarlet-register-dark [data-part='panel'] [data-part='panel-chip']:focus-visible,
+body.scarlet-register-light [data-part='panel'] [data-part='panel-chip']:focus-visible,
+body.scarlet-register-dark [data-part='panel'] [data-part='panel-chip']:active,
+body.scarlet-register-light [data-part='panel'] [data-part='panel-chip']:active,
+body.scarlet-register-dark [data-part='panel'] [data-part='panel-chip'][aria-pressed='true'],
+body.scarlet-register-light [data-part='panel'] [data-part='panel-chip'][aria-pressed='true'],
+body.scarlet-register-dark [data-part='panel'] [data-part='panel-chip'][aria-selected='true'],
+body.scarlet-register-light [data-part='panel'] [data-part='panel-chip'][aria-selected='true'] {
+  background-color: transparent;
+  border-color: var(--sr-rule);
+  color: var(--sr-mid);
+}
+body.scarlet-register-dark [data-part='panel'] [data-part='panel-chip'] p,
+body.scarlet-register-light [data-part='panel'] [data-part='panel-chip'] p {
+  font-family: var(--sr-f-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: inherit;
+}
+body.scarlet-register-dark [data-part='panel'] [data-part='panel-close'],
+body.scarlet-register-light [data-part='panel'] [data-part='panel-close'] {
+  background-color: transparent;
+  border-radius: 0;
+  color: var(--sr-dim);
+}
+body.scarlet-register-dark [data-part='panel'] [data-part='panel-close']:hover,
+body.scarlet-register-light [data-part='panel'] [data-part='panel-close']:hover,
+body.scarlet-register-dark [data-part='panel'] [data-part='panel-close']:focus-visible,
+body.scarlet-register-light [data-part='panel'] [data-part='panel-close']:focus-visible {
+  background-color: transparent;
+  color: var(--sr-bone);
+}
+body.scarlet-register-dark [data-part='panel'] [data-part='member-search'] > div,
+body.scarlet-register-light [data-part='panel'] [data-part='member-search'] > div {
+  background-color: transparent;
+  border-radius: var(--sr-r-chip);
+  box-shadow: inset 0 0 0 1px var(--sr-rule-soft);
+}
+body.scarlet-register-dark [data-part='panel'] [data-part='member-search'] > div:has(input:focus),
+body.scarlet-register-light [data-part='panel'] [data-part='member-search'] > div:has(input:focus) {
+  box-shadow: inset 0 0 0 1px var(--sr-hi);
+}
+body.scarlet-register-dark [data-part='panel-glyph'],
+body.scarlet-register-light [data-part='panel-glyph'] {
+  display: inline-flex;
+  align-items: center;
+  color: var(--sr-hi);
+}
+body.scarlet-register-dark [data-part='panel-glyph'] svg,
+body.scarlet-register-light [data-part='panel-glyph'] svg {
+  color: var(--sr-hi);
 }
 
 /* Panel footer title block (proof .ng-titleblock / .ng-cell): Build | Theme, hairline top rule. */

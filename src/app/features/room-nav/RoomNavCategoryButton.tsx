@@ -1,4 +1,4 @@
-import { as, Chip, IconButton, Text } from 'folds';
+import { as, Chip, IconButton } from 'folds';
 import classNames from 'classnames';
 import { CaretDown, CaretRight, chipCaretIcon } from '$components/icons/phosphor';
 import * as css from './styles.css';
@@ -9,6 +9,7 @@ export const RoomNavCategoryButton = as<'button', { closed?: boolean }>(
       return (
         <Chip
           className={classNames(css.CategoryButton, className)}
+          data-part="category-button"
           variant="Background"
           radii="400"
           after={
@@ -20,15 +21,17 @@ export const RoomNavCategoryButton = as<'button', { closed?: boolean }>(
           ref={ref}
         >
           {children && (
-            <Text size="B400" priority="300" truncate>
-              {children}
-            </Text>
+            <>
+              <span data-part="category-label">{children}</span>
+              <i data-part="category-rule" />
+            </>
           )}
         </Chip>
       );
     return (
       <IconButton
         className={classNames(css.CategoryButton, className)}
+        data-part="category-button"
         variant="Background"
         radii="400"
         {...props}

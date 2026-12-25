@@ -205,7 +205,7 @@ describe('Scarlet Register sidebar sizes (1.2.0-26, proof 06)', () => {
       /\[class\*='style_PageNavHeader__'\] p[^{]*\{[^}]*font-weight:\s*800[^}]*font-size:\s*0\.82rem[^}]*letter-spacing:\s*0\.05em/
     );
     expect(cssNoComments).toMatch(
-      /\[class\*='styles_NavCategoryHeader'\][^{]*\{[^}]*padding:\s*8px 13px 6px/
+      /\[class\*='styles_NavCategoryHeader'\][^{]*\{[^}]*padding:\s*12px 13px 4px/
     );
   });
 
@@ -271,6 +271,51 @@ describe('Scarlet Register rail tiles (1.2.0-29, proof .ng-rail + 07 hover glow)
   it('draws the rail rule as the proof 24x1 blue gradient hairline', () => {
     expect(cssNoComments).toMatch(
       /\[class\*='Sidebar_Sidebar__'\] \[role='separator'\][^{]*\{[^}]*height:\s*1px[^}]*linear-gradient\(90deg, transparent, rgba\(92, 140, 255, 0\.6\), transparent\)/
+    );
+  });
+});
+
+describe('Scarlet Register sidebar polish (1.2.0-32)', () => {
+  it('drops the section-header block and restyles the category dropdown as the Direct motif', () => {
+    expect(cssNoComments).toMatch(
+      /\[class\*='styles_NavCategoryHeader'\][^{]*\{[^}]*padding:\s*12px 13px 4px[^}]*background-color:\s*transparent/
+    );
+    expect(cssNoComments).toMatch(
+      /\[data-part='category-button'\][^{]*\{[^}]*background-color:\s*transparent[^}]*font-family:\s*var\(--sr-f-mono\)[^}]*font-size:\s*0\.56rem[^}]*letter-spacing:\s*0\.22em[^}]*text-transform:\s*uppercase/
+    );
+    expect(cssNoComments).toMatch(
+      /\[data-part='category-button'\] \[data-part='category-rule'\][^{]*\{[^}]*flex:\s*1[^}]*height:\s*1px[^}]*background:\s*var\(--sr-rule\)/
+    );
+    expect(cssNoComments).toMatch(
+      /\[data-part='category-button'\]:hover[\s\S]*?\{[^}]*background-color:\s*transparent/
+    );
+  });
+
+  it('clears the member-list container blocks (chips, close button, search plate) to hairlines', () => {
+    expect(cssNoComments).toMatch(
+      /\[data-part='panel'\] \[data-part='panel-chip'\][^{]*\{[^}]*background-color:\s*transparent[^}]*border:\s*1px solid var\(--sr-rule-soft\)[^}]*border-radius:\s*var\(--sr-r-chip\)/
+    );
+    expect(cssNoComments).toMatch(
+      /\[data-part='panel'\] \[data-part='panel-close'\][^{]*\{[^}]*background-color:\s*transparent/
+    );
+    expect(cssNoComments).toMatch(
+      /\[data-part='panel'\] \[data-part='member-search'\] > div[^{]*\{[^}]*background-color:\s*transparent[^}]*box-shadow:\s*inset 0 0 0 1px var\(--sr-rule-soft\)/
+    );
+  });
+
+  it('puts a 2px scarlet bar on the STATUS rows and scarlet on the lock/search/pin/call glyphs', () => {
+    expect(cssNoComments).toMatch(
+      /\[data-part='panel'\] \[data-part='status-row'\][^{]*\{[^}]*border-left:\s*2px solid var\(--sr-hi\)/
+    );
+    expect(cssNoComments).toMatch(
+      /\[data-part='panel-glyph'\] svg[^{]*\{[^}]*color:\s*var\(--sr-hi\)/
+    );
+  });
+
+  it('makes pinned rows clickable buttons with a scarlet hover filament', () => {
+    expect(cssNoComments).toMatch(/\[data-part='pin'\][^{]*\{[^}]*cursor:\s*pointer/);
+    expect(cssNoComments).toMatch(
+      /\[data-part='pin'\]:hover[\s\S]*?\{[^}]*border-left-color:\s*var\(--sr-hi\)/
     );
   });
 });
