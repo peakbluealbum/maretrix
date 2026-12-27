@@ -75,8 +75,17 @@ body.scarlet-register-dark {
   --sr-mid: #a9bcdc;
   --sr-dim: #8298be;
 
+  /* Task 39 — ONE grid definition for the whole app. Pitch 32/160, origin = the viewport (the
+     field is painted once, fixed, on body; every surface lets this same layer through its glass).
+     --sr-grid-minor/major are the full field-strength alphas. The shared surface baseline is 12%
+     of them (glass alpha 0.88); the timeline reads 13.2% (glass alpha 0.868, +10%). */
   --sr-grid-minor: rgba(92, 140, 255, 0.10625);
   --sr-grid-major: rgba(92, 140, 255, 0.2);
+  --sr-grid-layer:
+    repeating-linear-gradient(90deg, var(--sr-grid-major) 0 1px, transparent 1px 160px),
+    repeating-linear-gradient(0deg, var(--sr-grid-major) 0 1px, transparent 1px 160px),
+    repeating-linear-gradient(90deg, var(--sr-grid-minor) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(0deg, var(--sr-grid-minor) 0 1px, transparent 1px 32px);
   --sr-scan: rgba(0, 0, 0, 0.17);
 
   --sr-filament: #6b9bff;
@@ -107,11 +116,14 @@ body.scarlet-register-dark {
   --sr-offset-shadow: 3px 3px 0 rgba(0, 0, 0, 0.55);
   --sr-selection-ink: #e9eef8;
 
-  /* Smoke levels (proof §3): chrome is navy glass over the field. */
-  --sr-glass-rail: rgba(12, 23, 42, 0.72);
-  --sr-glass-list: rgba(12, 23, 42, 0.9);
-  --sr-glass-side: rgba(12, 23, 42, 0.86);
-  --sr-glass-room: rgba(7, 13, 26, 0.88);
+  /* Smoke levels (proof §3): chrome is navy glass over the field. Task 39 — every glass surface
+     shares ONE alpha (0.88 → the single field grid reads at 12% through it) so the grid does not
+     change strength at a seam; the tint RGB alone makes a surface darker. The timeline
+     (--sr-glass-room) is 10% stronger: alpha 0.868 → 13.2% of the grid. */
+  --sr-glass-rail: rgba(12, 23, 42, 0.88);
+  --sr-glass-list: rgba(12, 23, 42, 0.88);
+  --sr-glass-side: rgba(12, 23, 42, 0.88);
+  --sr-glass-room: rgba(7, 13, 26, 0.868);
 }
 
 body.scarlet-register-light {
@@ -130,6 +142,11 @@ body.scarlet-register-light {
 
   --sr-grid-minor: rgba(47, 75, 134, 0.08125);
   --sr-grid-major: rgba(47, 75, 134, 0.15);
+  --sr-grid-layer:
+    repeating-linear-gradient(90deg, var(--sr-grid-major) 0 1px, transparent 1px 160px),
+    repeating-linear-gradient(0deg, var(--sr-grid-major) 0 1px, transparent 1px 160px),
+    repeating-linear-gradient(90deg, var(--sr-grid-minor) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(0deg, var(--sr-grid-minor) 0 1px, transparent 1px 32px);
   --sr-scan: rgba(15, 33, 68, 0.03);
 
   --sr-filament: #2f4b86;
@@ -160,11 +177,11 @@ body.scarlet-register-light {
   --sr-offset-shadow: 2px 2px 0 rgba(11, 18, 32, 0.55);
   --sr-selection-ink: #fbfdff;
 
-  /* Smoke levels (proof light §3). */
-  --sr-glass-rail: rgba(241, 246, 253, 0.92);
-  --sr-glass-list: rgba(241, 246, 253, 0.95);
-  --sr-glass-side: rgba(241, 246, 253, 0.94);
-  --sr-glass-room: rgba(230, 237, 249, 0.9);
+  /* Smoke levels (proof light §3) — same task 39 alpha baseline as dark: 0.88 all, room 0.868. */
+  --sr-glass-rail: rgba(241, 246, 253, 0.88);
+  --sr-glass-list: rgba(241, 246, 253, 0.88);
+  --sr-glass-side: rgba(241, 246, 253, 0.88);
+  --sr-glass-room: rgba(230, 237, 249, 0.868);
 }
 
 /* --------------------------------------------------------------------------
@@ -179,10 +196,7 @@ body.scarlet-register-dark {
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E"),
     repeating-linear-gradient(0deg, var(--sr-scan) 0 1px, transparent 1px 4px),
     radial-gradient(130% 96% at 50% 44%, transparent 54%, rgba(1, 4, 10, 0.62) 100%),
-    repeating-linear-gradient(90deg, var(--sr-grid-major) 0 1px, transparent 1px 160px),
-    repeating-linear-gradient(0deg, var(--sr-grid-major) 0 1px, transparent 1px 160px),
-    repeating-linear-gradient(90deg, var(--sr-grid-minor) 0 1px, transparent 1px 32px),
-    repeating-linear-gradient(0deg, var(--sr-grid-minor) 0 1px, transparent 1px 32px),
+    var(--sr-grid-layer),
     radial-gradient(
       1100px 620px at 50% -16%,
       rgba(92, 140, 255, 0.26),
@@ -213,10 +227,7 @@ body.scarlet-register-light {
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E"),
     repeating-linear-gradient(0deg, var(--sr-scan) 0 1px, transparent 1px 4px),
     radial-gradient(130% 96% at 50% 44%, transparent 54%, rgba(47, 75, 134, 0.1) 100%),
-    repeating-linear-gradient(90deg, var(--sr-grid-major) 0 1px, transparent 1px 160px),
-    repeating-linear-gradient(0deg, var(--sr-grid-major) 0 1px, transparent 1px 160px),
-    repeating-linear-gradient(90deg, var(--sr-grid-minor) 0 1px, transparent 1px 32px),
-    repeating-linear-gradient(0deg, var(--sr-grid-minor) 0 1px, transparent 1px 32px),
+    var(--sr-grid-layer),
     radial-gradient(
       1100px 620px at 50% -16%,
       rgba(47, 95, 208, 0.26),
@@ -276,6 +287,18 @@ body.scarlet-register-light > #root {
 body.scarlet-register-dark div[class*="ContainerColor__"]:has([data-part='timeline']),
 body.scarlet-register-light div[class*="ContainerColor__"]:has([data-part='timeline']) {
   background-color: transparent;
+}
+
+/* Room surface plate (task 39). On top of the cleared Page above, the RoomView Page — the
+   ContainerColor Surface that holds the timeline — takes the room glass once. Before, only the
+   timeline wrapper carried --sr-glass-room and the rest of that Page (typing row, composer strip,
+   following row) sat on the raw field, so the grid showed at 100% only under the composer. With the
+   plate here, timeline and composer strip read the same 13.2% grid; the timeline wrapper itself is
+   transparent (§7). Same specificity as the clear rule above, later in source: it only re-paints
+   the Surface variant, the PageRoot Background stays transparent. */
+body.scarlet-register-dark div[class*='ContainerColor_ContainerColor_variant_Surface__']:has([data-part='timeline']),
+body.scarlet-register-light div[class*='ContainerColor_ContainerColor_variant_Surface__']:has([data-part='timeline']) {
+  background-color: var(--sr-glass-room);
 }
 
 /* Home field visibility (task 34). The home route has no timeline, so the rule above never
@@ -914,15 +937,16 @@ body.scarlet-register-light [class*='Sidebar_Sidebar__'] [data-part='rail-badge'
 
 /* --------------------------------------------------------------------------
    §7 Timeline (proof §5.2, §5.5, §5.6). data-part: timeline, message, day,
-   seam, bubble. The wrapper's inline Surface.Container fill is cleared to
-   glass so the field grid ghosts through; day strips are ledger lines in mono;
-   message rows are flat ledger rows — sender in display face, timestamp in
-   mono, hairline seam, 07 hover glow on the row. Bubble cards only apply when
-   the Bubble message layout is chosen.
+   seam, bubble. The wrapper's inline Surface.Container fill is cleared; the
+   room plate behind it is the RoomView Page glass (task 39, §3 field section),
+   so the field grid ghosts through at one strength across timeline + composer.
+   Day strips are ledger lines in mono; message rows are flat ledger rows —
+   sender in display face, timestamp in mono, hairline seam, 07 hover glow on
+   the row. Bubble cards only apply when the Bubble message layout is chosen.
    -------------------------------------------------------------------------- */
 body.scarlet-register-dark [data-part='timeline'],
 body.scarlet-register-light [data-part='timeline'] {
-  background: var(--sr-glass-room) !important;
+  background: transparent !important;
 }
 
 /* Day divider strip (proof .ng-day). */
@@ -1392,6 +1416,15 @@ body.scarlet-register-light [data-part='panel'] {
   background-color: var(--sr-glass-side);
   border-left: 1px solid var(--sr-rule-soft);
   border-radius: 0;
+}
+/* The thread and widget drawers are side panels too (task 39). They painted no surface, so the raw
+   field grid showed at 100% inside them next to the shared 12% baseline everywhere else. Same glass
+   as the Members panel: they "use the layer" instead of leaking the field at full strength. */
+body.scarlet-register-dark [class*='ThreadDrawer_ThreadDrawer__'],
+body.scarlet-register-light [class*='ThreadDrawer_ThreadDrawer__'],
+body.scarlet-register-dark [class*='WidgetsDrawer_WidgetsDrawer__'],
+body.scarlet-register-light [class*='WidgetsDrawer_WidgetsDrawer__'] {
+  background-color: var(--sr-glass-side);
 }
 body.scarlet-register-dark [data-part='panel'] [data-part='strip'],
 body.scarlet-register-light [data-part='panel'] [data-part='strip'] {
