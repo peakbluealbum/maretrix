@@ -161,10 +161,10 @@ describe('Scarlet Register pass 4a (task 25)', () => {
     );
   });
 
-  it('rings the message avatar with a 1px scarlet hairline at the 2px chip radius', () => {
+  it('rings the message avatar with a 1px scarlet hairline on the flat square (task 37: no radius)', () => {
     const avatar = cssNoComments.match(/\[class\*='MessageAvatar__'\][^{]*\{([^}]*)\}/);
     expect(avatar?.[1]).toMatch(/border:\s*1px solid rgba\(255, 58, 88, 0\.75\)/);
-    expect(avatar?.[1]).toMatch(/border-radius:\s*var\(--sr-r-chip\)/);
+    expect(avatar?.[1]).toMatch(/border-radius:\s*0\s*;/);
   });
 
   it('drops the avatar gutter only for collapsed mobile rows', () => {
@@ -390,6 +390,38 @@ describe('Scarlet Register grid boost + home actions (1.2.0-34)', () => {
     );
     expect(cssNoComments).toMatch(
       /body\.scarlet-register-light \[data-part='home-actions'\] \[data-part='home-action'\]:hover\s*\{[^}]*0 0 16px -2px rgba\(200, 16, 46, 0\.6\)[^}]*0 0 28px -10px rgba\(200, 16, 46, 0\.5\)/
+    );
+  });
+});
+
+describe('Scarlet Register message chrome (1.2.0-37)', () => {
+  it('ends the own-message right pillar at the bottom-right chamfer', () => {
+    const own = cssNoComments.match(
+      /\[data-own='true'\] \[data-part='hold'\]:has\(> \[data-part='bubble'\]\)::before[^{]*\{([^}]*)\}/
+    );
+    expect(own?.[1]).toMatch(/right:\s*0/);
+    expect(own?.[1]).toMatch(/bottom:\s*var\(--sr-cut\)/);
+    // received keeps the 10px insets on the left edge
+    const shared = cssNoComments.match(
+      /\[data-part='message'\] \[data-part='hold'\]:has\(> \[data-part='bubble'\]\)::before[^{]*\{([^}]*)\}/
+    );
+    expect(shared?.[1]).toMatch(/top:\s*10px/);
+    expect(shared?.[1]).toMatch(/bottom:\s*10px/);
+  });
+
+  it('sets the message body 5% above the proof size and keeps Nunito', () => {
+    const body = cssNoComments.match(/\[class\*='MessageTextBody__'\][^{]*\{([^}]*)\}/);
+    expect(body?.[1]).toMatch(/font-family:\s*var\(--sr-f-body\)/);
+    expect(body?.[1]).toMatch(/font-size:\s*0\.882rem !important/);
+  });
+
+  it('keeps the focus ring inside the plate: no overflowing input outline', () => {
+    const ring = cssNoComments.match(/body\.scarlet-register-dark input:focus-visible[\s\S]*?\{([^}]*)\}/);
+    expect(ring?.[1]).toMatch(/outline:\s*none/);
+    expect(ring?.[1]).toMatch(/box-shadow:\s*inset 0 0 0 1px var\(--sr-hi\)/);
+    expect(cssNoComments).not.toMatch(/outline-offset:\s*1px/);
+    expect(cssNoComments).toMatch(
+      /div:has\(> input:not\(\[type='checkbox'\][\s\S]*?:focus-visible\),\s*body\.scarlet-register-light div:has[\s\S]*?\{[^}]*box-shadow:\s*inset 0 0 0 1px var\(--sr-hi\)/
     );
   });
 });

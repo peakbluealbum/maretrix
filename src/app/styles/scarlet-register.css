@@ -384,11 +384,20 @@ body.scarlet-register-dark [contenteditable='true']:focus-visible,
 body.scarlet-register-light input:focus-visible,
 body.scarlet-register-light textarea:focus-visible,
 body.scarlet-register-light [contenteditable='true']:focus-visible {
-  outline: 1px solid var(--sr-hi);
-  outline-offset: 1px;
-  box-shadow:
-    0 0 0 3px var(--sr-glow-hi-sm),
-    0 0 12px var(--sr-glow-hi-md);
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--sr-hi);
+}
+/* Task 37 §4: search boxes are folds Input plates (a bare <input> inside a styled <div>). An outline
+   on the inner input sits a pixel outside the plate's rounded corners and draws stray lines; the
+   ring rides the plate instead, inset inside its bounds and following its radius. Only text-ish
+   inputs: range/checkbox/file controls keep their own inset ring. */
+body.scarlet-register-dark div:has(> input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='hidden']):focus-visible),
+body.scarlet-register-light div:has(> input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='hidden']):focus-visible) {
+  box-shadow: inset 0 0 0 1px var(--sr-hi);
+}
+body.scarlet-register-dark div:has(> input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='hidden']):focus-visible) > input:focus-visible,
+body.scarlet-register-light div:has(> input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='hidden']):focus-visible) > input:focus-visible {
+  box-shadow: none;
 }
 /* The composer plate carries its own focus state (:focus-within, §8). The editor's contenteditable
    must not also draw the generic input ring: inside the plate the ring shows as a stray vertical
@@ -1035,6 +1044,10 @@ body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='ho
 body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='hold']:has(> [data-part='bubble'])::before {
   left: auto;
   right: 0;
+  /* Task 37 §1: own bubbles chamfer the bottom-right corner; the unclipped glow filament ends where
+     the cut begins (var(--sr-cut) from the bottom) instead of running into the cut triangle. The
+     clipped bubble::before already stops there. Received keeps the 10px inset on the left edge. */
+  bottom: var(--sr-cut);
   opacity: 1;
 }
 body.scarlet-register-dark [data-part='message']:hover [data-part='hold']:has(> [data-part='bubble'])::before,
@@ -1105,7 +1118,7 @@ body.scarlet-register-light [data-part='message'] time {
 body.scarlet-register-dark [data-part='message'] [data-part='bubble'] [class*='MessageTextBody__'],
 body.scarlet-register-light [data-part='message'] [data-part='bubble'] [class*='MessageTextBody__'] {
   font-family: var(--sr-f-body);
-  font-size: 0.84rem !important; /* proof .ng-body: Nunito 13.44px */
+  font-size: 0.882rem !important; /* task 37 §2: +5% over the proof 0.84rem (13.44 → 14.11px) */
   line-height: 1.62;
   color: var(--sr-bone);
 }
@@ -1250,13 +1263,15 @@ body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='b
   border-top-color: rgba(47, 75, 134, 0.45);
 }
 
-/* Profile pictures (task 25 §5): a 1px scarlet hairline around the message avatar, squared to the
-   proof's 2px chip radius. Dark alpha .75 / light .70 — blended border clears the 3:1 boundary floor
-   against both the field and the surface container (EVIDENCE/1.2.0/25-theme-pass4a/contrast.txt). */
+/* Profile pictures (task 25 §5, task 37 §3): a 1px scarlet hairline around the message avatar. The
+   outline follows the flat square the app's avatars actually are — no radius, so it neither assumes
+   a squircle picture nor shows clipped corners; the inner image inherits the 0 radius.
+   Dark alpha .75 / light .70 — blended border clears the 3:1 boundary floor against both the field
+   and the surface container (EVIDENCE/1.2.0/25-theme-pass4a/contrast.txt). */
 body.scarlet-register-dark [data-part='message'] [class*='MessageAvatar__'],
 body.scarlet-register-light [data-part='message'] [class*='MessageAvatar__'] {
   border: 1px solid rgba(255, 58, 88, 0.75);
-  border-radius: var(--sr-r-chip);
+  border-radius: 0;
 }
 body.scarlet-register-light [data-part='message'] [class*='MessageAvatar__'] {
   border-color: rgba(200, 16, 46, 0.7);
