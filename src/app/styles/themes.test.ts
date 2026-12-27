@@ -247,4 +247,22 @@ describe('Scarlet Register default themes (themes.css)', () => {
     expect(token(block('light-theme'), '--mrx-primary-main')).toBe('#c8102e');
     expect(token(block('light-theme'), '--mrx-primary-on-main')).toBe('#ffffff');
   });
+
+  it('points the icon accent glow at the new scarlet, not classic red or proof blue (1.2.0-38)', () => {
+    const dark = token(block('scarlet-register-dark'), '--mrx-accent-glow');
+    const light = token(block('scarlet-register-light'), '--mrx-accent-glow');
+    // new scarlet: dark #ff3a58, light #c8102e — the same hue as --sr-hi / --mrx-primary-main.
+    expect(dark).toContain('rgba(255, 58, 88');
+    expect(light).toContain('rgba(200, 16, 46');
+    // not the classic dark red (#ef4056) and not the proof's blue ambient (107, 155, 255).
+    expect(dark).not.toContain('239, 64, 86');
+    expect(dark).not.toContain('107, 155, 255');
+    expect(light).not.toContain('47, 75, 134');
+    // the classic blocks keep their own glow (Scarlet (classic) is unchanged).
+    expect(token(block('dark-theme'), '--mrx-accent-glow')).toContain('239, 64, 86');
+    // the glow is kept: two drop-shadow stops in both themes.
+    for (const value of [dark, light]) {
+      expect(value.match(/drop-shadow\(/g) ?? []).toHaveLength(2);
+    }
+  });
 });

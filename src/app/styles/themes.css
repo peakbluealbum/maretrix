@@ -488,7 +488,10 @@
   --mrx-focus-ring: rgba(255, 58, 88, 0.55);
   --mrx-shadow: rgba(0, 0, 0, 0.62);
   --mrx-overlay: rgba(3, 6, 14, 0.82);
-  --mrx-accent-glow: drop-shadow(0 0 1.5px rgba(107, 155, 255, 0.95)) drop-shadow(0 0 8px rgba(74, 125, 255, 0.55));
+  /* Accent glow (1.2.0-38): the new scarlet signal (#ff3a58) — the halo on the header and
+     composer icons (accentIconStyle) reads as new scarlet, not the classic red #ef4056 or the
+     proof's blue ambient. Geometry/alpha unchanged from the proof (1.5px .95 + 8px .55). */
+  --mrx-accent-glow: drop-shadow(0 0 1.5px rgba(255, 58, 88, 0.95)) drop-shadow(0 0 8px rgba(255, 58, 88, 0.55));
 }
 
 /* --- Scarlet Register Light — the 1.2.0 default, owner-approved 2026-12-23. Source proof:
@@ -584,5 +587,8 @@
   --mrx-focus-ring: rgba(200, 16, 46, 0.55);
   --mrx-shadow: rgba(11, 18, 32, 0.16);
   --mrx-overlay: rgba(11, 18, 32, 0.44);
-  --mrx-accent-glow: drop-shadow(0 0 1px rgba(47, 75, 134, 0.28));
+  /* Accent glow (1.2.0-38): the light new scarlet (#c8102e) — two stops like dark, held to the
+     light theme's soft glow levels (inner 1.5px .5, outer 6px .22) so it reads on the pale field
+     without blooming. */
+  --mrx-accent-glow: drop-shadow(0 0 1.5px rgba(200, 16, 46, 0.5)) drop-shadow(0 0 6px rgba(200, 16, 46, 0.22));
 }
