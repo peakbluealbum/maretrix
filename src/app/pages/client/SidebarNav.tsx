@@ -8,7 +8,6 @@ import { settingsAtom } from '$state/settings';
 import { Sidebar, SidebarContent, SidebarStack } from '$components/sidebar';
 import { DirectTab, HomeTab, SpaceTabs, InboxTab } from './sidebar';
 import { CreateTab } from './sidebar/CreateTab';
-import { MessageTab } from './sidebar/MessageTab';
 import { NavigateTab } from './sidebar/NavigateTab';
 import { SettingsTab } from './sidebar/SettingsTab';
 import { useScreenSizeContext, ScreenSize } from '$hooks/useScreenSize';
@@ -121,13 +120,16 @@ export function SidebarNav() {
           }
           sticky={
             <>
-              {/* Mobile (task 29): the bottom bar (Messages / Inbox / Navigate / Account) is
-                  folded into the rail here; UserQuickTools renders nothing in compact mode. */}
+              {/* Mobile (task 29, task 40): the bottom bar is folded into the rail here and the
+                  cluster mirrors the desktop rail — Search / Inbox / Settings above the account
+                  tile. The mobile-only Messages tile is gone: DMs live in Home's Direct section
+                  (task 36) and the Direct tab already leads there, so the second DM button was
+                  redundant. UserQuickTools renders nothing in compact mode. */}
               {compact && (
                 <SidebarStack>
-                  <MessageTab rail />
-                  <InboxTab rail />
                   <NavigateTab rail />
+                  <InboxTab rail />
+                  <SettingsTab rail />
                 </SidebarStack>
               )}
               {(oldSidebar || isCollapsed) && !compact && (
