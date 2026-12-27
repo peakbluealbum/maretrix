@@ -1712,54 +1712,61 @@ body.scarlet-register-light samp {
 }
 
 /* --------------------------------------------------------------------------
-   §14 Home actions (task 34). The four home actions are one horizontal row of
-   scarlet glow buttons above the room list ([data-part='home-actions'] /
-   [data-part='home-action']); the grid layout lives in Home.css.ts. Proof
-   .ng-btn: solid primary plate, chip radius, mono uppercase label, scarlet halo.
+   §14 Home actions (task 34, restyled task 36). The four home actions are one
+   horizontal row above the room list ([data-part='home-actions'] /
+   [data-part='home-action']); the grid layout lives in Home.css.ts. Task 36
+   dropped the solid red plate for the proof's quiet button grammar
+   (.ng-btn.is-ghost): hairline border, field fill, quiet mono label, squared
+   to the 2px chip radius; scarlet is the accent (glyph + hover hairline/glow).
    -------------------------------------------------------------------------- */
 body.scarlet-register-dark [data-part='home-actions'] [data-part='home-action'],
 body.scarlet-register-light [data-part='home-actions'] [data-part='home-action'] {
-  border: 1px solid var(--mrx-primary-main-line);
+  border: 1px solid var(--sr-line-strong);
   border-radius: var(--sr-r-chip);
-  background-color: var(--mrx-primary-main);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 46%);
-  color: var(--mrx-primary-on-main);
+  background-color: var(--sr-field);
+  background-image: none;
+  color: var(--sr-mid);
   font-family: var(--sr-f-mono);
   font-weight: 500;
   font-size: 0.58rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
-    0 0 10px -2px rgba(255, 58, 88, 0.5);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
   transition:
     background-color 0.12s var(--sr-ease),
     border-color 0.12s var(--sr-ease),
     box-shadow 0.16s var(--sr-ease),
+    color 0.12s var(--sr-ease),
     transform 0.12s var(--sr-ease);
 }
 body.scarlet-register-light [data-part='home-actions'] [data-part='home-action'] {
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
-    0 0 10px -2px rgba(200, 16, 46, 0.5);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+body.scarlet-register-dark [data-part='home-actions'] [data-part='home-action'] svg,
+body.scarlet-register-light [data-part='home-actions'] [data-part='home-action'] svg {
+  color: var(--sr-hi);
+  filter: drop-shadow(0 0 5px rgba(255, 58, 88, 0.5));
+}
+body.scarlet-register-light [data-part='home-actions'] [data-part='home-action'] svg {
+  filter: drop-shadow(0 0 5px rgba(200, 16, 46, 0.32));
 }
 body.scarlet-register-dark [data-part='home-actions'] [data-part='home-action']:hover,
 body.scarlet-register-light [data-part='home-actions'] [data-part='home-action']:hover {
-  background-color: var(--mrx-primary-main-hover);
+  border-color: var(--sr-hi);
+  background-color: var(--sr-raise);
+  color: var(--sr-bone);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
-    0 0 16px -2px rgba(255, 58, 88, 0.6),
-    0 0 28px -10px rgba(255, 58, 88, 0.5);
+    inset 0 0 0 1px rgba(255, 58, 88, 0.14),
+    0 0 16px -4px rgba(255, 58, 88, 0.55);
 }
 body.scarlet-register-light [data-part='home-actions'] [data-part='home-action']:hover {
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
-    0 0 16px -2px rgba(200, 16, 46, 0.6),
-    0 0 28px -10px rgba(200, 16, 46, 0.5);
+    inset 0 0 0 1px rgba(200, 16, 46, 0.12),
+    0 0 16px -4px rgba(200, 16, 46, 0.4);
 }
 body.scarlet-register-dark [data-part='home-actions'] [data-part='home-action']:active,
 body.scarlet-register-light [data-part='home-actions'] [data-part='home-action']:active {
-  background-color: var(--mrx-primary-main-active);
+  background-color: var(--sr-recess);
   transform: translateY(1px);
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
 }
@@ -1775,5 +1782,7 @@ body.scarlet-register-dark [data-part='home-actions'] [data-part='home-action'][
 body.scarlet-register-dark [data-part='home-actions'] [data-part='home-action'][aria-current='page'],
 body.scarlet-register-light [data-part='home-actions'] [data-part='home-action'][aria-pressed='true'],
 body.scarlet-register-light [data-part='home-actions'] [data-part='home-action'][aria-current='page'] {
-  background-color: var(--mrx-primary-main-hover);
+  border-color: var(--sr-hi);
+  background-color: var(--sr-raise);
+  color: var(--sr-bone);
 }

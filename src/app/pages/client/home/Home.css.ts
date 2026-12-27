@@ -2,11 +2,11 @@ import { style } from '@vanilla-extract/css';
 import { color, config, toRem } from 'folds';
 
 /**
- * Home actions row (1.2.0-34). The four home actions sit in one horizontal row of four equal
- * tiles above the room list, in the list column. The Scarlet Register skin (solid scarlet
- * plate, chip radius, mono label, glow) is layered on top by scarlet-register.css
- * ([data-part='home-actions'] / [data-part='home-action']); these rules are the layout and
- * the neutral, token-driven baseline every other theme uses.
+ * Home actions row (1.2.0-34; restyled 1.2.0-36). The four home actions sit in one horizontal
+ * row of four equal tiles above the room list, in the list column. The Scarlet Register skin
+ * (hairline border, field fill, scarlet glyph accent, 2px chip radius) is layered on top by
+ * scarlet-register.css ([data-part='home-actions'] / [data-part='home-action']); these rules
+ * are the layout and the neutral, token-driven baseline every other theme uses.
  */
 export const HomeActions = style({
   display: 'grid',
