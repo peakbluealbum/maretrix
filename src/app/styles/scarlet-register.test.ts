@@ -436,3 +436,65 @@ describe('Scarlet Register message chrome (1.2.0-37)', () => {
     );
   });
 });
+
+describe('Scarlet Register grid cohesion (1.2.0-39)', () => {
+  it('defines one shared grid layer (32/160) and paints the field from it', () => {
+    for (const mode of MODES) {
+      const layer = srTokens(mode)['--sr-grid-layer'] ?? '';
+      expect(layer).toMatch(
+        /repeating-linear-gradient\(90deg, var\(--sr-grid-major\) 0 1px, transparent 1px 160px\)/
+      );
+      expect(layer).toMatch(
+        /repeating-linear-gradient\(0deg, var\(--sr-grid-major\) 0 1px, transparent 1px 160px\)/
+      );
+      expect(layer).toMatch(
+        /repeating-linear-gradient\(90deg, var\(--sr-grid-minor\) 0 1px, transparent 1px 32px\)/
+      );
+      expect(layer).toMatch(
+        /repeating-linear-gradient\(0deg, var\(--sr-grid-minor\) 0 1px, transparent 1px 32px\)/
+      );
+    }
+    const fieldImages = [...cssNoComments.matchAll(/--sr-field-image:([^;]+);/g)].map((m) => m[1] ?? '');
+    expect(fieldImages).toHaveLength(2);
+    for (const img of fieldImages) {
+      expect(img).toMatch(/var\(--sr-grid-layer\)/);
+      expect(img).not.toMatch(/repeating-linear-gradient\((?:90|0)deg, var\(--sr-grid-(?:minor|major)\)/);
+    }
+  });
+
+  it('keeps every glass surface on one alpha baseline and gives the timeline +10%', () => {
+    const alpha = (mode: (typeof MODES)[number], key: string) => {
+      const value = srTokens(mode)[key] ?? '';
+      const match = value.match(/^rgba\([^)]*,\s*([0-9.]+)\)$/);
+      if (!match?.[1]) throw new Error(`${mode} ${key}: ${value}`);
+      return Number(match[1]);
+    };
+    for (const mode of MODES) {
+      expect(alpha(mode, '--sr-glass-rail')).toBeCloseTo(0.88, 6);
+      expect(alpha(mode, '--sr-glass-list')).toBeCloseTo(0.88, 6);
+      expect(alpha(mode, '--sr-glass-side')).toBeCloseTo(0.88, 6);
+      // timeline: (1 - 0.868) / (1 - 0.88) = 1.1 → 13.2% of the field grid vs the 12% baseline
+      expect((1 - alpha(mode, '--sr-glass-room')) / (1 - alpha(mode, '--sr-glass-side'))).toBeCloseTo(
+        1.1,
+        6
+      );
+    }
+  });
+
+  it('paints the room Surface plate once with the room glass and keeps the timeline wrapper transparent', () => {
+    const plate = cssNoComments.match(
+      /div\[class\*='ContainerColor_ContainerColor_variant_Surface__'\]:has\(\[data-part='timeline'\]\)[^{]*\{([^}]*)\}/
+    );
+    expect(plate?.[1]).toMatch(/background-color:\s*var\(--sr-glass-room\)/);
+    const timeline = cssNoComments.match(
+      /body\.scarlet-register-dark \[data-part='timeline'\],\s*body\.scarlet-register-light \[data-part='timeline'\]\s*\{([^}]*)\}/
+    );
+    expect(timeline?.[1]).toMatch(/background:\s*transparent !important/);
+    expect(cssNoComments).toMatch(
+      /\[class\*='ThreadDrawer_ThreadDrawer__'\][^{]*\{[^}]*background-color:\s*var\(--sr-glass-side\)/
+    );
+    expect(cssNoComments).toMatch(
+      /\[class\*='WidgetsDrawer_WidgetsDrawer__'\][^{]*\{[^}]*background-color:\s*var\(--sr-glass-side\)/
+    );
+  });
+});
