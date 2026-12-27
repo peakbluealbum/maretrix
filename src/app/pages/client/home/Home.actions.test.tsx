@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
-import { HomeActions, type HomeActionsProps } from './Home';
+import { getHomeEntryLinkPath, HomeActions, type HomeActionsProps } from './Home';
 
 function renderActions(props: Partial<HomeActionsProps> = {}) {
   const handlers = {
@@ -73,5 +73,15 @@ describe('Home actions row (1.2.0-34)', () => {
     expect(actions.map((a) => a.textContent)).toEqual(['', '', '', '']);
     // the collapsed grid class is added on top of the row class
     expect(collapsedRow?.className).not.toBe(expandedRow?.className);
+  });
+});
+
+describe('Home list links (1.2.0-36)', () => {
+  it('links every entry — rooms and DMs alike — to the Home room route, never /direct/', () => {
+    expect(getHomeEntryLinkPath(false, '!abc:example.org')).toBe('/home/!abc%3Aexample.org');
+    expect(getHomeEntryLinkPath(true, '!forum:example.org')).toBe(
+      '/home/!forum%3Aexample.org/forum'
+    );
+    expect(getHomeEntryLinkPath(false, '!dm:example.org')).not.toMatch(/\/direct\//);
   });
 });

@@ -378,18 +378,29 @@ describe('Scarlet Register grid boost + home actions (1.2.0-34)', () => {
     );
   });
 
-  it('skins the home action row as proof .ng-btn scarlet glow buttons in both modes', () => {
+  it('skins the home action row as hairline + field fill with scarlet accents (task 36)', () => {
+    const base = cssNoComments.match(
+      /body\.scarlet-register-dark \[data-part='home-actions'\] \[data-part='home-action'\],\s*body\.scarlet-register-light[^{]*\{([^}]*)\}/
+    );
+    expect(base?.[1]).toMatch(/border:\s*1px solid var\(--sr-line-strong\)/);
+    expect(base?.[1]).toMatch(/border-radius:\s*var\(--sr-r-chip\)/);
+    expect(base?.[1]).toMatch(/background-color:\s*var\(--sr-field\)/);
+    expect(base?.[1]).toMatch(/background-image:\s*none/);
+    expect(base?.[1]).not.toMatch(/--mrx-primary-main/);
     expect(cssNoComments).toMatch(
-      /\[data-part='home-actions'\] \[data-part='home-action'\],\s*body\.scarlet-register-light[^{]*\{[^}]*font-family:\s*var\(--sr-f-mono\)[^}]*text-transform:\s*uppercase[^}]*0 0 10px -2px rgba\(255, 58, 88, 0\.5\)/
+      /\[data-part='home-actions'\] \[data-part='home-action'\] svg[^{]*\{[^}]*color:\s*var\(--sr-hi\)/
     );
     expect(cssNoComments).toMatch(
-      /body\.scarlet-register-light \[data-part='home-actions'\] \[data-part='home-action'\]\s*\{[^}]*0 0 10px -2px rgba\(200, 16, 46, 0\.5\)/
+      /body\.scarlet-register-light \[data-part='home-actions'\] \[data-part='home-action'\] svg\s*\{[^}]*rgba\(200, 16, 46, 0\.32\)/
     );
-    expect(cssNoComments).toMatch(
-      /\[data-part='home-actions'\] \[data-part='home-action'\]:hover,\s*body\.scarlet-register-light[^{]*\{[^}]*0 0 16px -2px rgba\(255, 58, 88, 0\.6\)[^}]*0 0 28px -10px rgba\(255, 58, 88, 0\.5\)/
+    const hover = cssNoComments.match(
+      /\[data-part='home-actions'\] \[data-part='home-action'\]:hover,\s*body\.scarlet-register-light[^{]*\{([^}]*)\}/
     );
-    expect(cssNoComments).toMatch(
-      /body\.scarlet-register-light \[data-part='home-actions'\] \[data-part='home-action'\]:hover\s*\{[^}]*0 0 16px -2px rgba\(200, 16, 46, 0\.6\)[^}]*0 0 28px -10px rgba\(200, 16, 46, 0\.5\)/
+    expect(hover?.[1]).toMatch(/border-color:\s*var\(--sr-hi\)/);
+    expect(hover?.[1]).toMatch(/background-color:\s*var\(--sr-raise\)/);
+    const selected = cssNoComments.match(
+      /\[data-part='home-action'\]\[aria-current='page'\]\s*\{([^}]*)\}/
     );
+    expect(selected?.[1]).toMatch(/border-color:\s*var\(--sr-hi\)/);
   });
 });

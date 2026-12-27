@@ -10,7 +10,7 @@ import {
   User,
 } from '$components/icons/phosphor';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { useNavigate } from 'react-router';
+import { Navigate, useLocation, useNavigate } from 'react-router';
 import { RoomEvent } from '$types/matrix-sdk';
 import { useMatrixClient } from '$hooks/useMatrixClient';
 import { factoryRoomIdByActivity } from '$utils/sort';
@@ -23,7 +23,13 @@ import {
   NavItem,
   NavItemContent,
 } from '$components/nav';
-import { getDirectCreatePath, getDirectForumPath, getDirectRoomPath } from '$pages/pathUtils';
+import {
+  getDirectCreatePath,
+  getDirectForumPath,
+  getDirectRoomPath,
+  getHomePath,
+} from '$pages/pathUtils';
+import { DIRECT_PATH } from '$pages/paths';
 import { getCanonicalAliasOrRoomId } from '$utils/matrix';
 import { useSelectedOrLastRoom } from '$hooks/router/useSelectedRoom';
 import { VirtualTile } from '$components/virtualizer';
@@ -106,9 +112,32 @@ function DirectEmpty() {
 }
 
 const DEFAULT_CATEGORY_ID = makeNavCategoryId('direct', 'direct');
+
+/**
+ * 1.2.0-36 — DMs are folded into Home (Home already lists them under `Direct`). Every
+ * `/direct/…` URL the old screen owned now resolves to its Home equivalent:
+ *   `/direct/`                → `/home/`
+ *   `/direct/<room>/…`        → `/home/<room>/…`
+ * `/direct/create/` stays on its own route (DirectCreate has no Home equivalent).
+ * Returns null when the path is not folded (or is the create route).
+ */
+export const directToHomeTarget = (pathname: string, search = '', hash = ''): string | null => {
+  const directRoot = DIRECT_PATH.replace(/\/+$/, ''); // '/direct'
+  const homeRoot = getHomePath().replace(/\/+$/, ''); // '/home'
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  if (path !== directRoot && !path.startsWith(`${directRoot}/`)) return null;
+
+  const rest = path.slice(directRoot.length); // '' or '/<room>…'
+  if (rest === '/create') return null;
+
+  const homePath = rest === '' ? `${homeRoot}/` : `${homeRoot}${rest}/`;
+  return `${homePath}${search}${hash}`;
+};
+
 export function Direct() {
   const mx = useMatrixClient();
   useNavToActivePathMapper('direct');
+  const location = useLocation();
   const scrollRef = useRef<HTMLDivElement>(null);
   const directs = useDirectRooms();
   const notificationPreferences = useRoomsNotificationPreferencesContext();
@@ -188,6 +217,11 @@ export function Direct() {
     closedCategories.has(categoryId)
   );
 
+  // Folded into Home (1.2.0-36): the DM list lives there, so the /direct/ screen and its
+  // room URLs redirect before the old layout renders. /direct/create/ still renders below.
+  const redirectTarget = directToHomeTarget(location.pathname, location.search, location.hash);
+  if (redirectTarget) return <Navigate to={redirectTarget} replace />;
+
   return (
     <PageNavShell
       header={<DirectHeader hideText={hideText} />}
@@ -199,102 +233,110 @@ export function Direct() {
       isMobile={isMobile}
       oldSidebar={oldSidebar}
     >
-      {noRoomToDisplay ? (
-        <DirectEmpty />
-      ) : (
-        <PageNavContent scrollRef={scrollRef}>
-          <Box direction="Column" gap="300">
-            <NavCategory>
-              <NavItem variant="Background" radii="400" aria-selected={createDirectSelected}>
-                <NavButton onClick={() => navigate(getDirectCreatePath())}>
-                  <NavItemContent>
-                    <Box as="span" grow="Yes" alignItems="Center" gap="200" justifyContent="Center">
-                      <Avatar size="200" radii="400">
-                        {menuIcon(Plus)}
-                      </Avatar>
-                      {!hideText && (
-                        <Box as="span" grow="Yes">
-                          <Text as="span" size="Inherit" truncate>
-                            Create Chat
-                          </Text>
-                        </Box>
-                      )}
-                    </Box>
-                  </NavItemContent>
-                </NavButton>
-              </NavItem>
-            </NavCategory>
-            <NavCategory>
-              <NavCategoryHeader>
-                <RoomNavCategoryButton
-                  closed={closedCategories.has(DEFAULT_CATEGORY_ID)}
-                  data-category-id={DEFAULT_CATEGORY_ID}
-                  onClick={handleCategoryClick}
-                >
-                  {!hideText && 'Chats'}
-                </RoomNavCategoryButton>
-              </NavCategoryHeader>
-              <div
-                style={{
-                  position: 'relative',
-                  height: virtualizer.getTotalSize(),
-                  overflow: 'clip',
-                }}
-              >
-                {virtualizer.getVirtualItems().map((vItem) => {
-                  const roomId = sortedDirects[vItem.index];
-                  if (!roomId) return null;
-                  const room = mx.getRoom(roomId);
-                  if (!room) return null;
-                  const selected = selectedRoomId === roomId;
-
-                  return (
-                    <VirtualTile
-                      virtualItem={vItem}
-                      key={vItem.key}
-                      ref={virtualizer.measureElement}
-                    >
-                      <div
-                        style={
-                          hideText
-                            ? {
-                                padding: '0',
-                                width: '100%',
-                                aspectRatio: 1,
-                                display: 'flex',
-                                flexDirection: 'column',
-                              }
-                            : {}
-                        }
+      <div data-part="home" style={{ display: 'contents' }}>
+        {noRoomToDisplay ? (
+          <DirectEmpty />
+        ) : (
+          <PageNavContent scrollRef={scrollRef}>
+            <Box direction="Column" gap="300">
+              <NavCategory>
+                <NavItem variant="Background" radii="400" aria-selected={createDirectSelected}>
+                  <NavButton onClick={() => navigate(getDirectCreatePath())}>
+                    <NavItemContent>
+                      <Box
+                        as="span"
+                        grow="Yes"
+                        alignItems="Center"
+                        gap="200"
+                        justifyContent="Center"
                       >
-                        <RoomNavItem
-                          room={room}
-                          selected={selected}
-                          showAvatar
-                          direct
-                          customDMCards={customDMCards}
-                          hideText={hideText}
-                          linkPath={
-                            room.getType() === CustomRoomType.Forum
-                              ? getDirectForumPath(getCanonicalAliasOrRoomId(mx, roomId))
-                              : getDirectRoomPath(getCanonicalAliasOrRoomId(mx, roomId))
+                        <Avatar size="200" radii="400">
+                          {menuIcon(Plus)}
+                        </Avatar>
+                        {!hideText && (
+                          <Box as="span" grow="Yes">
+                            <Text as="span" size="Inherit" truncate>
+                              Create Chat
+                            </Text>
+                          </Box>
+                        )}
+                      </Box>
+                    </NavItemContent>
+                  </NavButton>
+                </NavItem>
+              </NavCategory>
+              <NavCategory>
+                <NavCategoryHeader>
+                  <RoomNavCategoryButton
+                    closed={closedCategories.has(DEFAULT_CATEGORY_ID)}
+                    data-category-id={DEFAULT_CATEGORY_ID}
+                    onClick={handleCategoryClick}
+                  >
+                    {!hideText && 'Chats'}
+                  </RoomNavCategoryButton>
+                </NavCategoryHeader>
+                <div
+                  style={{
+                    position: 'relative',
+                    height: virtualizer.getTotalSize(),
+                    overflow: 'clip',
+                  }}
+                >
+                  {virtualizer.getVirtualItems().map((vItem) => {
+                    const roomId = sortedDirects[vItem.index];
+                    if (!roomId) return null;
+                    const room = mx.getRoom(roomId);
+                    if (!room) return null;
+                    const selected = selectedRoomId === roomId;
+
+                    return (
+                      <VirtualTile
+                        virtualItem={vItem}
+                        key={vItem.key}
+                        ref={virtualizer.measureElement}
+                      >
+                        <div
+                          style={
+                            hideText
+                              ? {
+                                  padding: '0',
+                                  width: '100%',
+                                  aspectRatio: 1,
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                }
+                              : {}
                           }
-                          notificationMode={getRoomNotificationMode(
-                            notificationPreferences,
-                            room.roomId
-                          )}
-                          joinCallOnSingleClick={joinCallOnSingleClick}
-                        />
-                      </div>
-                    </VirtualTile>
-                  );
-                })}
-              </div>
-            </NavCategory>
-            <div style={{ height: toRem(40) }} />
-          </Box>
-        </PageNavContent>
-      )}
+                        >
+                          <RoomNavItem
+                            room={room}
+                            selected={selected}
+                            showAvatar
+                            direct
+                            customDMCards={customDMCards}
+                            hideText={hideText}
+                            linkPath={
+                              room.getType() === CustomRoomType.Forum
+                                ? getDirectForumPath(getCanonicalAliasOrRoomId(mx, roomId))
+                                : getDirectRoomPath(getCanonicalAliasOrRoomId(mx, roomId))
+                            }
+                            notificationMode={getRoomNotificationMode(
+                              notificationPreferences,
+                              room.roomId
+                            )}
+                            joinCallOnSingleClick={joinCallOnSingleClick}
+                          />
+                        </div>
+                      </VirtualTile>
+                    );
+                  })}
+                </div>
+              </NavCategory>
+              <div style={{ height: toRem(40) }} />
+            </Box>
+          </PageNavContent>
+        )}
+      </div>
     </PageNavShell>
   );
 }

@@ -7,8 +7,6 @@ import { factoryRoomIdByActivity, factoryRoomIdByAtoZ } from '$utils/sort';
 import { NavCategory, NavCategoryHeader, NavEmptyCenter, NavEmptyLayout } from '$components/nav';
 import {
   encodeSearchParamValueArray,
-  getDirectForumPath,
-  getDirectRoomPath,
   getExploreFeaturedPath,
   getExplorePath,
   getExploreServerPath,
@@ -158,9 +156,17 @@ export type HomeActionsProps = {
 };
 
 /**
- * The four home actions as one horizontal row of glow buttons above the room list (1.2.0-34),
- * replacing the old vertical NavItem list. Presentational: Home wires the handlers and the
- * JoinAddressPrompt. Labels collapse to icons with the collapsed sidebar (`hideText`).
+ * 1.2.0-36: DMs are folded into Home, so every Home list row — room or DM — links to the
+ * Home room route (`/home/<room>/…`). Nothing in this list uses the old `/direct/…` routes.
+ */
+export const getHomeEntryLinkPath = (isForum: boolean, roomIdOrAlias: string): string =>
+  isForum ? getHomeForumPath(roomIdOrAlias) : getHomeRoomPath(roomIdOrAlias);
+
+/**
+ * The four home actions as one horizontal row of buttons above the room list (1.2.0-34,
+ * restyled 1.2.0-36 to the proof's hairline + field-fill look), replacing the old vertical
+ * NavItem list. Presentational: Home wires the handlers and the JoinAddressPrompt. Labels
+ * collapse to icons with the collapsed sidebar (`hideText`).
  */
 export function HomeActions({
   hideText,
@@ -417,13 +423,9 @@ export function Home() {
                     const selected = selectedRoomId === roomId;
                     const canonicalName = getCanonicalAliasOrRoomId(mx, roomId);
                     const isForum = room.getType() === CustomRoomType.Forum;
-                    const linkPath = isDirect
-                      ? isForum
-                        ? getDirectForumPath(canonicalName)
-                        : getDirectRoomPath(canonicalName)
-                      : isForum
-                        ? getHomeForumPath(canonicalName)
-                        : getHomeRoomPath(canonicalName);
+                    // 1.2.0-36: DMs are folded into Home — a DM opens on Home's own room
+                    // route (`/home/…`), the same list, grid and screen as every other row.
+                    const linkPath = getHomeEntryLinkPath(isForum, canonicalName);
 
                     return (
                       <VirtualTile
