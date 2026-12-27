@@ -51,23 +51,37 @@ vi.mock('./sidebar/NavigateTab', () => ({
     <span data-testid="navigate" data-rail={rail ? 'true' : 'false'} />
   ),
 }));
-vi.mock('./sidebar/SettingsTab', () => ({ SettingsTab: () => <span data-testid="settings" /> }));
+vi.mock('./sidebar/SettingsTab', () => ({
+  SettingsTab: ({ rail }: { rail?: boolean }) => (
+    <span data-testid="settings" data-rail={rail ? 'true' : 'false'} />
+  ),
+}));
 vi.mock('./sidebar/UserMenuTab', () => ({
   UserMenuTab: ({ rail }: { rail?: boolean }) => (
     <span data-testid="account" data-rail={rail ? 'true' : 'false'} />
   ),
 }));
 
-describe('SidebarNav mobile rail (task 29)', () => {
-  it('folds Messages / Inbox / Navigate / Account into the rail on mobile, no separate Settings tab', () => {
+describe('SidebarNav mobile rail (task 29, task 40)', () => {
+  it('mirrors the desktop rail: Search / Inbox / Settings above the account tile, no extra Messages tile', () => {
     state.screenSize = 'Mobile';
     render(<SidebarNav />);
 
-    expect(screen.getByTestId('messages')).toHaveAttribute('data-rail', 'true');
-    expect(screen.getByTestId('inbox')).toHaveAttribute('data-rail', 'true');
-    expect(screen.getByTestId('navigate')).toHaveAttribute('data-rail', 'true');
-    expect(screen.getByTestId('account')).toHaveAttribute('data-rail', 'true');
-    expect(screen.queryByTestId('settings')).not.toBeInTheDocument();
+    const navigate = screen.getByTestId('navigate');
+    const inbox = screen.getByTestId('inbox');
+    const settings = screen.getByTestId('settings');
+    const account = screen.getByTestId('account');
+
+    expect(navigate).toHaveAttribute('data-rail', 'true');
+    expect(inbox).toHaveAttribute('data-rail', 'true');
+    expect(settings).toHaveAttribute('data-rail', 'true');
+    expect(account).toHaveAttribute('data-rail', 'true');
+    expect(screen.queryByTestId('messages')).not.toBeInTheDocument();
+
+    // Settings sits above the account tile, as on desktop (task 40).
+    expect(settings.compareDocumentPosition(account)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(navigate.compareDocumentPosition(inbox)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(inbox.compareDocumentPosition(settings)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it('leaves the desktop rail unchanged: no mobile tabs, plain account tile', () => {
