@@ -600,3 +600,42 @@ describe('Scarlet Register direct actions (1.2.0-45)', () => {
     );
   });
 });
+
+describe('Scarlet Register round 8 hover regressions (1.2.0-46)', () => {
+  it('drops the folds Background plate on the PageNav kebab so rest and hover match', () => {
+    const rule = cssNoComments.match(
+      /body\.scarlet-register-dark \[class\*='style_PageNavHeader__'\] button,\s*body\.scarlet-register-light \[class\*='style_PageNavHeader__'\] button,\s*body\.scarlet-register-dark \[class\*='style_PageNavHeader__'\] button:hover,\s*body\.scarlet-register-light \[class\*='style_PageNavHeader__'\] button:hover\s*\{([^}]*)\}/
+    );
+    expect(rule?.[1]).toMatch(/background-color:\s*transparent/);
+    // one declaration only: no plate, no hover tint — rest and hover are the same state
+    expect(rule?.[1]).not.toMatch(/rgba\(/);
+  });
+
+  it('paints the 07-proof hover halo on the unclipped hold (the bubble clip-path eats it)', () => {
+    const dark = cssNoComments.match(
+      /body\.scarlet-register-dark \[data-part='message'\]:hover \[data-part='hold'\]:has\(> \[data-part='bubble'\]\),\s*body\.scarlet-register-dark \[data-part='message'\]\[data-hover='true'\] \[data-part='hold'\]:has\(> \[data-part='bubble'\]\)\s*\{([^}]*)\}/
+    );
+    expect(dark?.[1]).toMatch(/box-shadow:\s*0 0 14px -4px rgba\(255, 58, 88, 0\.5\)/);
+    const light = cssNoComments.match(
+      /body\.scarlet-register-light \[data-part='message'\]:hover \[data-part='hold'\]:has\(> \[data-part='bubble'\]\),\s*body\.scarlet-register-light \[data-part='message'\]\[data-hover='true'\] \[data-part='hold'\]:has\(> \[data-part='bubble'\]\)\s*\{([^}]*)\}/
+    );
+    expect(light?.[1]).toMatch(/box-shadow:\s*0 0 14px -4px rgba\(200, 16, 46, 0\.35\)/);
+    // the hold fades the halo in
+    expect(cssNoComments).toMatch(
+      /\[data-part='hold'\]:has\(> \[data-part='bubble'\]\)\s*\{[^}]*transition:\s*box-shadow 0\.14s var\(--sr-ease\)/
+    );
+  });
+
+  it('positions the desktop hover MXID out of flow above the bubble (received left, own right)', () => {
+    const base = cssNoComments.match(
+      /body\.scarlet-register-dark \[data-part='message'\] \[data-part='hover-mxid'\],\s*body\.scarlet-register-light \[data-part='message'\] \[data-part='hover-mxid'\]\s*\{([^}]*)\}/
+    );
+    expect(base?.[1]).toMatch(/position:\s*absolute/);
+    expect(base?.[1]).toMatch(/bottom:\s*100%/);
+    expect(base?.[1]).toMatch(/white-space:\s*nowrap/);
+    expect(base?.[1]).toMatch(/font-family:\s*var\(--sr-f-mono\)/);
+    expect(cssNoComments).toMatch(
+      /body\.scarlet-register-dark \[data-part='message'\]\[data-own='true'\] \[data-part='hover-mxid'\],\s*body\.scarlet-register-light \[data-part='message'\]\[data-own='true'\] \[data-part='hover-mxid'\]\s*\{[^}]*right:\s*0/
+    );
+  });
+});

@@ -1039,6 +1039,8 @@ body.scarlet-register-light [data-part='message'] [data-part='hold']:has(> [data
   flex-grow: 0;
   width: fit-content;
   max-width: 520px;
+  /* Task 46 §2: the hover halo (below) fades in on this unclipped box. */
+  transition: box-shadow 0.14s var(--sr-ease);
 }
 body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='hold']:has(> [data-part='bubble']),
 body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='hold']:has(> [data-part='bubble']) {
@@ -1889,4 +1891,66 @@ body.scarlet-register-light [data-part='home-actions'] [data-part='home-action']
   border-color: var(--sr-hi);
   background-color: var(--sr-raise);
   color: var(--sr-bone);
+}
+
+/* --------------------------------------------------------------------------
+   §15 Round 8 hover regressions (task 46).
+
+   §15.1 PageNav topbar kebab. The Home / Space / Direct header menu is a folds
+   IconButton variant="Background": its default Soft fill paints
+   --mrx-bg-container behind the glyph at rest (rgb(7,13,26) — a darker box on
+   the transparent 34px strip, whose glass reads rgb(13,23,42)) and
+   --mrx-bg-container-hover on hover (rgb(11,21,40) — blends into the strip,
+   the "correct state" the owner saw on hover). Both states are now the same
+   transparent plate: rest matches hover, no darker box behind the kebab.
+   Covers Direct's kebab too (same PageNavHeaderWithMenu component). The rule
+   is unlayered, so it also outranks folds' layered :hover fill.
+   -------------------------------------------------------------------------- */
+body.scarlet-register-dark [class*='style_PageNavHeader__'] button,
+body.scarlet-register-light [class*='style_PageNavHeader__'] button,
+body.scarlet-register-dark [class*='style_PageNavHeader__'] button:hover,
+body.scarlet-register-light [class*='style_PageNavHeader__'] button:hover {
+  background-color: transparent;
+}
+
+/* §15.2 The 07-proof hover halo on the bubble. The bubble's clip-path eats a
+   box-shadow on the bubble itself (task 25 moved the glow to the unclipped
+   hold), and what survived was only the hold::before filament going
+   6px .55 → 6px .55 + 18px .28: a ≤9/255 pixel delta at the edge, which reads
+   as no glow at all. The proof's hover rule (`0 0 14px -4px rgba(255,58,88,.5)`)
+   is painted on the hold — same fit-content box as the bubble, unclipped — on
+   hover and while the tools/menu keep the row in its hover state. */
+body.scarlet-register-dark [data-part='message']:hover [data-part='hold']:has(> [data-part='bubble']),
+body.scarlet-register-dark [data-part='message'][data-hover='true'] [data-part='hold']:has(> [data-part='bubble']) {
+  box-shadow: 0 0 14px -4px rgba(255, 58, 88, 0.5);
+}
+body.scarlet-register-light [data-part='message']:hover [data-part='hold']:has(> [data-part='bubble']),
+body.scarlet-register-light [data-part='message'][data-hover='true'] [data-part='hold']:has(> [data-part='bubble']) {
+  box-shadow: 0 0 14px -4px rgba(200, 16, 46, 0.35);
+}
+
+/* §15.3 The full MXID on message hover, desktop only. Task 31 removed the
+   in-flow hover text from the header because it widened the bubble; Message.tsx
+   renders it again (Modern layout, isDesktopHover only — mobile never sets the
+   hover state) as [data-part='hover-mxid'], a sibling of the bubble inside the
+   hold. It sits outside the bubble's clip-path, absolutely positionable, so
+   the bubble rect never changes: it floats just above the bubble's top corner
+   (received left, own right), mono dim. */
+body.scarlet-register-dark [data-part='message'] [data-part='hover-mxid'],
+body.scarlet-register-light [data-part='message'] [data-part='hover-mxid'] {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  font-family: var(--sr-f-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.04em;
+  color: var(--sr-dim);
+  pointer-events: none;
+}
+body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='hover-mxid'],
+body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='hover-mxid'] {
+  left: auto;
+  right: 0;
 }
