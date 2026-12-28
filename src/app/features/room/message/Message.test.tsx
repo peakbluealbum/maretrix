@@ -180,8 +180,12 @@ describe('Message forwarded ref', () => {
     // over the text, and absolute so the bubble rect never changes on hover.
     expect(tools.parentElement).toBe(hold);
     expect(bubble.querySelector('[data-part="message-tools"]')).toBeNull();
-    // Hover no longer reveals the sender MXID in the header (it widened the bubble on hover).
-    expect(row.textContent).not.toContain('@alice:example.com');
+    // Task 46 §3: the full MXID is back on desktop hover as a sibling of the bubble in the hold
+    // (outside the bubble's clip-path), out of flow so the bubble rect never changes.
+    const mxid = row.querySelector('[data-part="hover-mxid"]');
+    expect(mxid?.textContent).toBe('@alice:example.com');
+    expect(mxid?.parentElement).toBe(hold);
+    expect(bubble.contains(mxid)).toBe(false);
   });
 
   it('keeps the hover toolbar at the row level for the non-default layouts', async () => {
@@ -217,5 +221,6 @@ describe('Message forwarded ref', () => {
     });
 
     expect(tools.parentElement).toBe(row);
+    expect(row.querySelector('[data-part="hover-mxid"]')).toBeNull();
   });
 });
