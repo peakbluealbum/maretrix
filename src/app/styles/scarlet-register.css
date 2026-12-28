@@ -1068,10 +1068,12 @@ body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='ho
 body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='hold']:has(> [data-part='bubble'])::before {
   left: auto;
   right: 0;
-  /* Task 37 §1: own bubbles chamfer the bottom-right corner; the unclipped glow filament ends where
-     the cut begins (var(--sr-cut) from the bottom) instead of running into the cut triangle. The
-     clipped bubble::before already stops there. Received keeps the 10px inset on the left edge. */
-  bottom: var(--sr-cut);
+  /* Task 44 §1: the unclipped glow filament must clear the chamfer, not meet it. `bottom:
+     var(--sr-cut)` (task 37/41) ended the bar exactly on the chamfer's top vertex, so its butt end
+     and glow halo still read as running into the cut. It now stops 4px above the chamfer start
+     (`--sr-cut` + 4px = 16px from the bubble's bottom edge); the clipped bubble::before ends 1px
+     higher behind it. Received keeps the 10px inset on the left edge. */
+  bottom: calc(var(--sr-cut) + 4px);
   opacity: 1;
 }
 body.scarlet-register-dark [data-part='message']:hover [data-part='hold']:has(> [data-part='bubble'])::before,
@@ -1287,10 +1289,10 @@ body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='bu
 body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='bubble']::before {
   left: auto;
   right: 0;
-  /* Task 41 §1: the rail ends where the chamfer starts (12px up the right edge, same as the hold's
-     glow filament). With the default bottom:10px the clip-path sliced the bar's last 2px along the
-     diagonal, reading as a sliver running into the cut corner. */
-  bottom: var(--sr-cut);
+  /* Task 44 §1: same clearance as the hold's glow filament — 4px above the chamfer start
+     (`bottom: calc(var(--sr-cut) + 4px)` from the padding box = 17px from the outer bottom edge,
+     1px behind the hold filament). The bar no longer reaches the cut corner at all. */
+  bottom: calc(var(--sr-cut) + 4px);
   background: var(--sr-hi);
   opacity: 1;
   box-shadow: var(--sr-glow-hi-sm);
