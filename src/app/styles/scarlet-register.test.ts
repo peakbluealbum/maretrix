@@ -695,3 +695,47 @@ describe('Scarlet Register round 8 hover regressions (1.2.0-46)', () => {
     );
   });
 });
+
+describe('Scarlet Register round 8 light whites (1.2.0-48)', () => {
+  it('defines the light-only reaction chip blues and leaves dark without them', () => {
+    const light = srTokens('light');
+    expect(light['--sr-chip-blue']).toBe('#cad8f4');
+    expect(light['--sr-chip-blue-hover']).toBe('#b7c9f0');
+    expect(srTokens('dark')['--sr-chip-blue']).toBeUndefined();
+    // light blue: blue is the dominant channel and the tint stays light (luminance > 0.5)
+    for (const key of ['--sr-chip-blue', '--sr-chip-blue-hover']) {
+      const [r, g, b] = hexToRgb(light[key]!);
+      expect(b).toBeGreaterThan(r);
+      expect(b).toBeGreaterThan(g);
+      expect(luminance(light[key]!)).toBeGreaterThan(0.5);
+    }
+  });
+
+  it('re-points the audio attachment card inside the light bubble at the bubble colour', () => {
+    const base = cssNoComments.match(
+      /body\.scarlet-register-light \[data-part='bubble'\] \[class\*='Attachment_Attachment__'\]:has\(audio\)\s*\{([^}]*)\}/
+    );
+    expect(base?.[1]).toMatch(/background-color:\s*var\(--sr-bubble\)/);
+    const own = cssNoComments.match(
+      /body\.scarlet-register-light \[data-part='message'\]\[data-own='true'\] \[data-part='bubble'\] \[class\*='Attachment_Attachment__'\]:has\(audio\)\s*\{([^}]*)\}/
+    );
+    expect(own?.[1]).toMatch(/background:\s*var\(--sr-bubble-own\)/);
+    // hover tracks the bubble hover token (received only: own keeps its gradient)
+    expect(cssNoComments).toMatch(
+      /body\.scarlet-register-light \[data-part='message'\]:not\(\[data-own='true'\]\):hover \[data-part='bubble'\] \[class\*='Attachment_Attachment__'\]:has\(audio\),\s*body\.scarlet-register-light \[data-part='message'\]:not\(\[data-own='true'\]\)\[data-hover='true'\] \[data-part='bubble'\] \[class\*='Attachment_Attachment__'\]:has\(audio\)\s*\{[^}]*background-color:\s*var\(--sr-bubble-hover\)/
+    );
+    // dark untouched: no dark selector for the audio card
+    expect(cssNoComments).not.toMatch(/scarlet-register-dark[^{]*Attachment_Attachment__/);
+  });
+
+  it('paints the light MessageQuickReaction chips light blue with a deeper hover', () => {
+    const base = cssNoComments.match(
+      /body\.scarlet-register-light \[class\*='MessageQuickReaction__'\]\s*\{([^}]*)\}/
+    );
+    expect(base?.[1]).toMatch(/background-color:\s*var\(--sr-chip-blue\)/);
+    const hover = cssNoComments.match(
+      /body\.scarlet-register-light \[class\*='MessageQuickReaction__'\]:hover,\s*body\.scarlet-register-light \[class\*='MessageQuickReaction__'\]:focus-visible\s*\{([^}]*)\}/
+    );
+    expect(hover?.[1]).toMatch(/background-color:\s*var\(--sr-chip-blue-hover\)/);
+  });
+});

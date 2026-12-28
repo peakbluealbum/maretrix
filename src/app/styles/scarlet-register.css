@@ -199,6 +199,13 @@ body.scarlet-register-light {
   --sr-bubble: #f4f7fc;
   --sr-bubble-hover: #f9fbfe;
   --sr-bubble-own: linear-gradient(135deg, #bec9e0, #d9e2f1 62%);
+
+  /* Task 48 — the suggested (recent) emoji reaction chips in the message options sheet. folds'
+     SurfaceVariant container is #fbfdff here (near white on the #f1f6fd sheet), so the chips take
+     a light blue derived from --sr-blue-deep at 20% over the sheet: #2f5fd0 · .20 on #f1f6fd =
+     #cad8f4; hover is the same at 30% (#b7c9f0). */
+  --sr-chip-blue: #cad8f4;
+  --sr-chip-blue-hover: #b7c9f0;
 }
 
 /* --------------------------------------------------------------------------
@@ -1972,4 +1979,45 @@ body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='ho
 body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='hover-mxid'] {
   left: auto;
   right: 0;
+}
+
+/* --------------------------------------------------------------------------
+   §16 Round 8 light-theme whites (task 48). Scarletpunk (light, body
+   .scarlet-register-light) paints two surfaces with folds' SurfaceVariant
+   container (--mrx-surface-var-container #fbfdff) where the near-white block
+   reads as a hole in the pale field / sheet:
+
+   §16.1 Audio-message card. MAudio's Attachment card sits inside the message
+   bubble and was #fbfdff on the #f4f7fc bubble (and on the own bubble's
+   #bec9e0→#d9e2f1 wash) — the "pure white" audio message. It now takes the
+   surrounding bubble colour: --sr-bubble at rest, --sr-bubble-hover while the
+   row is hovered, and --sr-bubble-own on own messages. Only cards that hold an
+   <audio> element are matched — image / video / file attachments keep their
+   folds fill. Dark (SurfaceVariant #040912, below the #101522 bubble) reads as
+   recessed, not white: untouched.
+
+   §16.2 Suggested emoji reactions. The MessageQuickReactions row in the
+   message options sheet (Options.tsx; 8 chips in the mobile sheet, 4 in the
+   desktop menu) is a folds IconButton variant="SurfaceVariant" — #fbfdff on
+   the #f1f6fd sheet, a near-white chip. It now takes the light blue token
+   (--sr-chip-blue / --sr-chip-blue-hover). Unlayered, so it outranks folds'
+   layered SurfaceVariant :hover fill; the hover/focus rule restores a deeper
+   blue as the hover state.
+   -------------------------------------------------------------------------- */
+body.scarlet-register-light [data-part='bubble'] [class*='Attachment_Attachment__']:has(audio) {
+  background-color: var(--sr-bubble);
+}
+body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='bubble'] [class*='Attachment_Attachment__']:has(audio) {
+  background: var(--sr-bubble-own);
+}
+body.scarlet-register-light [data-part='message']:not([data-own='true']):hover [data-part='bubble'] [class*='Attachment_Attachment__']:has(audio),
+body.scarlet-register-light [data-part='message']:not([data-own='true'])[data-hover='true'] [data-part='bubble'] [class*='Attachment_Attachment__']:has(audio) {
+  background-color: var(--sr-bubble-hover);
+}
+body.scarlet-register-light [class*='MessageQuickReaction__'] {
+  background-color: var(--sr-chip-blue);
+}
+body.scarlet-register-light [class*='MessageQuickReaction__']:hover,
+body.scarlet-register-light [class*='MessageQuickReaction__']:focus-visible {
+  background-color: var(--sr-chip-blue-hover);
 }
