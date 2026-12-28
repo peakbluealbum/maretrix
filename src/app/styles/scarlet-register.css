@@ -1081,13 +1081,11 @@ body.scarlet-register-light [data-part='message'][data-hover='true'] [data-part=
   opacity: 1;
   box-shadow: var(--sr-glow-hi-sm), var(--sr-glow-hi-md);
 }
-/* Message tools (OptionQuickMenu) are a child of the message row, not of the bubble's hold
-   (task 31). The row is the positioning context (MessageBase is position:relative), so the bar
-   pins to the bubble's top-right corner as an overlay outside the text — proof `.ng-msg .ng-tools
-   { position:absolute; top:4px; right:0; }`: short received messages leave it at the row's far
-   right, wide ones at the bubble corner, and the bubble never changes size on hover. Own messages
-   mirror the 36px avatar + 12px gap + 8px row padding to the right, so `right:44px` lands the bar
-   at the own bubble's top-right corner (proof `.ng-msg.is-own .ng-tools { right:4px }`). */
+/* Message tools (OptionQuickMenu) — fallback for the non-default layouts (Compact / Bubble), where
+   the bar is a child of the message row (task 31). The row is the positioning context (MessageBase
+   is position:relative), so the bar pins to the row's top-right; own messages mirror the 36px
+   avatar + 12px gap + 8px row padding to the right. The default Modern layout overrides this
+   below (task 41). */
 body.scarlet-register-dark [data-part='message'] [data-part='message-tools'],
 body.scarlet-register-light [data-part='message'] [data-part='message-tools'] {
   position: absolute;
@@ -1107,6 +1105,25 @@ body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='m
     [data-part='message-tools'] {
     right: 4px;
   }
+}
+/* Task 41 §2 — default (Modern) layout: the bar is mounted inside the bubble's hold. The hold is
+   the bubble's own box (fit-content, task 25 §3), so the bar anchors to the BUBBLE, not the row:
+   it floats beside the bubble's top corner, completely outside the bubble — received to the right
+   of the top-right corner, own mirrored to the left of the top-left corner. It overlaps no text
+   and no short message, and being absolute the bubble rect never changes on hover. Keep the
+   ≥1px offset from the chamfer: the received top-right cut starts 12px in from the right edge. */
+body.scarlet-register-dark [data-part='message'] [data-part='hold']:has(> [data-part='bubble']) [data-part='message-tools'],
+body.scarlet-register-light [data-part='message'] [data-part='hold']:has(> [data-part='bubble']) [data-part='message-tools'] {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 4px);
+  right: auto;
+  bottom: auto;
+}
+body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='hold']:has(> [data-part='bubble']) [data-part='message-tools'],
+body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='hold']:has(> [data-part='bubble']) [data-part='message-tools'] {
+  left: auto;
+  right: calc(100% + 4px);
 }
 
 /* Own messages mirror the row: avatar on the right (proof .ng-msg.is-own). */
@@ -1270,6 +1287,10 @@ body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='bu
 body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='bubble']::before {
   left: auto;
   right: 0;
+  /* Task 41 §1: the rail ends where the chamfer starts (12px up the right edge, same as the hold's
+     glow filament). With the default bottom:10px the clip-path sliced the bar's last 2px along the
+     diagonal, reading as a sliver running into the cut corner. */
+  bottom: var(--sr-cut);
   background: var(--sr-hi);
   opacity: 1;
   box-shadow: var(--sr-glow-hi-sm);

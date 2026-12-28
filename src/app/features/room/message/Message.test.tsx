@@ -138,7 +138,7 @@ describe('Message forwarded ref', () => {
     expect(container.querySelector('[data-part="message"]')).not.toHaveAttribute('data-collapsed');
   });
 
-  it('renders the hover toolbar as a child of the message row, outside the bubble', async () => {
+  it('renders the hover toolbar inside the bubble hold for the default layout', async () => {
     const baseProps = {
       room: createRoom(),
       mEvent: createMessageEvent(),
@@ -161,7 +161,10 @@ describe('Message forwarded ref', () => {
       </Message>
     );
     const row = container.querySelector('[data-part="message"]') as HTMLElement;
-    expect(row.querySelector('[data-part="hold"]')).not.toBeNull();
+    const hold = row.querySelector('[data-part="hold"]') as HTMLElement;
+    const bubble = row.querySelector('[data-part="bubble"]') as HTMLElement;
+    expect(hold).not.toBeNull();
+    expect(bubble).not.toBeNull();
     expect(row.querySelector('[data-part="message-tools"]')).toBeNull();
 
     fireEvent.pointerEnter(row);
@@ -172,11 +175,47 @@ describe('Message forwarded ref', () => {
       return el as HTMLElement;
     });
 
-    // The bar is pinned by the row (scarlet-register.css: [data-part='message'] [data-part='message-tools']),
-    // never inside the bubble's hold — so it overlays the corner instead of covering the text.
-    expect(tools.parentElement).toBe(row);
-    expect(row.querySelector('[data-part="hold"] [data-part="message-tools"]')).toBeNull();
+    // Task 41: the bar is mounted in the bubble's hold (the hold is the bubble's own box), so
+    // scarlet-register.css floats it beside the bubble's top corner — outside the bubble, never
+    // over the text, and absolute so the bubble rect never changes on hover.
+    expect(tools.parentElement).toBe(hold);
+    expect(bubble.querySelector('[data-part="message-tools"]')).toBeNull();
     // Hover no longer reveals the sender MXID in the header (it widened the bubble on hover).
     expect(row.textContent).not.toContain('@alice:example.com');
+  });
+
+  it('keeps the hover toolbar at the row level for the non-default layouts', async () => {
+    const { container } = render(
+      <Message
+        room={createRoom()}
+        mEvent={createMessageEvent()}
+        highlight={false}
+        messageSpacing="400"
+        onUserClick={() => {}}
+        onUsernameClick={() => {}}
+        onReplyClick={() => {}}
+        onReactionToggle={() => {}}
+        hour24Clock
+        dateFormatString="dd MMM yyyy"
+        senderId="@alice:example.com"
+        senderDisplayName="Alice"
+        messageLayout={MessageLayout.Bubble}
+        collapse={false}
+      >
+        hello world
+      </Message>
+    );
+    const row = container.querySelector('[data-part="message"]') as HTMLElement;
+    expect(row.querySelector('[data-part="hold"]')).toBeNull();
+
+    fireEvent.pointerEnter(row);
+
+    const tools = await waitFor(() => {
+      const el = row.querySelector('[data-part="message-tools"]');
+      expect(el).not.toBeNull();
+      return el as HTMLElement;
+    });
+
+    expect(tools.parentElement).toBe(row);
   });
 });
