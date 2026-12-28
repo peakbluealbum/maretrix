@@ -134,7 +134,7 @@ describe('Scarlet Register pass 4a (task 25)', () => {
     );
   });
 
-  it('anchors the message tools to the message row, outside the bubble', () => {
+  it('anchors the message tools to the message row for the non-default layouts', () => {
     const hold = cssNoComments.match(
       /\[data-part='hold'\]:has\(> \[data-part='bubble'\]\)\s*\{([^}]*)\}/
     );
@@ -150,6 +150,38 @@ describe('Scarlet Register pass 4a (task 25)', () => {
       /\[data-part='message'\]\[data-own='true'\] \[data-part='message-tools'\],\s*body\.scarlet-register-light[^{]*\{([^}]*)\}/
     );
     expect(own?.[1]).toMatch(/right:\s*44px/);
+  });
+
+  it('stops the own rail at the chamfer on both filaments (task 41 §1)', () => {
+    const ownHold = cssNoComments.match(
+      /\[data-own='true'\] \[data-part='hold'\]:has\(> \[data-part='bubble'\]\)::before[^{]*\{([^}]*)\}/
+    );
+    expect(ownHold?.[1]).toMatch(/bottom:\s*var\(--sr-cut\)/);
+    const ownBubble = cssNoComments.match(
+      /\[data-own='true'\] \[data-part='bubble'\]::before[^{]*\{([^}]*)\}/
+    );
+    expect(ownBubble?.[1]).toMatch(/bottom:\s*var\(--sr-cut\)/);
+    // received keeps the 10px inset on its left edge (its chamfer is top-right, clear of the rail)
+    const baseBubble = cssNoComments.match(
+      /body\.scarlet-register-dark \[data-part='bubble'\]::before[^{]*\{([^}]*)\}/
+    );
+    expect(baseBubble?.[1]).toMatch(/top:\s*10px/);
+    expect(baseBubble?.[1]).toMatch(/bottom:\s*10px/);
+  });
+
+  it('floats the message tools beside the bubble top corner, outside the text (task 41 §2)', () => {
+    const received = cssNoComments.match(
+      /\[data-part='message'\] \[data-part='hold'\]:has\(> \[data-part='bubble'\]\) \[data-part='message-tools'\],\s*body\.scarlet-register-light[^{]*\{([^}]*)\}/
+    );
+    expect(received?.[1]).toMatch(/position:\s*absolute/);
+    expect(received?.[1]).toMatch(/top:\s*0/);
+    expect(received?.[1]).toMatch(/left:\s*calc\(100% \+ 4px\)/);
+    expect(received?.[1]).toMatch(/right:\s*auto/);
+    const own = cssNoComments.match(
+      /\[data-part='message'\]\[data-own='true'\] \[data-part='hold'\]:has\(> \[data-part='bubble'\]\) \[data-part='message-tools'\],\s*body\.scarlet-register-light[^{]*\{([^}]*)\}/
+    );
+    expect(own?.[1]).toMatch(/left:\s*auto/);
+    expect(own?.[1]).toMatch(/right:\s*calc\(100% \+ 4px\)/);
   });
 
   it('gives the composer a resting scarlet edge + glow and no contenteditable ring', () => {

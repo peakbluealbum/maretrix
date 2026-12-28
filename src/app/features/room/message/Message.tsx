@@ -138,6 +138,7 @@ type WrappedMessageProps = {
   headerJSX: JSX.Element;
   avatarJSX: JSX.Element;
   msgContentJSX: JSX.Element;
+  tools?: ReactNode;
   messageLayout?: MessageLayout;
   handleSwipeReply?: () => void;
   handleSwipeEdit?: () => void;
@@ -148,6 +149,7 @@ function WrappedMessage({
   headerJSX,
   avatarJSX,
   msgContentJSX,
+  tools,
   messageLayout,
   handleSwipeReply,
   handleSwipeEdit,
@@ -184,7 +186,7 @@ function WrappedMessage({
       onEdit={handleSwipeEdit}
       onActionModeChange={handleSwipeActionChange}
     >
-      <ModernLayout before={avatarJSX}>
+      <ModernLayout before={avatarJSX} tools={tools}>
         <Box data-part="bubble" className={css.MessageBubble} direction="Column">
           {headerJSX}
           {msgContentJSX}
@@ -878,6 +880,7 @@ function MessageInternal(
         />
       </div>
     ) : null;
+  const toolsInHold = messageLayout === MessageLayout.Modern;
 
   return (
     <MessageBase
@@ -904,10 +907,11 @@ function MessageInternal(
       {...focusWithinProps}
       ref={messageRef}
     >
-      {/* The hover toolbar is a child of the message row, never of the bubble's hold: the row is
-          the positioning context, so the bar pins to the bubble's top-right corner as an overlay
-          (scarlet-register.css) without covering short message text or changing the bubble's size. */}
-      {optionsJSX}
+      {/* The default (Modern) layout renders the hover toolbar inside the bubble's hold (task 41),
+          where the hold is the bubble's own box: scarlet-register.css floats the bar outside the
+          bubble's top corner (received right, own left) so it never covers text or short messages.
+          The other layouts keep the row-level bar. */}
+      {!toolsInHold && optionsJSX}
 
       <div
         style={{
@@ -932,6 +936,7 @@ function MessageInternal(
           headerJSX={headerJSX(collapse)}
           avatarJSX={avatarJSX(collapse)}
           msgContentJSX={msgContentJSX}
+          tools={toolsInHold ? optionsJSX : undefined}
           messageLayout={messageLayout}
           handleSwipeReply={handleSwipeReply}
           handleSwipeEdit={handleSwipeEdit}
