@@ -530,3 +530,38 @@ describe('Scarlet Register grid cohesion (1.2.0-39)', () => {
     );
   });
 });
+
+describe('Scarlet Register space actions (1.2.0-42)', () => {
+  it('skins the space top row with the same hairline + field glow buttons as Home', () => {
+    const base = cssNoComments.match(
+      /body\.scarlet-register-dark \[data-part='home-actions'\] \[data-part='home-action'\],\s*body\.scarlet-register-light \[data-part='home-actions'\] \[data-part='home-action'\],\s*body\.scarlet-register-dark \[data-part='space-actions'\] \[data-part='space-action'\],\s*body\.scarlet-register-light \[data-part='space-actions'\] \[data-part='space-action'\]\s*\{([^}]*)\}/
+    );
+    expect(base?.[1]).toMatch(/border:\s*1px solid var\(--sr-line-strong\)/);
+    expect(base?.[1]).toMatch(/border-radius:\s*var\(--sr-r-chip\)/);
+    expect(base?.[1]).toMatch(/background-color:\s*var\(--sr-field\)/);
+    expect(base?.[1]).toMatch(/background-image:\s*none/);
+    expect(base?.[1]).not.toMatch(/--mrx-primary-main/);
+    // hover + selected come through the same shared rules
+    expect(cssNoComments).toMatch(
+      /\[data-part='space-actions'\] \[data-part='space-action'\]:hover,\s*body\.scarlet-register-light[^{]*\{[^}]*border-color:\s*var\(--sr-hi\)/
+    );
+    const selected = cssNoComments.match(
+      /body\.scarlet-register-dark \[data-part='space-actions'\] \[data-part='space-action'\]\[aria-current='page'\],[^{]*\{([^}]*)\}/
+    );
+    expect(selected?.[1]).toMatch(/border-color:\s*var\(--sr-hi\)/);
+    expect(selected?.[1]).toMatch(/background-color:\s*var\(--sr-raise\)/);
+    expect(selected?.[1]).toMatch(/color:\s*var\(--sr-bone\)/);
+  });
+
+  it('gives the space action glyphs the scarlet accent in dark and the reduced halo in light', () => {
+    expect(cssNoComments).toMatch(
+      /\[data-part='space-actions'\] \[data-part='space-action'\] svg[^{]*\{[^}]*color:\s*var\(--sr-hi\)/
+    );
+    expect(cssNoComments).toMatch(
+      /body\.scarlet-register-light \[data-part='space-actions'\] \[data-part='space-action'\] svg,\s*body\.scarlet-register-light \[data-part='home-actions'\] \[data-part='home-action'\] svg\s*\{[^}]*rgba\(200, 16, 46, 0\.32\)/
+    );
+    expect(cssNoComments).toMatch(
+      /body\.scarlet-register-light \[data-part='space-actions'\] \[data-part='space-action'\]:hover,\s*body\.scarlet-register-light \[data-part='home-actions'\] \[data-part='home-action'\]:hover\s*\{[^}]*rgba\(200, 16, 46, 0\.4\)/
+    );
+  });
+});

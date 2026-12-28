@@ -20,7 +20,7 @@ import type { MatrixClient, Room, RoomJoinRulesEventContent } from '$types/matri
 import { JoinRule, EventType, KnownMembership } from '$types/matrix-sdk';
 import { useMatrixClient } from '$hooks/useMatrixClient';
 import { mDirectAtom } from '$state/mDirectList';
-import { NavCategory, NavCategoryHeader, NavItem, NavItemContent, NavLink } from '$components/nav';
+import { NavCategory, NavCategoryHeader } from '$components/nav';
 import {
   getSpaceLobbyPath,
   getSpaceRoomPath,
@@ -52,11 +52,9 @@ import {
   chipIcon,
   composerIcon,
   DotsThreeOutlineVerticalIcon,
-  Flag,
   GearSix,
   Link,
   Lock,
-  MagnifyingGlass,
   menuIcon,
   ShareNetwork,
   SignOut,
@@ -103,6 +101,7 @@ import { ModalWide } from '$styles/Modal.css';
 import { ImageViewer } from '$components/image-viewer';
 import { reportMediaLoadFailure } from '$utils/mediaLoadDiagnostics';
 import * as css from './styles.css';
+import { SpaceActions } from './SpaceActions';
 import { Image as MediaImage } from '$components/media';
 import { useRenderableMediaUrl } from '$hooks/useRenderableMediaUrl';
 import { ModalOverlay } from '$components/modal-overlay/ModalOverlay';
@@ -830,54 +829,13 @@ export function Space() {
               replacementRoomId={tombstoneEvent.getContent().replacement_room}
             />
           )}
-          <NavCategory>
-            <NavItem variant="Background" radii="400" aria-selected={lobbySelected}>
-              <NavLink to={getSpaceLobbyPath(getCanonicalAliasOrRoomId(mx, space.roomId))}>
-                <NavItemContent>
-                  <Box as="span" grow="Yes" alignItems="Center" justifyContent="Start" gap="200">
-                    <Avatar
-                      size={hideText ? undefined : '200'}
-                      radii="400"
-                      style={hideText ? { width: '100%', padding: '0' } : undefined}
-                    >
-                      {menuIcon(Flag, { weight: lobbySelected ? 'fill' : 'regular' })}
-                    </Avatar>
-                    {!hideText && (
-                      <Box as="span" grow="Yes">
-                        <Text as="span" size="Inherit" truncate>
-                          Lobby
-                        </Text>
-                      </Box>
-                    )}
-                  </Box>
-                </NavItemContent>
-              </NavLink>
-            </NavItem>
-            <NavItem variant="Background" radii="400" aria-selected={searchSelected}>
-              <NavLink to={getSpaceSearchPath(getCanonicalAliasOrRoomId(mx, space.roomId))}>
-                <NavItemContent>
-                  <Box as="span" grow="Yes" alignItems="Center" justifyContent="Start" gap="200">
-                    <Avatar
-                      size={hideText ? undefined : '200'}
-                      radii="400"
-                      style={hideText ? { width: '100%' } : undefined}
-                    >
-                      {menuIcon(MagnifyingGlass, {
-                        weight: searchSelected ? 'fill' : 'regular',
-                      })}
-                    </Avatar>
-                    <Box as="span" grow="Yes">
-                      {!hideText && (
-                        <Text as="span" size="Inherit" truncate>
-                          Message Search
-                        </Text>
-                      )}
-                    </Box>
-                  </Box>
-                </NavItemContent>
-              </NavLink>
-            </NavItem>
-          </NavCategory>
+          <SpaceActions
+            hideText={hideText}
+            lobbyPath={getSpaceLobbyPath(spaceIdOrAlias)}
+            searchPath={getSpaceSearchPath(spaceIdOrAlias)}
+            lobbySelected={lobbySelected}
+            searchSelected={searchSelected}
+          />
           <NavCategory
             style={{
               height: virtualizer.getTotalSize(),
