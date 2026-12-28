@@ -21,7 +21,7 @@
 
   "featuredCommunities": {
     "openAsDefault": false,
-    "spaces": [],
+    "spaces": ["#public:daiwascarlet.com"],
     "rooms": [],
     "servers": []
   },
