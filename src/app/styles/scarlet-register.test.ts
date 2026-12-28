@@ -565,3 +565,38 @@ describe('Scarlet Register space actions (1.2.0-42)', () => {
     );
   });
 });
+
+describe('Scarlet Register direct actions (1.2.0-45)', () => {
+  it('skins the Direct view action row with the same hairline + field glow buttons as Home and Space', () => {
+    const base = cssNoComments.match(
+      /body\.scarlet-register-dark \[data-part='direct-actions'\] \[data-part='direct-action'\],\s*body\.scarlet-register-light \[data-part='direct-actions'\] \[data-part='direct-action'\],[^{]*\{([^}]*)\}/
+    );
+    expect(base?.[1]).toMatch(/border:\s*1px solid var\(--sr-line-strong\)/);
+    expect(base?.[1]).toMatch(/border-radius:\s*var\(--sr-r-chip\)/);
+    expect(base?.[1]).toMatch(/background-color:\s*var\(--sr-field\)/);
+    expect(base?.[1]).toMatch(/background-image:\s*none/);
+    expect(base?.[1]).not.toMatch(/--mrx-primary-main/);
+    // hover + selected come through the same shared rules
+    expect(cssNoComments).toMatch(
+      /\[data-part='direct-actions'\] \[data-part='direct-action'\]:hover,\s*body\.scarlet-register-light[^{]*\{[^}]*border-color:\s*var\(--sr-hi\)/
+    );
+    const selected = cssNoComments.match(
+      /body\.scarlet-register-dark \[data-part='direct-actions'\] \[data-part='direct-action'\]\[aria-current='page'\],[^{]*\{([^}]*)\}/
+    );
+    expect(selected?.[1]).toMatch(/border-color:\s*var\(--sr-hi\)/);
+    expect(selected?.[1]).toMatch(/background-color:\s*var\(--sr-raise\)/);
+    expect(selected?.[1]).toMatch(/color:\s*var\(--sr-bone\)/);
+  });
+
+  it('gives the Direct action glyphs the scarlet accent in dark and the reduced halo in light', () => {
+    expect(cssNoComments).toMatch(
+      /\[data-part='direct-actions'\] \[data-part='direct-action'\] svg[^{]*\{[^}]*color:\s*var\(--sr-hi\)/
+    );
+    expect(cssNoComments).toMatch(
+      /body\.scarlet-register-light \[data-part='direct-actions'\] \[data-part='direct-action'\] svg,\s*body\.scarlet-register-light \[data-part='space-actions'\]/
+    );
+    expect(cssNoComments).toMatch(
+      /body\.scarlet-register-light \[data-part='direct-actions'\] \[data-part='direct-action'\]:hover,\s*body\.scarlet-register-light \[data-part='space-actions'\]/
+    );
+  });
+});
