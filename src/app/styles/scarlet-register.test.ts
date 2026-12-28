@@ -152,15 +152,15 @@ describe('Scarlet Register pass 4a (task 25)', () => {
     expect(own?.[1]).toMatch(/right:\s*44px/);
   });
 
-  it('stops the own rail at the chamfer on both filaments (task 41 §1)', () => {
+  it('clears the own rail 4px above the chamfer on both filaments (task 44 §1)', () => {
     const ownHold = cssNoComments.match(
       /\[data-own='true'\] \[data-part='hold'\]:has\(> \[data-part='bubble'\]\)::before[^{]*\{([^}]*)\}/
     );
-    expect(ownHold?.[1]).toMatch(/bottom:\s*var\(--sr-cut\)/);
+    expect(ownHold?.[1]).toMatch(/bottom:\s*calc\(var\(--sr-cut\) \+ 4px\)/);
     const ownBubble = cssNoComments.match(
       /\[data-own='true'\] \[data-part='bubble'\]::before[^{]*\{([^}]*)\}/
     );
-    expect(ownBubble?.[1]).toMatch(/bottom:\s*var\(--sr-cut\)/);
+    expect(ownBubble?.[1]).toMatch(/bottom:\s*calc\(var\(--sr-cut\) \+ 4px\)/);
     // received keeps the 10px inset on its left edge (its chamfer is top-right, clear of the rail)
     const baseBubble = cssNoComments.match(
       /body\.scarlet-register-dark \[data-part='bubble'\]::before[^{]*\{([^}]*)\}/
@@ -438,12 +438,12 @@ describe('Scarlet Register grid boost + home actions (1.2.0-34)', () => {
 });
 
 describe('Scarlet Register message chrome (1.2.0-37)', () => {
-  it('ends the own-message right pillar at the bottom-right chamfer', () => {
+  it('ends the own-message right pillar above the bottom-right chamfer', () => {
     const own = cssNoComments.match(
       /\[data-own='true'\] \[data-part='hold'\]:has\(> \[data-part='bubble'\]\)::before[^{]*\{([^}]*)\}/
     );
     expect(own?.[1]).toMatch(/right:\s*0/);
-    expect(own?.[1]).toMatch(/bottom:\s*var\(--sr-cut\)/);
+    expect(own?.[1]).toMatch(/bottom:\s*calc\(var\(--sr-cut\) \+ 4px\)/);
     // received keeps the 10px insets on the left edge
     const shared = cssNoComments.match(
       /\[data-part='message'\] \[data-part='hold'\]:has\(> \[data-part='bubble'\]\)::before[^{]*\{([^}]*)\}/
