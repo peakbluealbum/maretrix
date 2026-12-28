@@ -16,7 +16,7 @@ position comes from the scroller's own height. Rooms open on the first frame; hi
 you without moving the row you are reading; a message arriving while you're scrolled up stays
 below you. Everywhere else it uses the normal virtual list, because there the measurement works.
 
-That's 1.1.1, and it is the most stable Matrix I've had on a phone.
+That fix landed in 1.1.1 and still holds in 1.2.0 — it is the most stable Matrix I've had on a phone.
 
 ## What it does
 
@@ -41,9 +41,10 @@ SSO and password login.
 **Notifications.** Web Push, UnifiedPush and native push, with per-room levels, keyword and mention
 rules, and an Android battery-optimisation screen for the push service.
 
-**Interface.** Navy-and-scarlet theme and a theme catalog, three message layouts (modern, bubble,
-compact), adjustable spacing, keyboard shortcuts, slash commands, a PWA share target, and Element
-widgets.
+**Interface.** Six built-in themes — Deep Scarletpunk, Scarletpunk, Scarlet (classic), Scarlet Dark
+(classic), Basic White and Basic Midnight (OLED) — plus local theme file import; three message
+layouts (modern, bubble, compact), adjustable spacing, keyboard shortcuts, slash commands, a PWA
+share target, and Element widgets.
 
 The long game is simple: the most complete client, not the most minimal one.
 
