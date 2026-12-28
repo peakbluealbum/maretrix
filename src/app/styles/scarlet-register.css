@@ -1760,15 +1760,18 @@ body.scarlet-register-light samp {
 }
 
 /* --------------------------------------------------------------------------
-   §14 Home actions (task 34, restyled task 36). The four home actions are one
-   horizontal row above the room list ([data-part='home-actions'] /
-   [data-part='home-action']); the grid layout lives in Home.css.ts. Task 36
-   dropped the solid red plate for the proof's quiet button grammar
-   (.ng-btn.is-ghost): hairline border, field fill, quiet mono label, squared
-   to the 2px chip radius; scarlet is the accent (glyph + hover hairline/glow).
+   §14 Home + space actions (task 34, restyled task 36; space row task 42).
+   The home and space view top actions are one horizontal row of quiet glow
+   buttons (proof .ng-btn.is-ghost): hairline border, field fill, quiet mono
+   label, squared to the 2px chip radius; scarlet is the accent (glyph +
+   hover hairline/glow). Layout lives in Home.css.ts / SpaceActions.css.ts;
+   the space row ([data-part='space-actions'] / [data-part='space-action'])
+   carries the exact same skin through the selectors below.
    -------------------------------------------------------------------------- */
 body.scarlet-register-dark [data-part='home-actions'] [data-part='home-action'],
-body.scarlet-register-light [data-part='home-actions'] [data-part='home-action'] {
+body.scarlet-register-light [data-part='home-actions'] [data-part='home-action'],
+body.scarlet-register-dark [data-part='space-actions'] [data-part='space-action'],
+body.scarlet-register-light [data-part='space-actions'] [data-part='space-action'] {
   border: 1px solid var(--sr-line-strong);
   border-radius: var(--sr-r-chip);
   background-color: var(--sr-field);
@@ -1787,19 +1790,25 @@ body.scarlet-register-light [data-part='home-actions'] [data-part='home-action']
     color 0.12s var(--sr-ease),
     transform 0.12s var(--sr-ease);
 }
+body.scarlet-register-light [data-part='space-actions'] [data-part='space-action'],
 body.scarlet-register-light [data-part='home-actions'] [data-part='home-action'] {
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
 }
 body.scarlet-register-dark [data-part='home-actions'] [data-part='home-action'] svg,
-body.scarlet-register-light [data-part='home-actions'] [data-part='home-action'] svg {
+body.scarlet-register-light [data-part='home-actions'] [data-part='home-action'] svg,
+body.scarlet-register-dark [data-part='space-actions'] [data-part='space-action'] svg,
+body.scarlet-register-light [data-part='space-actions'] [data-part='space-action'] svg {
   color: var(--sr-hi);
   filter: drop-shadow(0 0 5px rgba(255, 58, 88, 0.5));
 }
+body.scarlet-register-light [data-part='space-actions'] [data-part='space-action'] svg,
 body.scarlet-register-light [data-part='home-actions'] [data-part='home-action'] svg {
   filter: drop-shadow(0 0 5px rgba(200, 16, 46, 0.32));
 }
 body.scarlet-register-dark [data-part='home-actions'] [data-part='home-action']:hover,
-body.scarlet-register-light [data-part='home-actions'] [data-part='home-action']:hover {
+body.scarlet-register-light [data-part='home-actions'] [data-part='home-action']:hover,
+body.scarlet-register-dark [data-part='space-actions'] [data-part='space-action']:hover,
+body.scarlet-register-light [data-part='space-actions'] [data-part='space-action']:hover {
   border-color: var(--sr-hi);
   background-color: var(--sr-raise);
   color: var(--sr-bone);
@@ -1807,25 +1816,32 @@ body.scarlet-register-light [data-part='home-actions'] [data-part='home-action']
     inset 0 0 0 1px rgba(255, 58, 88, 0.14),
     0 0 16px -4px rgba(255, 58, 88, 0.55);
 }
+body.scarlet-register-light [data-part='space-actions'] [data-part='space-action']:hover,
 body.scarlet-register-light [data-part='home-actions'] [data-part='home-action']:hover {
   box-shadow:
     inset 0 0 0 1px rgba(200, 16, 46, 0.12),
     0 0 16px -4px rgba(200, 16, 46, 0.4);
 }
 body.scarlet-register-dark [data-part='home-actions'] [data-part='home-action']:active,
-body.scarlet-register-light [data-part='home-actions'] [data-part='home-action']:active {
+body.scarlet-register-light [data-part='home-actions'] [data-part='home-action']:active,
+body.scarlet-register-dark [data-part='space-actions'] [data-part='space-action']:active,
+body.scarlet-register-light [data-part='space-actions'] [data-part='space-action']:active {
   background-color: var(--sr-recess);
   transform: translateY(1px);
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
 }
 body.scarlet-register-dark [data-part='home-actions'] [data-part='home-action']:focus-visible,
-body.scarlet-register-light [data-part='home-actions'] [data-part='home-action']:focus-visible {
+body.scarlet-register-light [data-part='home-actions'] [data-part='home-action']:focus-visible,
+body.scarlet-register-dark [data-part='space-actions'] [data-part='space-action']:focus-visible,
+body.scarlet-register-light [data-part='space-actions'] [data-part='space-action']:focus-visible {
   outline: 1px solid var(--sr-hi);
   outline-offset: 2px;
   box-shadow:
     0 0 0 3px rgba(255, 58, 88, 0.18),
     0 0 14px rgba(255, 58, 88, 0.45);
 }
+body.scarlet-register-dark [data-part='space-actions'] [data-part='space-action'][aria-current='page'],
+body.scarlet-register-light [data-part='space-actions'] [data-part='space-action'][aria-current='page'],
 body.scarlet-register-dark [data-part='home-actions'] [data-part='home-action'][aria-pressed='true'],
 body.scarlet-register-dark [data-part='home-actions'] [data-part='home-action'][aria-current='page'],
 body.scarlet-register-light [data-part='home-actions'] [data-part='home-action'][aria-pressed='true'],
