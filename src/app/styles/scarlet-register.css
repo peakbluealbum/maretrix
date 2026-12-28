@@ -78,7 +78,8 @@ body.scarlet-register-dark {
   /* Task 39 — ONE grid definition for the whole app. Pitch 32/160, origin = the viewport (the
      field is painted once, fixed, on body; every surface lets this same layer through its glass).
      --sr-grid-minor/major are the full field-strength alphas. The shared surface baseline is 12%
-     of them (glass alpha 0.88); the timeline reads 13.2% (glass alpha 0.868, +10%). */
+     of them (glass alpha 0.88); the timeline reads 13.86% (glass alpha 0.8614: +10% task 39,
+     +5% task 47). */
   --sr-grid-minor: rgba(92, 140, 255, 0.10625);
   --sr-grid-major: rgba(92, 140, 255, 0.2);
   --sr-grid-layer:
@@ -119,11 +120,19 @@ body.scarlet-register-dark {
   /* Smoke levels (proof §3): chrome is navy glass over the field. Task 39 — every glass surface
      shares ONE alpha (0.88 → the single field grid reads at 12% through it) so the grid does not
      change strength at a seam; the tint RGB alone makes a surface darker. The timeline
-     (--sr-glass-room) is 10% stronger: alpha 0.868 → 13.2% of the grid. */
+     (--sr-glass-room) is 15.5% stronger: alpha 0.8614 → 13.86% of the grid. */
   --sr-glass-rail: rgba(12, 23, 42, 0.88);
   --sr-glass-list: rgba(12, 23, 42, 0.88);
   --sr-glass-side: rgba(12, 23, 42, 0.88);
-  --sr-glass-room: rgba(7, 13, 26, 0.868);
+  --sr-glass-room: rgba(7, 13, 26, 0.8614);
+
+  /* Task 47 — the grid is a background layer UNDER the messages, not lines through the text: the
+     bubble cards are opaque. Each value is the former translucent wash resolved over the room
+     glass + field (#070d1a): white .035 → #101522, hover white .05 → #131925, own
+     rgba(92,140,255,.22→.07) → #1a294c→#0d162a. */
+  --sr-bubble: #101522;
+  --sr-bubble-hover: #131925;
+  --sr-bubble-own: linear-gradient(135deg, #1a294c, #0d162a 62%);
 }
 
 body.scarlet-register-light {
@@ -177,11 +186,19 @@ body.scarlet-register-light {
   --sr-offset-shadow: 2px 2px 0 rgba(11, 18, 32, 0.55);
   --sr-selection-ink: #fbfdff;
 
-  /* Smoke levels (proof light §3) — same task 39 alpha baseline as dark: 0.88 all, room 0.868. */
+  /* Smoke levels (proof light §3) — same task 39 alpha baseline as dark: 0.88 all; room 0.8614
+     (task 47: 13.86% = task 39's 13.2% +5%). */
   --sr-glass-rail: rgba(241, 246, 253, 0.88);
   --sr-glass-list: rgba(241, 246, 253, 0.88);
   --sr-glass-side: rgba(241, 246, 253, 0.88);
-  --sr-glass-room: rgba(230, 237, 249, 0.868);
+  --sr-glass-room: rgba(230, 237, 249, 0.8614);
+
+  /* Task 47 — opaque bubble cards, the former washes resolved over the room glass + field
+     (#e6edf9): white .55 → #f4f7fc, hover white .75 → #f9fbfe, own rgba(47,75,134,.22→.07) →
+     #bec9e0→#d9e2f1. */
+  --sr-bubble: #f4f7fc;
+  --sr-bubble-hover: #f9fbfe;
+  --sr-bubble-own: linear-gradient(135deg, #bec9e0, #d9e2f1 62%);
 }
 
 /* --------------------------------------------------------------------------
@@ -293,7 +310,7 @@ body.scarlet-register-light div[class*="ContainerColor__"]:has([data-part='timel
    ContainerColor Surface that holds the timeline — takes the room glass once. Before, only the
    timeline wrapper carried --sr-glass-room and the rest of that Page (typing row, composer strip,
    following row) sat on the raw field, so the grid showed at 100% only under the composer. With the
-   plate here, timeline and composer strip read the same 13.2% grid; the timeline wrapper itself is
+   plate here, timeline and composer strip read the same 13.86% grid; the timeline wrapper itself is
    transparent (§7). Same specificity as the clear rule above, later in source: it only re-paints
    the Surface variant, the PageRoot Background stays transparent. */
 body.scarlet-register-dark div[class*='ContainerColor_ContainerColor_variant_Surface__']:has([data-part='timeline']),
@@ -1178,8 +1195,10 @@ body.scarlet-register-light [data-part='bubble'] [data-part='message-head'] {
 }
 
 /* Bubbles (proof §5.6) — the default layout wraps header + content in [data-part="bubble"],
-   and the Bubble layout's BubbleContent already carries the same hook. Received: smoked glass
-   with a chamfered top-right corner. Own: the deep-blue wash, chamfered bottom-right. */
+   and the Bubble layout's BubbleContent already carries the same hook. Received: card with a
+   chamfered top-right corner. Own: the deep-blue wash, chamfered bottom-right. Task 47: the
+   card fill is OPAQUE (--sr-bubble*) so the field grid stays behind the messages — the grid is
+   a background layer on the timeline, never lines through the text. */
 body.scarlet-register-dark [data-part='bubble'],
 body.scarlet-register-light [data-part='bubble'] {
   position: relative;
@@ -1205,11 +1224,11 @@ body.scarlet-register-light [data-part='bubble'] {
    the unclipped [data-part='hold'] that wraps the bubble (see the hold::before rules below).
    Hover only brightens. */
 body.scarlet-register-dark [data-part='bubble'] {
-  background: rgba(255, 255, 255, 0.035);
+  background: var(--sr-bubble);
   border-color: rgba(255, 58, 88, 0.22);
 }
 body.scarlet-register-light [data-part='bubble'] {
-  background: rgba(255, 255, 255, 0.55);
+  background: var(--sr-bubble);
   border-color: rgba(200, 16, 46, 0.22);
 }
 body.scarlet-register-dark [data-part='bubble']::before,
@@ -1245,12 +1264,12 @@ body.scarlet-register-light [data-part='bubble'] > svg {
 }
 body.scarlet-register-dark [data-part='message']:hover [data-part='bubble'],
 body.scarlet-register-dark [data-part='message'][data-hover='true'] [data-part='bubble'] {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--sr-bubble-hover);
   border-color: rgba(255, 58, 88, 0.55);
 }
 body.scarlet-register-light [data-part='message']:hover [data-part='bubble'],
 body.scarlet-register-light [data-part='message'][data-hover='true'] [data-part='bubble'] {
-  background: rgba(255, 255, 255, 0.75);
+  background: var(--sr-bubble-hover);
   border-color: rgba(200, 16, 46, 0.5);
 }
 body.scarlet-register-dark [data-part='message']:hover [data-part='bubble']::before,
@@ -1265,7 +1284,7 @@ body.scarlet-register-light [data-part='message'][data-hover='true'] [data-part=
    received and own edges are scarlet). */
 body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='bubble'] {
   max-width: min(500px, 100%);
-  background: linear-gradient(135deg, rgba(92, 140, 255, 0.22), rgba(92, 140, 255, 0.07) 62%);
+  background: var(--sr-bubble-own);
   border-color: rgba(255, 58, 88, 0.3);
   clip-path: polygon(
     0 0,
@@ -1277,7 +1296,7 @@ body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='bu
 }
 body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='bubble'] {
   max-width: min(500px, 100%);
-  background: linear-gradient(135deg, rgba(47, 75, 134, 0.22), rgba(47, 75, 134, 0.07) 62%);
+  background: var(--sr-bubble-own);
   border-color: rgba(200, 16, 46, 0.3);
   clip-path: polygon(
     0 0,

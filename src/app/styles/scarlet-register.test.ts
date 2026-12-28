@@ -494,7 +494,7 @@ describe('Scarlet Register grid cohesion (1.2.0-39)', () => {
     }
   });
 
-  it('keeps every glass surface on one alpha baseline and gives the timeline +10%', () => {
+  it('keeps every glass surface on one alpha baseline and gives the timeline +10% then +5%', () => {
     const alpha = (mode: (typeof MODES)[number], key: string) => {
       const value = srTokens(mode)[key] ?? '';
       const match = value.match(/^rgba\([^)]*,\s*([0-9.]+)\)$/);
@@ -505,9 +505,10 @@ describe('Scarlet Register grid cohesion (1.2.0-39)', () => {
       expect(alpha(mode, '--sr-glass-rail')).toBeCloseTo(0.88, 6);
       expect(alpha(mode, '--sr-glass-list')).toBeCloseTo(0.88, 6);
       expect(alpha(mode, '--sr-glass-side')).toBeCloseTo(0.88, 6);
-      // timeline: (1 - 0.868) / (1 - 0.88) = 1.1 → 13.2% of the field grid vs the 12% baseline
+      // timeline: (1 - 0.8614) / (1 - 0.88) = 1.155 → 13.86% of the field grid vs the 12% baseline
+      // (task 39: +10% → 13.2%; task 47: +5% on top → 13.86%)
       expect((1 - alpha(mode, '--sr-glass-room')) / (1 - alpha(mode, '--sr-glass-side'))).toBeCloseTo(
-        1.1,
+        1.155,
         6
       );
     }
@@ -528,6 +529,61 @@ describe('Scarlet Register grid cohesion (1.2.0-39)', () => {
     expect(cssNoComments).toMatch(
       /\[class\*='WidgetsDrawer_WidgetsDrawer__'\][^{]*\{[^}]*background-color:\s*var\(--sr-glass-side\)/
     );
+  });
+});
+
+describe('Scarlet Register grid under messages (1.2.0-47)', () => {
+  const alpha = (mode: (typeof MODES)[number], key: string) => {
+    const value = srTokens(mode)[key] ?? '';
+    const match = value.match(/^rgba\([^)]*,\s*([0-9.]+)\)$/);
+    if (!match?.[1]) throw new Error(`${mode} ${key}: ${value}`);
+    return Number(match[1]);
+  };
+
+  it('keeps message cards opaque so the grid stays behind the bubbles, never through the text', () => {
+    for (const mode of MODES) {
+      const t = srTokens(mode);
+      expect(t['--sr-bubble'], `${mode} --sr-bubble`).toMatch(/^#[0-9a-f]{6}$/);
+      expect(t['--sr-bubble-hover'], `${mode} --sr-bubble-hover`).toMatch(/^#[0-9a-f]{6}$/);
+      expect(t['--sr-bubble-own'], `${mode} --sr-bubble-own`).toMatch(
+        /^linear-gradient\(135deg, #[0-9a-f]{6}, #[0-9a-f]{6} 62%\)$/
+      );
+    }
+    for (const mode of MODES) {
+      const base = [
+        ...cssNoComments.matchAll(
+          new RegExp(`body\\.scarlet-register-${mode} \\[data-part='bubble'\\]\\s*\\{([^}]*)\\}`, 'g')
+        ),
+      ];
+      expect(
+        base.some((m) => /background:\s*var\(--sr-bubble\);/.test(m[1] ?? '')),
+        `${mode} base bubble rule`
+      ).toBe(true);
+      const hover = cssNoComments.match(
+        new RegExp(
+          `\\[data-part='message'\\]:hover \\[data-part='bubble'\\],\\s*body\\.scarlet-register-${mode} \\[data-part='message'\\]\\[data-hover='true'\\] \\[data-part='bubble'\\]\\s*\\{([^}]*)\\}`
+        )
+      );
+      expect(hover?.[1]).toMatch(/background:\s*var\(--sr-bubble-hover\);/);
+      const own = cssNoComments.match(
+        new RegExp(
+          `body\\.scarlet-register-${mode} \\[data-part='message'\\]\\[data-own='true'\\] \\[data-part='bubble'\\]\\s*\\{([^}]*)\\}`
+        )
+      );
+      expect(own?.[1]).toMatch(/background:\s*var\(--sr-bubble-own\);/);
+    }
+    // no translucent white wash survives as a bubble fill
+    expect(cssNoComments).not.toMatch(
+      /\[data-part='bubble'\][^{]*\{[^}]*background:\s*rgba\(255, 255, 255/
+    );
+  });
+
+  it('boosts the timeline grid another 5% over task 39 (13.2% → 13.86% of the field)', () => {
+    for (const mode of MODES) {
+      expect(alpha(mode, '--sr-glass-room')).toBeCloseTo(0.8614, 6);
+      // 13.86 / 12 = 1.155 over the shared 0.88 glass baseline
+      expect((1 - alpha(mode, '--sr-glass-room')) / (1 - 0.88)).toBeCloseTo(1.155, 6);
+    }
   });
 });
 
