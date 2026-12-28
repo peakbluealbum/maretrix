@@ -110,7 +110,8 @@ export function SidebarNav() {
               <SidebarStack>
                 <HomeTab />
                 <DirectTab />
-                {/* DMs are folded into the Home room list's Direct section (proof 06) — no rail tiles. */}
+                {/* Task 45: the Direct tab is its own DM-only screen again — the two rail tabs
+                    do different things (Home = rooms + Direct section, Direct = DMs only). */}
               </SidebarStack>
               <SpaceTabs scrollRef={scrollRef} />
               <SidebarStack>
@@ -122,9 +123,9 @@ export function SidebarNav() {
             <>
               {/* Mobile (task 29, task 40): the bottom bar is folded into the rail here and the
                   cluster mirrors the desktop rail — Search / Inbox / Settings above the account
-                  tile. The mobile-only Messages tile is gone: DMs live in Home's Direct section
-                  (task 36) and the Direct tab already leads there, so the second DM button was
-                  redundant. UserQuickTools renders nothing in compact mode. */}
+                  tile. The mobile-only Messages tile is gone: the Direct tab opens the DM-only
+                  screen (task 45), so a second DM button would be redundant. UserQuickTools
+                  renders nothing in compact mode. */}
               {compact && (
                 <SidebarStack>
                   <NavigateTab rail />
