@@ -455,6 +455,8 @@ jobs:
       - name: Read the changelog section for this tag
         id: changelog
         if: github.ref_type == 'tag'
+        # windows-latest defaults to PowerShell, which rejects the bash heredoc below.
+        shell: bash
         # tauri-action writes this into latest.json as `notes`, which is what the in-app updater
         # shows. Without it every platform entry ships notes: "" and the dialog is blank.
         run: |
