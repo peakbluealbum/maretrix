@@ -1104,7 +1104,7 @@ body.scarlet-register-light [data-part='message'] [data-part='hold']:has(> [data
 body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='hold']:has(> [data-part='bubble-wrap'])::before,
 body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='hold']:has(> [data-part='bubble-wrap'])::before {
   /* Task 51 §1: the own rail is painted on the clipped bubble (below) so it is measured against
-     the bubble box, centred, and cut at the chamfer; the old unclipped hold layer is gone. */
+     the bubble box, centred, on the flat user side (task 54); the old unclipped hold layer is gone. */
   display: none;
 }
 body.scarlet-register-dark [data-part='message']:hover [data-part='hold']:has(> [data-part='bubble-wrap'])::before,
@@ -1208,7 +1208,8 @@ body.scarlet-register-light [data-part='bubble'] [data-part='message-head'] {
 
 /* Bubbles (proof §5.6) — the default layout wraps header + content in [data-part="bubble"],
    and the Bubble layout's BubbleContent already carries the same hook. Received: card with a
-   chamfered top-right corner. Own: the deep-blue wash, chamfered bottom-right. Task 47: the
+   chamfered top-right corner. Own: the deep-blue wash, chamfered bottom-left (task 54: the
+   user/avatar side is flat, the cut faces the timeline). Task 47: the
    card fill is OPAQUE (--sr-bubble*) so the field grid stays behind the messages — the grid is
    a background layer on the timeline, never lines through the text. */
 body.scarlet-register-dark [data-part='bubble'],
@@ -1235,8 +1236,9 @@ body.scarlet-register-light [data-part='bubble'] {
    filter/box-shadow on the same element (and on its ::before), so received keeps a second filament
    on the unclipped hold that wraps the bubble (see the hold::before rules above). Own draws a
    single filament on the clipped bubble (task 51 §1) so the rail is measured against the bubble
-   box, centred with the same 10px insets as received, ends at the chamfer, and its glow is cut to
-   the bubble's own geometry. Hover only brightens. */
+   box, centred with the same 10px insets as received; task 54 puts the chamfer bottom-left, so
+   the rail runs the full flat user side and its glow is cut to the bubble's own geometry. Hover
+   only brightens. */
 body.scarlet-register-dark [data-part='bubble'] {
   background: var(--sr-bubble);
   border-color: rgba(255, 58, 88, 0.22);
@@ -1298,8 +1300,9 @@ body.scarlet-register-light [data-part='message'][data-hover='true'] [data-part=
   box-shadow: var(--sr-glow-hi-sm), var(--sr-glow-hi-md);
 }
 
-/* Own bubble: deep-blue wash, bottom-right chamfer, scarlet filament on the right edge (task 25 §1:
-   received and own edges are scarlet). */
+/* Own bubble: deep-blue wash, bottom-left chamfer (task 54 — the user/avatar side is flat, the cut
+   faces the timeline), scarlet filament on the flat right edge (task 25 §1: received and own edges
+   are scarlet). */
 body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='bubble'] {
   max-width: min(500px, 100%);
   background: var(--sr-bubble-own);
@@ -1307,9 +1310,9 @@ body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='bu
   clip-path: polygon(
     0 0,
     100% 0,
-    100% calc(100% - var(--sr-cut)),
-    calc(100% - var(--sr-cut)) 100%,
-    0 100%
+    100% 100%,
+    var(--sr-cut) 100%,
+    0 calc(100% - var(--sr-cut))
   );
 }
 body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='bubble'] {
@@ -1319,18 +1322,19 @@ body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='b
   clip-path: polygon(
     0 0,
     100% 0,
-    100% calc(100% - var(--sr-cut)),
-    calc(100% - var(--sr-cut)) 100%,
-    0 100%
+    100% 100%,
+    var(--sr-cut) 100%,
+    0 calc(100% - var(--sr-cut))
   );
 }
 body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='bubble']::before,
 body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='bubble']::before {
   left: auto;
   right: 0;
-  /* Task 51 §1: same 10px insets as the received rail, measured against the bubble's outer box —
-     the 1px border makes that 9px inside the padding box. Symmetric top/bottom = centred on the
-     bubble; the bubble's clip-path cuts the bar at the chamfer and clips its glow to the bubble. */
+  /* Task 51 §1 + task 54: same 10px insets as the received rail, measured against the bubble's
+     outer box — the 1px border makes that 9px inside the padding box. Symmetric top/bottom =
+     centred on the bubble. Task 54 keeps this rail on the now-flat user side, clear of the
+     bottom-left chamfer, so the bar runs the full height and its glow is clipped to the bubble. */
   top: 9px;
   bottom: 9px;
   background: var(--sr-hi);
@@ -1340,9 +1344,10 @@ body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='b
 body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='bubble']::after,
 body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='bubble']::after {
   top: auto;
-  right: 0;
+  right: auto;
   bottom: 0;
-  transform: translate(9.5px, 9.5px) rotate(45deg);
+  left: 0;
+  transform: translate(-9.5px, 9.5px) rotate(45deg);
   border-bottom: 0;
   border-top: 1px solid rgba(107, 155, 255, 0.45);
 }
