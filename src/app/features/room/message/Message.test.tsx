@@ -164,14 +164,27 @@ describe('Message forwarded ref', () => {
     const hold = row.querySelector('[data-part="hold"]') as HTMLElement;
     const wrap = row.querySelector('[data-part="bubble-wrap"]') as HTMLElement;
     const bubble = row.querySelector('[data-part="bubble"]') as HTMLElement;
+    const head = row.querySelector('[data-part="message-head"]') as HTMLElement;
     expect(hold).not.toBeNull();
     expect(wrap).not.toBeNull();
     expect(bubble).not.toBeNull();
+    expect(head).not.toBeNull();
     // Task 51: the bubble's own box is the wrapper inside the hold (the hover halo is a
     // drop-shadow on it, so it follows the bubble's chamfer, not the hold with the tools).
     expect(wrap.parentElement).toBe(hold);
     expect(bubble.parentElement).toBe(wrap);
     expect(row.querySelector('[data-part="message-tools"]')).toBeNull();
+
+    // Task 55: the full MXID is inline in the header — right after the username button, same
+    // line, in flow — and present at rest (hidden by styles, revealed on hover).
+    const mxid = row.querySelector('[data-part="hover-mxid"]') as HTMLElement;
+    expect(mxid).not.toBeNull();
+    expect(mxid.textContent).toBe('@alice:example.com');
+    expect(mxid.closest('[data-part="message-head"]')).toBe(head);
+    expect(mxid.parentElement).toBe(mxid.previousElementSibling?.parentElement);
+    expect(mxid.previousElementSibling?.getAttribute('data-user-id')).toBe('@alice:example.com');
+    expect(mxid.closest('[data-part="hold"]')).not.toBeNull();
+    expect(bubble.contains(mxid)).toBe(true);
 
     fireEvent.pointerEnter(row);
 
@@ -186,12 +199,35 @@ describe('Message forwarded ref', () => {
     // over the text, and absolute so the bubble rect never changes on hover.
     expect(tools.parentElement).toBe(hold);
     expect(bubble.querySelector('[data-part="message-tools"]')).toBeNull();
-    // Task 46 §3: the full MXID is back on desktop hover as a sibling of the bubble in the hold
-    // (outside the bubble's clip-path), out of flow so the bubble rect never changes.
-    const mxid = row.querySelector('[data-part="hover-mxid"]');
-    expect(mxid?.textContent).toBe('@alice:example.com');
-    expect(mxid?.parentElement).toBe(hold);
-    expect(bubble.contains(mxid)).toBe(false);
+    // Task 55: the MXID stays in the header — it is no longer part of the hover tools tray.
+    expect(tools.contains(row.querySelector('[data-part="hover-mxid"]'))).toBe(false);
+  });
+
+  it('does not render the hover MXID on continuation rows (no username header)', () => {
+    const { container } = render(
+      <Message
+        room={createRoom()}
+        mEvent={createMessageEvent()}
+        highlight={false}
+        messageSpacing="400"
+        onUserClick={() => {}}
+        onUsernameClick={() => {}}
+        onReplyClick={() => {}}
+        onReactionToggle={() => {}}
+        hour24Clock
+        dateFormatString="dd MMM yyyy"
+        senderId="@alice:example.com"
+        senderDisplayName="Alice"
+        messageLayout={MessageLayout.Modern}
+        collapse
+      >
+        hello world
+      </Message>
+    );
+    const row = container.querySelector('[data-part="message"]') as HTMLElement;
+    expect(row).toHaveAttribute('data-collapsed', 'true');
+    expect(row.querySelector('[data-part="message-head"]')).toBeNull();
+    expect(row.querySelector('[data-part="hover-mxid"]')).toBeNull();
   });
 
   it('keeps the hover toolbar at the row level for the non-default layouts', async () => {
@@ -227,6 +263,10 @@ describe('Message forwarded ref', () => {
     });
 
     expect(tools.parentElement).toBe(row);
-    expect(row.querySelector('[data-part="hover-mxid"]')).toBeNull();
+    // Task 55: the MXID is inline in the header for any full-header layout, not in the toolbar.
+    const mxid = row.querySelector('[data-part="hover-mxid"]');
+    expect(mxid?.textContent).toBe('@alice:example.com');
+    expect(mxid?.closest('[data-part="message-head"]')).not.toBeNull();
+    expect(tools.contains(mxid)).toBe(false);
   });
 });

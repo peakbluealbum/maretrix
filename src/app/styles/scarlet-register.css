@@ -1058,7 +1058,7 @@ body.scarlet-register-light [data-part='message'][data-hover='true'] {
    the bubble (EventContent's inner ModernLayout hold is untouched). 520/500 are the received/own
    bubble max-widths. Task 51: the bubble now sits in its own [data-part='bubble-wrap'] box inside
    the hold (Message.tsx) — the wrapper is the bubble's exact geometry, the hold keeps the
-   out-of-flow tools + hover MXID. */
+   out-of-flow tools. */
 body.scarlet-register-dark [data-part='message'] [data-part='hold']:has(> [data-part='bubble-wrap']),
 body.scarlet-register-light [data-part='message'] [data-part='hold']:has(> [data-part='bubble-wrap']) {
   position: relative;
@@ -1969,8 +1969,8 @@ body.scarlet-register-light [class*='style_PageNavHeader__'] button:hover {
    eaten by its clip-path; task 46 put it on the unclipped hold, but a rectangular
    box-shadow ignores the chamfer and lit the cut corner on hover (task 51 §2).
    The halo is a drop-shadow filter on [data-part='bubble-wrap'] — the bubble's
-   own wrapper (Message.tsx), not the hold that also carries the hover tools and
-   MXID — so the glow follows the bubble's chamfered silhouette. 7px std dev ≈
+   own wrapper (Message.tsx), not the hold that also carries the hover tools — so
+   the glow follows the bubble's chamfered silhouette. 7px std dev ≈
    the proof's 14px box-shadow blur. */
 body.scarlet-register-dark [data-part='message']:hover [data-part='bubble-wrap'],
 body.scarlet-register-dark [data-part='message'][data-hover='true'] [data-part='bubble-wrap'] {
@@ -1981,30 +1981,19 @@ body.scarlet-register-light [data-part='message'][data-hover='true'] [data-part=
   filter: drop-shadow(0 0 7px rgba(200, 16, 46, 0.35));
 }
 
-/* §15.3 The full MXID on message hover, desktop only. Task 31 removed the
-   in-flow hover text from the header because it widened the bubble; Message.tsx
-   renders it again (Modern layout, isDesktopHover only — mobile never sets the
-   hover state) as [data-part='hover-mxid'], a sibling of the bubble inside the
-   hold. It sits outside the bubble's clip-path, absolutely positionable, so
-   the bubble rect never changes: it floats just above the bubble's top corner
-   (received left, own right), mono dim. */
+/* §15.3 The full MXID on message hover, desktop only (task 55). Message.tsx renders
+   it inline in the message header, right after the username (same line), in flow:
+   styles.css.ts hides it at rest (visibility + opacity) and shows it on message
+   hover, so revealing it never shifts the header and there is no overlay above
+   the bubble. Continuation rows render no header, so no MXID. Scarlet Register
+   only gives it the mono caption typography — own messages need no rule (the
+   inline span follows the header's row order). */
 body.scarlet-register-dark [data-part='message'] [data-part='hover-mxid'],
 body.scarlet-register-light [data-part='message'] [data-part='hover-mxid'] {
-  position: absolute;
-  left: 0;
-  bottom: 100%;
-  margin-bottom: 2px;
-  white-space: nowrap;
   font-family: var(--sr-f-mono);
   font-size: 0.56rem;
   letter-spacing: 0.04em;
   color: var(--sr-dim);
-  pointer-events: none;
-}
-body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='hover-mxid'],
-body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='hover-mxid'] {
-  left: auto;
-  right: 0;
 }
 
 /* --------------------------------------------------------------------------

@@ -23,20 +23,33 @@ export const MessageForceHover = style({
 });
 
 /**
- * Task 53: the desktop hover MXID rendered inside the Modern hold. It is out of flow in EVERY
- * theme (not only Scarlet Register) so hovering a message never changes the row height in the
- * classic / White / Midnight themes. Scarlet Register overrides the typography and own-side
- * alignment in scarlet-register.css.
+ * Task 55: the full MXID is rendered inline in the message header, right after the username
+ * (same line). It stays in flow and invisible at rest (visibility + opacity) so it keeps its
+ * slot and revealing it on message hover never shifts the header — no overlay above the bubble.
+ * Hidden in every theme here; only message hover / forced hover / focus-within reveals it.
+ * Scarlet Register overrides the typography in scarlet-register.css.
  */
 export const HoverMxid = style({
-  position: 'absolute',
-  left: 0,
-  bottom: '100%',
-  marginBottom: 2,
   whiteSpace: 'nowrap',
+  visibility: 'hidden',
+  opacity: 0,
   pointerEvents: 'none',
   fontSize: '0.75rem',
   color: 'var(--mrx-surface-var-on-container)',
+  selectors: {
+    '[data-part="message"]:hover &': {
+      visibility: 'visible',
+      opacity: 1,
+    },
+    '[data-part="message"][data-hover="true"] &': {
+      visibility: 'visible',
+      opacity: 1,
+    },
+    '[data-part="message"]:focus-within &': {
+      visibility: 'visible',
+      opacity: 1,
+    },
+  },
 });
 
 export const MessageSwipeReply = style({
