@@ -117,7 +117,7 @@ describe('Scarlet Register pass 4a (task 25)', () => {
 
   it('puts the edge glow on the unclipped hold (the bubble clip-path would clip it)', () => {
     const glow = cssNoComments.match(
-      /\[data-part='hold'\]:has\(> \[data-part='bubble'\]\)::before[^{]*\{([^}]*)\}/
+      /\[data-part='hold'\]:has\(> \[data-part='bubble-wrap'\]\)::before[^{]*\{([^}]*)\}/
     );
     expect(glow?.[1]).toMatch(/box-shadow:\s*var\(--sr-glow-hi-sm\)/);
     expect(glow?.[1]).toMatch(/z-index:\s*2/);
@@ -136,7 +136,7 @@ describe('Scarlet Register pass 4a (task 25)', () => {
 
   it('anchors the message tools to the message row for the non-default layouts', () => {
     const hold = cssNoComments.match(
-      /\[data-part='hold'\]:has\(> \[data-part='bubble'\]\)\s*\{([^}]*)\}/
+      /\[data-part='hold'\]:has\(> \[data-part='bubble-wrap'\]\)\s*\{([^}]*)\}/
     );
     expect(hold?.[1]).toMatch(/flex-grow:\s*0/);
     expect(hold?.[1]).toMatch(/width:\s*fit-content/);
@@ -152,15 +152,22 @@ describe('Scarlet Register pass 4a (task 25)', () => {
     expect(own?.[1]).toMatch(/right:\s*44px/);
   });
 
-  it('clears the own rail 4px above the chamfer on both filaments (task 44 §1)', () => {
+  it('measures the own rail on the clipped bubble, centred 10px top/bottom like received (task 51 §1)', () => {
+    // the unclipped hold filament is gone for own messages
     const ownHold = cssNoComments.match(
-      /\[data-own='true'\] \[data-part='hold'\]:has\(> \[data-part='bubble'\]\)::before[^{]*\{([^}]*)\}/
+      /\[data-own='true'\] \[data-part='hold'\]:has\(> \[data-part='bubble-wrap'\]\)::before[^{]*\{([^}]*)\}/
     );
-    expect(ownHold?.[1]).toMatch(/bottom:\s*calc\(var\(--sr-cut\) \+ 4px\)/);
+    expect(ownHold?.[1]).toMatch(/display:\s*none/);
+    // the own rail is the clipped bubble filament: 9px padding-box inset = 10px from the outer
+    // box, symmetric top/bottom (the bubble's clip-path ends it at the chamfer)
     const ownBubble = cssNoComments.match(
       /\[data-own='true'\] \[data-part='bubble'\]::before[^{]*\{([^}]*)\}/
     );
-    expect(ownBubble?.[1]).toMatch(/bottom:\s*calc\(var\(--sr-cut\) \+ 4px\)/);
+    expect(ownBubble?.[1]).toMatch(/right:\s*0/);
+    expect(ownBubble?.[1]).toMatch(/top:\s*9px/);
+    expect(ownBubble?.[1]).toMatch(/bottom:\s*9px/);
+    expect(ownBubble?.[1]).toMatch(/box-shadow:\s*var\(--sr-glow-hi-sm\)/);
+    expect(ownBubble?.[1]).not.toMatch(/--sr-cut/);
     // received keeps the 10px inset on its left edge (its chamfer is top-right, clear of the rail)
     const baseBubble = cssNoComments.match(
       /body\.scarlet-register-dark \[data-part='bubble'\]::before[^{]*\{([^}]*)\}/
@@ -171,14 +178,14 @@ describe('Scarlet Register pass 4a (task 25)', () => {
 
   it('floats the message tools beside the bubble top corner, outside the text (task 41 §2)', () => {
     const received = cssNoComments.match(
-      /\[data-part='message'\] \[data-part='hold'\]:has\(> \[data-part='bubble'\]\) \[data-part='message-tools'\],\s*body\.scarlet-register-light[^{]*\{([^}]*)\}/
+      /\[data-part='message'\] \[data-part='hold'\]:has\(> \[data-part='bubble-wrap'\]\) \[data-part='message-tools'\],\s*body\.scarlet-register-light[^{]*\{([^}]*)\}/
     );
     expect(received?.[1]).toMatch(/position:\s*absolute/);
     expect(received?.[1]).toMatch(/top:\s*0/);
     expect(received?.[1]).toMatch(/left:\s*calc\(100% \+ 4px\)/);
     expect(received?.[1]).toMatch(/right:\s*auto/);
     const own = cssNoComments.match(
-      /\[data-part='message'\]\[data-own='true'\] \[data-part='hold'\]:has\(> \[data-part='bubble'\]\) \[data-part='message-tools'\],\s*body\.scarlet-register-light[^{]*\{([^}]*)\}/
+      /\[data-part='message'\]\[data-own='true'\] \[data-part='hold'\]:has\(> \[data-part='bubble-wrap'\]\) \[data-part='message-tools'\],\s*body\.scarlet-register-light[^{]*\{([^}]*)\}/
     );
     expect(own?.[1]).toMatch(/left:\s*auto/);
     expect(own?.[1]).toMatch(/right:\s*calc\(100% \+ 4px\)/);
@@ -438,15 +445,16 @@ describe('Scarlet Register grid boost + home actions (1.2.0-34)', () => {
 });
 
 describe('Scarlet Register message chrome (1.2.0-37)', () => {
-  it('ends the own-message right pillar above the bottom-right chamfer', () => {
+  it('ends the own-message right pillar at the bottom-right chamfer (task 51 §1)', () => {
     const own = cssNoComments.match(
-      /\[data-own='true'\] \[data-part='hold'\]:has\(> \[data-part='bubble'\]\)::before[^{]*\{([^}]*)\}/
+      /\[data-own='true'\] \[data-part='bubble'\]::before[^{]*\{([^}]*)\}/
     );
     expect(own?.[1]).toMatch(/right:\s*0/);
-    expect(own?.[1]).toMatch(/bottom:\s*calc\(var\(--sr-cut\) \+ 4px\)/);
+    expect(own?.[1]).toMatch(/top:\s*9px/);
+    expect(own?.[1]).toMatch(/bottom:\s*9px/);
     // received keeps the 10px insets on the left edge
     const shared = cssNoComments.match(
-      /\[data-part='message'\] \[data-part='hold'\]:has\(> \[data-part='bubble'\]\)::before[^{]*\{([^}]*)\}/
+      /\[data-part='message'\] \[data-part='hold'\]:has\(> \[data-part='bubble-wrap'\]\)::before[^{]*\{([^}]*)\}/
     );
     expect(shared?.[1]).toMatch(/top:\s*10px/);
     expect(shared?.[1]).toMatch(/bottom:\s*10px/);
@@ -667,18 +675,18 @@ describe('Scarlet Register round 8 hover regressions (1.2.0-46)', () => {
     expect(rule?.[1]).not.toMatch(/rgba\(/);
   });
 
-  it('paints the 07-proof hover halo on the unclipped hold (the bubble clip-path eats it)', () => {
+  it('paints the 07-proof hover halo as a drop-shadow on the bubble wrapper (task 51 §2)', () => {
     const dark = cssNoComments.match(
-      /body\.scarlet-register-dark \[data-part='message'\]:hover \[data-part='hold'\]:has\(> \[data-part='bubble'\]\),\s*body\.scarlet-register-dark \[data-part='message'\]\[data-hover='true'\] \[data-part='hold'\]:has\(> \[data-part='bubble'\]\)\s*\{([^}]*)\}/
+      /body\.scarlet-register-dark \[data-part='message'\]:hover \[data-part='bubble-wrap'\],\s*body\.scarlet-register-dark \[data-part='message'\]\[data-hover='true'\] \[data-part='bubble-wrap'\]\s*\{([^}]*)\}/
     );
-    expect(dark?.[1]).toMatch(/box-shadow:\s*0 0 14px -4px rgba\(255, 58, 88, 0\.5\)/);
+    expect(dark?.[1]).toMatch(/filter:\s*drop-shadow\(0 0 7px rgba\(255, 58, 88, 0\.5\)\)/);
     const light = cssNoComments.match(
-      /body\.scarlet-register-light \[data-part='message'\]:hover \[data-part='hold'\]:has\(> \[data-part='bubble'\]\),\s*body\.scarlet-register-light \[data-part='message'\]\[data-hover='true'\] \[data-part='hold'\]:has\(> \[data-part='bubble'\]\)\s*\{([^}]*)\}/
+      /body\.scarlet-register-light \[data-part='message'\]:hover \[data-part='bubble-wrap'\],\s*body\.scarlet-register-light \[data-part='message'\]\[data-hover='true'\] \[data-part='bubble-wrap'\]\s*\{([^}]*)\}/
     );
-    expect(light?.[1]).toMatch(/box-shadow:\s*0 0 14px -4px rgba\(200, 16, 46, 0\.35\)/);
-    // the hold fades the halo in
+    expect(light?.[1]).toMatch(/filter:\s*drop-shadow\(0 0 7px rgba\(200, 16, 46, 0\.35\)\)/);
+    // the bubble wrapper fades the halo in
     expect(cssNoComments).toMatch(
-      /\[data-part='hold'\]:has\(> \[data-part='bubble'\]\)\s*\{[^}]*transition:\s*box-shadow 0\.14s var\(--sr-ease\)/
+      /\[data-part='message'\] \[data-part='bubble-wrap'\],\s*body\.scarlet-register-light \[data-part='message'\] \[data-part='bubble-wrap'\]\s*\{[^}]*transition:\s*filter 0\.14s var\(--sr-ease\)/
     );
   });
 
@@ -737,5 +745,33 @@ describe('Scarlet Register round 8 light whites (1.2.0-48)', () => {
       /body\.scarlet-register-light \[class\*='MessageQuickReaction__'\]:hover,\s*body\.scarlet-register-light \[class\*='MessageQuickReaction__'\]:focus-visible\s*\{([^}]*)\}/
     );
     expect(hover?.[1]).toMatch(/background-color:\s*var\(--sr-chip-blue-hover\)/);
+  });
+});
+
+describe('Scarlet Register own rail geometry + hover chamfer (1.2.0-51)', () => {
+  it('drops the corner diamond fill and moves its hairline onto the clip diagonal', () => {
+    const after = cssNoComments.match(
+      /body\.scarlet-register-dark \[data-part='bubble'\]::after,\s*body\.scarlet-register-light \[data-part='bubble'\]::after\s*\{([^}]*)\}/
+    );
+    expect(after?.[1]).toMatch(/background:\s*transparent/);
+    expect(after?.[1]).not.toMatch(/--sr-field/);
+    expect(after?.[1]).toMatch(/transform:\s*translate\(9\.5px, -9\.5px\) rotate\(45deg\)/);
+    const own = cssNoComments.match(
+      /body\.scarlet-register-dark \[data-part='message'\]\[data-own='true'\] \[data-part='bubble'\]::after,\s*body\.scarlet-register-light \[data-part='message'\]\[data-own='true'\] \[data-part='bubble'\]::after\s*\{([^}]*)\}/
+    );
+    expect(own?.[1]).toMatch(/transform:\s*translate\(9\.5px, 9\.5px\) rotate\(45deg\)/);
+  });
+
+  it('anchors the hover halo to the bubble wrapper, not the hold that carries the tools', () => {
+    // the drop-shadow lives on [data-part='bubble-wrap'], never on the hold
+    expect(cssNoComments).not.toMatch(
+      /\[data-part='message'\]:hover \[data-part='hold'\]:has\(> \[data-part='bubble-wrap'\]\)\s*\{[^}]*box-shadow/
+    );
+    expect(cssNoComments).toMatch(
+      /\[data-part='message'\]:hover \[data-part='bubble-wrap'\]/
+    );
+    // every hold-scoped rule now keys on the wrapper child (Message.tsx puts the bubble in it)
+    expect(cssNoComments).not.toMatch(/\[data-part='hold'\]:has\(> \[data-part='bubble'\]\)/);
+    expect(cssNoComments).toMatch(/\[data-part='bubble-wrap'\]/);
   });
 });

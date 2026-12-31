@@ -187,9 +187,14 @@ function WrappedMessage({
       onActionModeChange={handleSwipeActionChange}
     >
       <ModernLayout before={avatarJSX} tools={tools}>
-        <Box data-part="bubble" className={css.MessageBubble} direction="Column">
-          {headerJSX}
-          {msgContentJSX}
+        {/* Task 51: the bubble's own box is its own element so the hover halo (a drop-shadow on
+            this wrapper in scarlet-register.css) follows the bubble's chamfer instead of the
+            hold/toolbar wrapper; the hold keeps the tools and the hover MXID out of flow. */}
+        <Box data-part="bubble-wrap" direction="Column">
+          <Box data-part="bubble" className={css.MessageBubble} direction="Column">
+            {headerJSX}
+            {msgContentJSX}
+          </Box>
         </Box>
       </ModernLayout>
     </SwipeableMessageWrapper>

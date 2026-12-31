@@ -162,9 +162,15 @@ describe('Message forwarded ref', () => {
     );
     const row = container.querySelector('[data-part="message"]') as HTMLElement;
     const hold = row.querySelector('[data-part="hold"]') as HTMLElement;
+    const wrap = row.querySelector('[data-part="bubble-wrap"]') as HTMLElement;
     const bubble = row.querySelector('[data-part="bubble"]') as HTMLElement;
     expect(hold).not.toBeNull();
+    expect(wrap).not.toBeNull();
     expect(bubble).not.toBeNull();
+    // Task 51: the bubble's own box is the wrapper inside the hold (the hover halo is a
+    // drop-shadow on it, so it follows the bubble's chamfer, not the hold with the tools).
+    expect(wrap.parentElement).toBe(hold);
+    expect(bubble.parentElement).toBe(wrap);
     expect(row.querySelector('[data-part="message-tools"]')).toBeNull();
 
     fireEvent.pointerEnter(row);
