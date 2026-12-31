@@ -152,14 +152,15 @@ describe('Scarlet Register pass 4a (task 25)', () => {
     expect(own?.[1]).toMatch(/right:\s*44px/);
   });
 
-  it('measures the own rail on the clipped bubble, centred 10px top/bottom like received (task 51 §1)', () => {
+  it('measures the own rail on the clipped bubble, centred 10px top/bottom like received (task 51 §1; flat side task 54)', () => {
     // the unclipped hold filament is gone for own messages
     const ownHold = cssNoComments.match(
       /\[data-own='true'\] \[data-part='hold'\]:has\(> \[data-part='bubble-wrap'\]\)::before[^{]*\{([^}]*)\}/
     );
     expect(ownHold?.[1]).toMatch(/display:\s*none/);
     // the own rail is the clipped bubble filament: 9px padding-box inset = 10px from the outer
-    // box, symmetric top/bottom (the bubble's clip-path ends it at the chamfer)
+    // box, symmetric top/bottom on the flat user side (task 54 moved the chamfer to bottom-left,
+    // so the bar runs the full height)
     const ownBubble = cssNoComments.match(
       /\[data-own='true'\] \[data-part='bubble'\]::before[^{]*\{([^}]*)\}/
     );
@@ -445,7 +446,7 @@ describe('Scarlet Register grid boost + home actions (1.2.0-34)', () => {
 });
 
 describe('Scarlet Register message chrome (1.2.0-37)', () => {
-  it('ends the own-message right pillar at the bottom-right chamfer (task 51 §1)', () => {
+  it('runs the own-message right pillar the full flat user side (task 51 §1, cut side task 54)', () => {
     const own = cssNoComments.match(
       /\[data-own='true'\] \[data-part='bubble'\]::before[^{]*\{([^}]*)\}/
     );
@@ -756,10 +757,6 @@ describe('Scarlet Register own rail geometry + hover chamfer (1.2.0-51)', () => 
     expect(after?.[1]).toMatch(/background:\s*transparent/);
     expect(after?.[1]).not.toMatch(/--sr-field/);
     expect(after?.[1]).toMatch(/transform:\s*translate\(9\.5px, -9\.5px\) rotate\(45deg\)/);
-    const own = cssNoComments.match(
-      /body\.scarlet-register-dark \[data-part='message'\]\[data-own='true'\] \[data-part='bubble'\]::after,\s*body\.scarlet-register-light \[data-part='message'\]\[data-own='true'\] \[data-part='bubble'\]::after\s*\{([^}]*)\}/
-    );
-    expect(own?.[1]).toMatch(/transform:\s*translate\(9\.5px, 9\.5px\) rotate\(45deg\)/);
   });
 
   it('anchors the hover halo to the bubble wrapper, not the hold that carries the tools', () => {
@@ -773,5 +770,61 @@ describe('Scarlet Register own rail geometry + hover chamfer (1.2.0-51)', () => 
     // every hold-scoped rule now keys on the wrapper child (Message.tsx puts the bubble in it)
     expect(cssNoComments).not.toMatch(/\[data-part='hold'\]:has\(> \[data-part='bubble'\]\)/);
     expect(cssNoComments).toMatch(/\[data-part='bubble-wrap'\]/);
+  });
+});
+
+describe('Scarlet Register own-message cut side (1.2.0-54)', () => {
+  it('clips own bubbles at the bottom-left chamfer (flat user side), received keeps top-right', () => {
+    for (const mode of MODES) {
+      const own = cssNoComments.match(
+        new RegExp(
+          `body\\.scarlet-register-${mode} \\[data-part='message'\\]\\[data-own='true'\\] \\[data-part='bubble'\\]\\s*\\{([^}]*)\\}`
+        )
+      );
+      const clip = own?.[1]?.match(/clip-path:\s*polygon\(([\s\S]*?)\)\s*;/);
+      expect(clip?.[1], `${mode} own clip-path`).toBeTruthy();
+      const pts = (clip?.[1] ?? '').split(',').map((p) => p.trim().replace(/\s+/g, ' '));
+      expect(pts, `${mode} own clip polygon`).toEqual([
+        '0 0',
+        '100% 0',
+        '100% 100%',
+        'var(--sr-cut) 100%',
+        '0 calc(100% - var(--sr-cut))',
+      ]);
+    }
+    const base = cssNoComments.match(
+      /body\.scarlet-register-dark \[data-part='bubble'\],\s*body\.scarlet-register-light \[data-part='bubble'\]\s*\{([^}]*)\}/
+    );
+    expect(base?.[1]).toMatch(
+      /clip-path:\s*polygon\(\s*0 0,\s*calc\(100% - var\(--sr-cut\)\) 0,\s*100% var\(--sr-cut\),\s*100% 100%,\s*0 100%\s*\)/
+    );
+  });
+
+  it('puts the own chamfer hairline at the bottom-left and keeps the rail on the flat right edge', () => {
+    const ownAfter = cssNoComments.match(
+      /body\.scarlet-register-dark \[data-part='message'\]\[data-own='true'\] \[data-part='bubble'\]::after,\s*body\.scarlet-register-light \[data-part='message'\]\[data-own='true'\] \[data-part='bubble'\]::after\s*\{([^}]*)\}/
+    );
+    expect(ownAfter?.[1]).toMatch(/left:\s*0/);
+    expect(ownAfter?.[1]).toMatch(/bottom:\s*0/);
+    expect(ownAfter?.[1]).toMatch(/right:\s*auto/);
+    expect(ownAfter?.[1]).toMatch(/top:\s*auto/);
+    expect(ownAfter?.[1]).toMatch(/transform:\s*translate\(-9\.5px, 9\.5px\) rotate\(45deg\)/);
+    expect(ownAfter?.[1]).toMatch(/border-bottom:\s*0/);
+    expect(ownAfter?.[1]).toMatch(/border-top:\s*1px solid rgba\(107, 155, 255, 0\.45\)/);
+    const ownLightAfter = [
+      ...cssNoComments.matchAll(
+        /body\.scarlet-register-light \[data-part='message'\]\[data-own='true'\] \[data-part='bubble'\]::after\s*\{([^}]*)\}/g
+      ),
+    ].find((m) => /border-top-color/.test(m[1] ?? ''));
+    expect(ownLightAfter?.[1]).toMatch(/border-top-color:\s*rgba\(47, 75, 134, 0\.45\)/);
+
+    // rail on the right (user) side stays centred 10px top/bottom and is never cut by --sr-cut
+    const ownBefore = cssNoComments.match(
+      /\[data-own='true'\] \[data-part='bubble'\]::before[^{]*\{([^}]*)\}/
+    );
+    expect(ownBefore?.[1]).toMatch(/right:\s*0/);
+    expect(ownBefore?.[1]).toMatch(/top:\s*9px/);
+    expect(ownBefore?.[1]).toMatch(/bottom:\s*9px/);
+    expect(ownBefore?.[1]).not.toMatch(/--sr-cut/);
   });
 });
