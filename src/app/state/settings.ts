@@ -223,6 +223,7 @@ export interface Settings {
   hideReads: boolean;
   emojiSuggestThreshold: number;
   oldSidebar: boolean;
+  oldSidebarMigrated: boolean;
   pixelatedImageRendering: PixelatedImageRenderingMode;
   incomingInlineImagesDefaultHeight: number;
   incomingInlineImagesMaxHeight: number;
@@ -420,6 +421,7 @@ export const defaultSettings: Settings = {
   autoplayStickers: true,
   autoplayEmojis: true,
   oldSidebar: true,
+  oldSidebarMigrated: true,
   pixelatedImageRendering: 'smart',
   incomingInlineImagesDefaultHeight: 32,
   incomingInlineImagesMaxHeight: 64,
@@ -543,6 +545,14 @@ function migrateParsedLocalStorage(parsed: Record<string, unknown>): void {
     parsed.nameColorLightnessCorrection !== 'strong'
   ) {
     delete parsed.nameColorLightnessCorrection;
+  }
+
+  // 1.2.0: force "Keep User Settings in the left Sidebar" on once for profiles persisted before
+  // 1.2.0 (1.1.1 inherited settings can carry oldSidebar: false, which breaks the Scarletpunk
+  // themes). The marker keeps a later manual off from being overridden again.
+  if (parsed.oldSidebarMigrated !== true) {
+    parsed.oldSidebar = true;
+    parsed.oldSidebarMigrated = true;
   }
 
   if (typeof parsed.renderUserCards === 'boolean') {

@@ -52,10 +52,42 @@ describe('mergePersistedSettings', () => {
     expect(merged).not.toHaveProperty('livekitJsCallsEnabled');
   });
 
-  it('defaults the old sidebar layout on and keeps a stored choice (task 33)', () => {
+  it('defaults the old sidebar layout on (task 33)', () => {
     expect(defaultSettings.oldSidebar).toBe(true);
+    expect(mergePersistedSettings(null, {}).oldSidebar).toBe(true);
+  });
 
+  it('forces the old sidebar layout on once for 1.1.1-shaped stored settings (task 52)', () => {
+    localStorage.setItem('settings', JSON.stringify({ oldSidebar: false, pageZoom: 1.25 }));
+    const merged = mergePersistedSettings(localStorage.getItem('settings'), {});
+    expect(merged.oldSidebar).toBe(true);
+    expect(merged.oldSidebarMigrated).toBe(true);
+    // Unrelated stored settings survive the migration untouched.
+    expect(merged.pageZoom).toBe(1.25);
+  });
+
+  it('forces the old sidebar layout on when a pre-1.2.0 profile never stored it (task 52)', () => {
+    localStorage.setItem('settings', JSON.stringify({ pageZoom: 1.25 }));
+    const merged = mergePersistedSettings(localStorage.getItem('settings'), {});
+    expect(merged.oldSidebar).toBe(true);
+    expect(merged.oldSidebarMigrated).toBe(true);
+  });
+
+  it('keeps an explicit off after the 1.2.0 migration has run (task 52)', () => {
+    localStorage.setItem(
+      'settings',
+      JSON.stringify({ oldSidebar: false, oldSidebarMigrated: true })
+    );
+    expect(mergePersistedSettings(localStorage.getItem('settings'), {}).oldSidebar).toBe(false);
+  });
+
+  it('does not re-force the sidebar on after the user turns it off post-migration (task 52)', () => {
     localStorage.setItem('settings', JSON.stringify({ oldSidebar: false }));
+    const migrated = mergePersistedSettings(localStorage.getItem('settings'), {});
+    expect(migrated.oldSidebar).toBe(true);
+
+    // The app writes the whole merged settings object back (marker included) on any change.
+    localStorage.setItem('settings', JSON.stringify({ ...migrated, oldSidebar: false }));
     expect(mergePersistedSettings(localStorage.getItem('settings'), {}).oldSidebar).toBe(false);
   });
 
