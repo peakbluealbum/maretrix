@@ -1981,13 +1981,14 @@ body.scarlet-register-light [data-part='message'][data-hover='true'] [data-part=
   filter: drop-shadow(0 0 7px rgba(200, 16, 46, 0.35));
 }
 
-/* §15.3 The full MXID on message hover, desktop only (task 55). Message.tsx renders
-   it inline in the message header, right after the username (same line), in flow:
-   styles.css.ts hides it at rest (visibility + opacity) and shows it on message
-   hover, so revealing it never shifts the header and there is no overlay above
-   the bubble. Continuation rows render no header, so no MXID. Scarlet Register
-   only gives it the mono caption typography — own messages need no rule (the
-   inline span follows the header's row order). */
+/* §15.3 The full MXID on message hover, desktop only (task 55, task 56). Message.tsx
+   renders it inline in the message header, right after the username (same line):
+   styles.css.ts takes it out of layout at rest (display: none) so it never widens
+   the bubble, and makes it a flex item again on message hover — the header stays
+   as it was and the bubble expands to fit the MXID. No overlay above the bubble.
+   Continuation rows render no header, so no MXID. Scarlet Register only gives it
+   the mono caption typography — own messages need no rule (the inline span follows
+   the header's row order). */
 body.scarlet-register-dark [data-part='message'] [data-part='hover-mxid'],
 body.scarlet-register-light [data-part='message'] [data-part='hover-mxid'] {
   font-family: var(--sr-f-mono);
