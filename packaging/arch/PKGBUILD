@@ -43,11 +43,11 @@ options=('!lto')
 # Bump both together.
 _gh_tag='v1.2.0'
 source=("$pkgname-$_gh_tag.tar.gz::https://github.com/peakbluealbum/maretrix/archive/refs/tags/$_gh_tag.tar.gz")
-# SKIP until v1.2.0 is re-tagged: the tag moves to the fixed main, so the tarball hash changes
-# and the pin is set after the tag (task 1.2.0-59, Open #13). A pinned hash also fails the CI
-# linux-arch job's synthetic `git archive` tarball. GitHub archive tarballs are generated on
-# demand, so if a future re-download disagrees, rebuild and re-pin rather than leaving SKIP.
-sha256sums=('SKIP')
+# Real checksum (Open #13). Pins the re-cut v1.2.0 tag tarball (tag object e09359e → 3706678,
+# re-cut 2026-12-31): 20,573,003 bytes, sha256 below, verified 2026-12-31 against the live URL.
+# GitHub archive tarballs are generated on demand, so if a future re-download disagrees,
+# rebuild and re-pin rather than leaving SKIP.
+sha256sums=('74a0f268809b0ab2940a838c6a8317f571d22d58b7d2f4f0d9ac0dc9258a7678')
 
 prepare() {
   cd "$pkgname-$pkgver"

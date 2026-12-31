@@ -23,6 +23,6 @@ pkgbase = maretrix
 	depends = xorg-xwayland
 	options = !lto
 	source = maretrix-v1.2.0.tar.gz::https://github.com/peakbluealbum/maretrix/archive/refs/tags/v1.2.0.tar.gz
-	sha256sums = SKIP
+	sha256sums = 74a0f268809b0ab2940a838c6a8317f571d22d58b7d2f4f0d9ac0dc9258a7678
 
 pkgname = maretrix
