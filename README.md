@@ -11,6 +11,9 @@ Windows and Linux desktop builds, Android, and the iOS app.
 
 No telemetry. No upsell. No "coming soon" behind a roadmap.
 
+![Maretrix — Deep Scarletpunk, default dark theme](docs/media/scarletpunk-dark.png)
+![Maretrix — Scarletpunk, default light theme](docs/media/scarletpunk-light.png)
+
 ## What's new in 1.2.0
 
 **Deep Scarletpunk and Scarletpunk** — a real interface redesign, not a color swap. A deep
@@ -23,6 +26,8 @@ the palette, not the design.
 
 Six built-in themes — **Deep Scarletpunk**, **Scarletpunk**, **Scarlet (classic)**,
 **Scarlet Dark (classic)**, **Basic White**, **Basic Midnight (OLED)** — plus local theme files.
+
+![The six built-in themes](docs/media/themes-gallery.png)
 
 **Independent of Sable.** The wire namespace is `lol.maretrix.*`, the theme namespace is `--mrx-*`,
 the Sable theme catalog is gone and themes are local files. Old Sable account data and saved themes
