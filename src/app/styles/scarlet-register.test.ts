@@ -691,16 +691,19 @@ describe('Scarlet Register round 8 hover regressions (1.2.0-46)', () => {
     );
   });
 
-  it('positions the desktop hover MXID out of flow above the bubble (received left, own right)', () => {
+  it('styles the inline hover MXID as a mono caption and drops the absolute overlay (task 55)', () => {
     const base = cssNoComments.match(
       /body\.scarlet-register-dark \[data-part='message'\] \[data-part='hover-mxid'\],\s*body\.scarlet-register-light \[data-part='message'\] \[data-part='hover-mxid'\]\s*\{([^}]*)\}/
     );
-    expect(base?.[1]).toMatch(/position:\s*absolute/);
-    expect(base?.[1]).toMatch(/bottom:\s*100%/);
-    expect(base?.[1]).toMatch(/white-space:\s*nowrap/);
     expect(base?.[1]).toMatch(/font-family:\s*var\(--sr-f-mono\)/);
-    expect(cssNoComments).toMatch(
-      /body\.scarlet-register-dark \[data-part='message'\]\[data-own='true'\] \[data-part='hover-mxid'\],\s*body\.scarlet-register-light \[data-part='message'\]\[data-own='true'\] \[data-part='hover-mxid'\]\s*\{[^}]*right:\s*0/
+    expect(base?.[1]).toMatch(/font-size:\s*0\.56rem/);
+    expect(base?.[1]).toMatch(/letter-spacing:\s*0\.04em/);
+    expect(base?.[1]).toMatch(/color:\s*var\(--sr-dim\)/);
+    // inline in the header now: no absolute float above the bubble and no own-side anchor
+    expect(base?.[1]).not.toMatch(/position:\s*absolute/);
+    expect(base?.[1]).not.toMatch(/bottom:\s*100%/);
+    expect(cssNoComments).not.toMatch(
+      /\[data-part='message'\]\[data-own='true'\] \[data-part='hover-mxid'\]/
     );
   });
 });

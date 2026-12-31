@@ -189,7 +189,7 @@ function WrappedMessage({
       <ModernLayout before={avatarJSX} tools={tools}>
         {/* Task 51: the bubble's own box is its own element so the hover halo (a drop-shadow on
             this wrapper in scarlet-register.css) follows the bubble's chamfer instead of the
-            hold/toolbar wrapper; the hold keeps the tools and the hover MXID out of flow. */}
+            hold/toolbar wrapper; the hold keeps the hover tools out of flow. */}
         <Box data-part="bubble-wrap" direction="Column">
           <Box data-part="bubble" className={css.MessageBubble} direction="Column">
             {headerJSX}
@@ -495,6 +495,14 @@ function MessageInternal(
                 <UsernameBold>{cleanedDisplayName}</UsernameBold>
               </Text>
             </Username>
+            {/* Task 55: the full MXID sits inline next to the username (same line), hidden at rest
+                and revealed on message hover by styles.css.ts. Desktop only — the phone header
+                stays unchanged; continuation rows render no header, so they get no MXID. */}
+            {!isMobileOrTablet() && (
+              <span data-part="hover-mxid" className={css.HoverMxid}>
+                {senderId}
+              </span>
+            )}
             {showPronouns && (
               <Pronouns
                 pronouns={mergedPronouns}
@@ -943,18 +951,7 @@ function MessageInternal(
           msgContentJSX={msgContentJSX}
           tools={
             toolsInHold ? (
-              <>
-                {/* Task 46 §3: the full MXID on desktop hover. Task 31 removed the in-flow header
-                    text because it widened the bubble; this is a sibling of the bubble in the
-                    hold (outside the bubble's clip-path), floated above the bubble's top corner
-                    by scarlet-register.css — out of flow, so the bubble rect never changes. */}
-                {isDesktopHover && (
-                  <span data-part="hover-mxid" className={css.HoverMxid}>
-                    {senderId}
-                  </span>
-                )}
-                {optionsJSX}
-              </>
+              optionsJSX
             ) : undefined
           }
           messageLayout={messageLayout}

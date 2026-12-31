@@ -6,31 +6,33 @@ const styles = readFileSync(
   resolve(process.cwd(), 'src/app/features/room/message/styles.css.ts'),
   'utf8'
 );
-const layout = readFileSync(
-  resolve(process.cwd(), 'src/app/components/message/layout/layout.css.ts'),
-  'utf8'
-);
 const messageTsx = readFileSync(
   resolve(process.cwd(), 'src/app/features/room/message/Message.tsx'),
   'utf8'
 );
-const modernTsx = readFileSync(
-  resolve(process.cwd(), 'src/app/components/message/layout/Modern.tsx'),
-  'utf8'
-);
 
-describe('message hover path is layout-neutral in every theme (1.2.0-53)', () => {
-  it('positions the hover MXID out of flow in the base styles (not only Scarlet Register)', () => {
-    expect(styles).toMatch(/export const HoverMxid = style\(\{[^}]*position: 'absolute'/);
-    expect(styles).toMatch(/export const HoverMxid = style\(\{[^}]*bottom: '100%'/);
+const hoverMxidStyle = styles.match(/export const HoverMxid = style\(\{([\s\S]*?)\n\}\);/)?.[1];
+
+describe('hover MXID inline in the message header (1.2.0-55)', () => {
+  it('keeps the MXID in flow and invisible at rest in the base styles', () => {
+    expect(hoverMxidStyle).toBeDefined();
+    expect(hoverMxidStyle).toMatch(/visibility: 'hidden'/);
+    expect(hoverMxidStyle).toMatch(/opacity: 0/);
+    expect(hoverMxidStyle).not.toMatch(/position: 'absolute'/);
+    expect(hoverMxidStyle).not.toMatch(/bottom: '100%'/);
   });
 
-  it('makes the Modern hold the single positioning context', () => {
-    expect(layout).toMatch(/export const ModernHold = style\(\{\s*position: 'relative'/);
-    expect(modernTsx).toMatch(/className=\{css\.ModernHold\}[^>]*data-part="hold"/);
+  it('reveals the MXID on message hover, forced hover and focus-within', () => {
+    expect(hoverMxidStyle).toMatch(/'\[data-part="message"\]:hover &'/);
+    expect(hoverMxidStyle).toMatch(/'\[data-part="message"\]\[data-hover="true"\] &'/);
+    expect(hoverMxidStyle).toMatch(/'\[data-part="message"\]:focus-within &'/);
   });
 
-  it('renders the hover MXID with the base class', () => {
-    expect(messageTsx).toMatch(/data-part="hover-mxid" className=\{css\.HoverMxid\}/);
+  it('renders it inline right after the username, desktop only', () => {
+    expect(messageTsx).toMatch(
+      /<\/Username>\s*\{\/\*[\s\S]*?\*\/\}\s*\{!isMobileOrTablet\(\) && \(\s*<span data-part="hover-mxid" className=\{css\.HoverMxid\}>/
+    );
+    // no longer an overlay in the tools tray above the bubble
+    expect(messageTsx).not.toMatch(/isDesktopHover && \(\s*<span data-part="hover-mxid"/);
   });
 });
