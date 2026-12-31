@@ -404,10 +404,14 @@ jobs:
           # ("detected dubious ownership") unless the path is declared safe.
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           tag="$(sed -n "s/^_gh_tag='\(.*\)'/\1/p" PKGBUILD)"
+          # GitHub's archive root drops the tag's leading v (v1.2.0 -> maretrix-1.2.0/),
+          # which is what PKGBUILD's `cd "$pkgname-$pkgver"` expects. Match it.
           git -C "$GITHUB_WORKSPACE" archive --format=tar.gz \
-            --prefix="maretrix-$tag/" -o "$work/maretrix-$tag.tar.gz" HEAD
+            --prefix="maretrix-${tag#v}/" -o "$work/maretrix-$tag.tar.gz" HEAD
           chown -R builder:builder "$work"
-          su builder -c "cd $work && makepkg --noconfirm --nodeps"
+          # --skipchecksums: the synthetic archive cannot match the GitHub tarball's pin
+          # (task 62 restores SKIP before the re-tag), so the pin must not fail this job.
+          su builder -c "cd $work && makepkg --noconfirm --nodeps --skipchecksums"
           mkdir -p "$GITHUB_WORKSPACE/out"
           cp "$work"/*.pkg.tar.zst "$GITHUB_WORKSPACE/out/"
           ls -l "$GITHUB_WORKSPACE/out"
