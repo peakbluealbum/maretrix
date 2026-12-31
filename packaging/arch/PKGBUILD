@@ -43,13 +43,14 @@ options=('!lto')
 # Bump both together.
 _gh_tag='v1.2.0'
 source=("$pkgname-$_gh_tag.tar.gz::https://github.com/peakbluealbum/maretrix/archive/refs/tags/$_gh_tag.tar.gz")
-# Real checksum (Open #13). Pins the v1.2.0 tag tarball: 20,573,194 bytes, sha256 below,
-# verified 2026-12-31 against the live URL. GitHub archive tarballs are generated on demand,
-# so if a future re-download disagrees, rebuild and re-pin rather than leaving SKIP.
-sha256sums=('7be6725acbd4e966e1e309cfe1092dc24c7bed4fe6cc488e0781719b179d92b0')
+# SKIP until v1.2.0 is re-tagged: the tag moves to the fixed main, so the tarball hash changes
+# and the pin is set after the tag (task 1.2.0-59, Open #13). A pinned hash also fails the CI
+# linux-arch job's synthetic `git archive` tarball. GitHub archive tarballs are generated on
+# demand, so if a future re-download disagrees, rebuild and re-pin rather than leaving SKIP.
+sha256sums=('SKIP')
 
 prepare() {
-  cd "$pkgname-$_gh_tag"
+  cd "$pkgname-$pkgver"
   # config.json is committed as the empty template (no homeserver, no provider keys) — that is
   # exactly what a distro package should ship, so nothing to merge here. Only assert that the
   # release tarball really carries it: the app reads it at runtime, and a missing file would
@@ -61,7 +62,7 @@ prepare() {
 }
 
 build() {
-  cd "$pkgname-$_gh_tag"
+  cd "$pkgname-$pkgver"
 
   export CARGO_NET_RETRY=5
   export RUSTUP_TOOLCHAIN="${RUSTUP_TOOLCHAIN:-stable}"
@@ -83,7 +84,7 @@ build() {
 }
 
 package() {
-  cd "$pkgname-$_gh_tag"
+  cd "$pkgname-$pkgver"
 
   install -Dm755 src-tauri/target/release/maretrix "$pkgdir/usr/bin/maretrix"
 
