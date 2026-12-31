@@ -372,6 +372,23 @@ jobs:
         with:
           fetch-depth: 0
 
+      # Same merge as every other job. The package step builds from `git archive HEAD`,
+      # which reads the commit, not the worktree, so the merged config is committed
+      # runner-locally before the archive is taken. Nothing is pushed from this job.
+      - name: Apply config.secrets.json
+        env:
+          CFG: ${{ secrets.CONFIG_SECRETS_JSON }}
+        run: |
+          if [ -n "$CFG" ]; then
+            printf '%s' "$CFG" | base64 -d > config.secrets.json
+            python3 scripts/apply-config-secrets.py
+            git config --global --add safe.directory "$GITHUB_WORKSPACE"
+            git add config.json
+            git -c user.name=ci -c user.email=ci@localhost commit -q -m "ci: merged config"
+          else
+            echo "::warning::CONFIG_SECRETS_JSON absent - this build carries the empty config.json"
+          fi
+
       - name: Build the package
         run: |
           set -euo pipefail
