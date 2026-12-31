@@ -1667,19 +1667,28 @@ body.scarlet-register-light [data-part='panel'] [data-part='status-row'] {
 body.scarlet-register-dark [data-part='panel'] [data-part='status-label'],
 body.scarlet-register-light [data-part='panel'] [data-part='status-label'] {
   font-family: var(--sr-f-mono);
+  font-weight: 400;
+  font-size: 0.5rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
   color: var(--sr-dim);
 }
 body.scarlet-register-dark [data-part='panel'] [data-part='status-value'],
 body.scarlet-register-light [data-part='panel'] [data-part='status-value'] {
   font-family: var(--sr-f-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
   color: var(--sr-mid);
 }
 body.scarlet-register-dark [data-part='panel'] [data-part='call-join'],
 body.scarlet-register-light [data-part='panel'] [data-part='call-join'] {
+  height: 28px;
+  padding: 0 14px;
   border-radius: var(--sr-r-chip);
   font-family: var(--sr-f-mono);
   font-size: 0.56rem;
   letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 /* Panel controls + glyph accents (task 32). The member-list controls drop their folds container

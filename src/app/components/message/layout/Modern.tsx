@@ -13,7 +13,7 @@ export const ModernLayout = as<'div', ModernLayoutProps>(
       <Box className={css.ModernBefore} shrink="No" data-part="before">
         {before}
       </Box>
-      <Box grow="Yes" direction="Column" data-part="hold">
+      <Box grow="Yes" direction="Column" className={css.ModernHold} data-part="hold">
         {children}
         {tools}
       </Box>
