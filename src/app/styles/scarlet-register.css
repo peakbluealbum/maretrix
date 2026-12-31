@@ -1056,25 +1056,36 @@ body.scarlet-register-light [data-part='message'][data-hover='true'] {
 /* Bubble-sized hold (task 25 §3): the content column shrink-wraps the bubble so the message tools
    anchor to the bubble's edge, not the row's far right. :has() keeps this to the hold that wraps
    the bubble (EventContent's inner ModernLayout hold is untouched). 520/500 are the received/own
-   bubble max-widths. */
-body.scarlet-register-dark [data-part='message'] [data-part='hold']:has(> [data-part='bubble']),
-body.scarlet-register-light [data-part='message'] [data-part='hold']:has(> [data-part='bubble']) {
+   bubble max-widths. Task 51: the bubble now sits in its own [data-part='bubble-wrap'] box inside
+   the hold (Message.tsx) — the wrapper is the bubble's exact geometry, the hold keeps the
+   out-of-flow tools + hover MXID. */
+body.scarlet-register-dark [data-part='message'] [data-part='hold']:has(> [data-part='bubble-wrap']),
+body.scarlet-register-light [data-part='message'] [data-part='hold']:has(> [data-part='bubble-wrap']) {
   position: relative;
   flex-grow: 0;
   width: fit-content;
   max-width: 520px;
-  /* Task 46 §2: the hover halo (below) fades in on this unclipped box. */
-  transition: box-shadow 0.14s var(--sr-ease);
 }
-body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='hold']:has(> [data-part='bubble']),
-body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='hold']:has(> [data-part='bubble']) {
+body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='hold']:has(> [data-part='bubble-wrap']),
+body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='hold']:has(> [data-part='bubble-wrap']) {
   max-width: 500px;
 }
-/* Edge glow (task 25 §1). The hold wraps the bubble and is not clipped, so its ::before is the
-   glowing scarlet filament: same geometry as the bubble's own ::before, painted above the bubble
-   (z-index 2) and haloed outward by the glow tokens. Own messages mirror it to the right edge. */
-body.scarlet-register-dark [data-part='message'] [data-part='hold']:has(> [data-part='bubble'])::before,
-body.scarlet-register-light [data-part='message'] [data-part='hold']:has(> [data-part='bubble'])::before {
+/* Task 51 §2: the bubble's own box. The hover halo (below) is a drop-shadow filter on THIS wrapper
+   so it follows the bubble's chamfered silhouette — not the hold/toolbar wrapper. */
+body.scarlet-register-dark [data-part='message'] [data-part='bubble-wrap'],
+body.scarlet-register-light [data-part='message'] [data-part='bubble-wrap'] {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  transition: filter 0.14s var(--sr-ease);
+}
+/* Edge glow (task 25 §1). Received: the hold wraps the bubble and is not clipped, so its ::before
+   is the glowing scarlet filament: same geometry as the bubble's own ::before, painted above the
+   bubble (z-index 2) and haloed outward by the glow tokens. Task 51 §1: own messages no longer
+   paint this layer — the unclipped hold filament was measured against the wrapper instead of the
+   bubble and ran past the chamfer; the own rail lives on the clipped bubble below. */
+body.scarlet-register-dark [data-part='message'] [data-part='hold']:has(> [data-part='bubble-wrap'])::before,
+body.scarlet-register-light [data-part='message'] [data-part='hold']:has(> [data-part='bubble-wrap'])::before {
   content: '';
   position: absolute;
   left: 0;
@@ -1090,22 +1101,16 @@ body.scarlet-register-light [data-part='message'] [data-part='hold']:has(> [data
     opacity 0.14s var(--sr-ease),
     box-shadow 0.14s var(--sr-ease);
 }
-body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='hold']:has(> [data-part='bubble'])::before,
-body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='hold']:has(> [data-part='bubble'])::before {
-  left: auto;
-  right: 0;
-  /* Task 44 §1: the unclipped glow filament must clear the chamfer, not meet it. `bottom:
-     var(--sr-cut)` (task 37/41) ended the bar exactly on the chamfer's top vertex, so its butt end
-     and glow halo still read as running into the cut. It now stops 4px above the chamfer start
-     (`--sr-cut` + 4px = 16px from the bubble's bottom edge); the clipped bubble::before ends 1px
-     higher behind it. Received keeps the 10px inset on the left edge. */
-  bottom: calc(var(--sr-cut) + 4px);
-  opacity: 1;
+body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='hold']:has(> [data-part='bubble-wrap'])::before,
+body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='hold']:has(> [data-part='bubble-wrap'])::before {
+  /* Task 51 §1: the own rail is painted on the clipped bubble (below) so it is measured against
+     the bubble box, centred, and cut at the chamfer; the old unclipped hold layer is gone. */
+  display: none;
 }
-body.scarlet-register-dark [data-part='message']:hover [data-part='hold']:has(> [data-part='bubble'])::before,
-body.scarlet-register-light [data-part='message']:hover [data-part='hold']:has(> [data-part='bubble'])::before,
-body.scarlet-register-dark [data-part='message'][data-hover='true'] [data-part='hold']:has(> [data-part='bubble'])::before,
-body.scarlet-register-light [data-part='message'][data-hover='true'] [data-part='hold']:has(> [data-part='bubble'])::before {
+body.scarlet-register-dark [data-part='message']:hover [data-part='hold']:has(> [data-part='bubble-wrap'])::before,
+body.scarlet-register-light [data-part='message']:hover [data-part='hold']:has(> [data-part='bubble-wrap'])::before,
+body.scarlet-register-dark [data-part='message'][data-hover='true'] [data-part='hold']:has(> [data-part='bubble-wrap'])::before,
+body.scarlet-register-light [data-part='message'][data-hover='true'] [data-part='hold']:has(> [data-part='bubble-wrap'])::before {
   opacity: 1;
   box-shadow: var(--sr-glow-hi-sm), var(--sr-glow-hi-md);
 }
@@ -1140,16 +1145,16 @@ body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='m
    of the top-right corner, own mirrored to the left of the top-left corner. It overlaps no text
    and no short message, and being absolute the bubble rect never changes on hover. Keep the
    ≥1px offset from the chamfer: the received top-right cut starts 12px in from the right edge. */
-body.scarlet-register-dark [data-part='message'] [data-part='hold']:has(> [data-part='bubble']) [data-part='message-tools'],
-body.scarlet-register-light [data-part='message'] [data-part='hold']:has(> [data-part='bubble']) [data-part='message-tools'] {
+body.scarlet-register-dark [data-part='message'] [data-part='hold']:has(> [data-part='bubble-wrap']) [data-part='message-tools'],
+body.scarlet-register-light [data-part='message'] [data-part='hold']:has(> [data-part='bubble-wrap']) [data-part='message-tools'] {
   position: absolute;
   top: 0;
   left: calc(100% + 4px);
   right: auto;
   bottom: auto;
 }
-body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='hold']:has(> [data-part='bubble']) [data-part='message-tools'],
-body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='hold']:has(> [data-part='bubble']) [data-part='message-tools'] {
+body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='hold']:has(> [data-part='bubble-wrap']) [data-part='message-tools'],
+body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='hold']:has(> [data-part='bubble-wrap']) [data-part='message-tools'] {
   left: auto;
   right: calc(100% + 4px);
 }
@@ -1227,9 +1232,11 @@ body.scarlet-register-light [data-part='bubble'] {
 }
 /* Scarlet bubble edges (task 25 §1): the filament is scarlet at rest, received and own, with a soft
    halo; the border is warmed toward scarlet. The halo cannot live on the bubble: clip-path clips a
-   filter/box-shadow on the same element (and on its ::before), so the glow is a second filament on
-   the unclipped [data-part='hold'] that wraps the bubble (see the hold::before rules below).
-   Hover only brightens. */
+   filter/box-shadow on the same element (and on its ::before), so received keeps a second filament
+   on the unclipped hold that wraps the bubble (see the hold::before rules above). Own draws a
+   single filament on the clipped bubble (task 51 §1) so the rail is measured against the bubble
+   box, centred with the same 10px insets as received, ends at the chamfer, and its glow is cut to
+   the bubble's own geometry. Hover only brightens. */
 body.scarlet-register-dark [data-part='bubble'] {
   background: var(--sr-bubble);
   border-color: rgba(255, 58, 88, 0.22);
@@ -1252,6 +1259,10 @@ body.scarlet-register-light [data-part='bubble']::before {
     opacity 0.14s var(--sr-ease),
     background-color 0.14s var(--sr-ease);
 }
+/* Chamfer draft line. Task 51 §2: the diamond is just the 1px hairline along the cut — its old
+   `--sr-field` fill was painting a field-coloured band INSIDE the clip (the cut corner showed on
+   hover when the bubble brightened). The box is moved 1px out (8.5 → 9.5px) so the border sits on
+   the clip diagonal instead of 1px inside it. */
 body.scarlet-register-dark [data-part='bubble']::after,
 body.scarlet-register-light [data-part='bubble']::after {
   content: '';
@@ -1260,9 +1271,9 @@ body.scarlet-register-light [data-part='bubble']::after {
   right: 0;
   width: 17px;
   height: 17px;
-  transform: translate(8.5px, -8.5px) rotate(45deg);
+  transform: translate(9.5px, -9.5px) rotate(45deg);
   border-bottom: 1px solid var(--sr-rule-soft);
-  background: var(--sr-field);
+  background: transparent;
 }
 /* The bubble layout's own arrow and plate are replaced by the chamfer. */
 body.scarlet-register-dark [data-part='bubble'] > svg,
@@ -1317,10 +1328,11 @@ body.scarlet-register-dark [data-part='message'][data-own='true'] [data-part='bu
 body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='bubble']::before {
   left: auto;
   right: 0;
-  /* Task 44 §1: same clearance as the hold's glow filament — 4px above the chamfer start
-     (`bottom: calc(var(--sr-cut) + 4px)` from the padding box = 17px from the outer bottom edge,
-     1px behind the hold filament). The bar no longer reaches the cut corner at all. */
-  bottom: calc(var(--sr-cut) + 4px);
+  /* Task 51 §1: same 10px insets as the received rail, measured against the bubble's outer box —
+     the 1px border makes that 9px inside the padding box. Symmetric top/bottom = centred on the
+     bubble; the bubble's clip-path cuts the bar at the chamfer and clips its glow to the bubble. */
+  top: 9px;
+  bottom: 9px;
   background: var(--sr-hi);
   opacity: 1;
   box-shadow: var(--sr-glow-hi-sm);
@@ -1330,7 +1342,7 @@ body.scarlet-register-light [data-part='message'][data-own='true'] [data-part='b
   top: auto;
   right: 0;
   bottom: 0;
-  transform: translate(8.5px, 8.5px) rotate(45deg);
+  transform: translate(9.5px, 9.5px) rotate(45deg);
   border-bottom: 0;
   border-top: 1px solid rgba(107, 155, 255, 0.45);
 }
@@ -1939,20 +1951,20 @@ body.scarlet-register-light [class*='style_PageNavHeader__'] button:hover {
   background-color: transparent;
 }
 
-/* §15.2 The 07-proof hover halo on the bubble. The bubble's clip-path eats a
-   box-shadow on the bubble itself (task 25 moved the glow to the unclipped
-   hold), and what survived was only the hold::before filament going
-   6px .55 → 6px .55 + 18px .28: a ≤9/255 pixel delta at the edge, which reads
-   as no glow at all. The proof's hover rule (`0 0 14px -4px rgba(255,58,88,.5)`)
-   is painted on the hold — same fit-content box as the bubble, unclipped — on
-   hover and while the tools/menu keep the row in its hover state. */
-body.scarlet-register-dark [data-part='message']:hover [data-part='hold']:has(> [data-part='bubble']),
-body.scarlet-register-dark [data-part='message'][data-hover='true'] [data-part='hold']:has(> [data-part='bubble']) {
-  box-shadow: 0 0 14px -4px rgba(255, 58, 88, 0.5);
+/* §15.2 The 07-proof hover halo on the bubble. A box-shadow on the bubble is
+   eaten by its clip-path; task 46 put it on the unclipped hold, but a rectangular
+   box-shadow ignores the chamfer and lit the cut corner on hover (task 51 §2).
+   The halo is a drop-shadow filter on [data-part='bubble-wrap'] — the bubble's
+   own wrapper (Message.tsx), not the hold that also carries the hover tools and
+   MXID — so the glow follows the bubble's chamfered silhouette. 7px std dev ≈
+   the proof's 14px box-shadow blur. */
+body.scarlet-register-dark [data-part='message']:hover [data-part='bubble-wrap'],
+body.scarlet-register-dark [data-part='message'][data-hover='true'] [data-part='bubble-wrap'] {
+  filter: drop-shadow(0 0 7px rgba(255, 58, 88, 0.5));
 }
-body.scarlet-register-light [data-part='message']:hover [data-part='hold']:has(> [data-part='bubble']),
-body.scarlet-register-light [data-part='message'][data-hover='true'] [data-part='hold']:has(> [data-part='bubble']) {
-  box-shadow: 0 0 14px -4px rgba(200, 16, 46, 0.35);
+body.scarlet-register-light [data-part='message']:hover [data-part='bubble-wrap'],
+body.scarlet-register-light [data-part='message'][data-hover='true'] [data-part='bubble-wrap'] {
+  filter: drop-shadow(0 0 7px rgba(200, 16, 46, 0.35));
 }
 
 /* §15.3 The full MXID on message hover, desktop only. Task 31 removed the
