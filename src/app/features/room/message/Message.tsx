@@ -948,7 +948,11 @@ function MessageInternal(
                     text because it widened the bubble; this is a sibling of the bubble in the
                     hold (outside the bubble's clip-path), floated above the bubble's top corner
                     by scarlet-register.css — out of flow, so the bubble rect never changes. */}
-                {isDesktopHover && <span data-part="hover-mxid">{senderId}</span>}
+                {isDesktopHover && (
+                  <span data-part="hover-mxid" className={css.HoverMxid}>
+                    {senderId}
+                  </span>
+                )}
                 {optionsJSX}
               </>
             ) : undefined

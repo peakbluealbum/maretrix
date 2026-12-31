@@ -22,6 +22,23 @@ export const MessageForceHover = style({
   backgroundColor: `${color.Surface.ContainerHover} !important`,
 });
 
+/**
+ * Task 53: the desktop hover MXID rendered inside the Modern hold. It is out of flow in EVERY
+ * theme (not only Scarlet Register) so hovering a message never changes the row height in the
+ * classic / White / Midnight themes. Scarlet Register overrides the typography and own-side
+ * alignment in scarlet-register.css.
+ */
+export const HoverMxid = style({
+  position: 'absolute',
+  left: 0,
+  bottom: '100%',
+  marginBottom: 2,
+  whiteSpace: 'nowrap',
+  pointerEvents: 'none',
+  fontSize: '0.75rem',
+  color: 'var(--mrx-surface-var-on-container)',
+});
+
 export const MessageSwipeReply = style({
   backgroundColor: color.Surface.ContainerHover,
 });

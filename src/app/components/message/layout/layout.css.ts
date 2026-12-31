@@ -170,6 +170,12 @@ export const ModernBefore = style({
   minWidth: toRem(36),
 });
 
+/** Task 53: the hold is the positioning context for the out-of-flow desktop hover MXID in
+ *  EVERY theme (scarlet-register.css's hold rules set the same `position: relative`). */
+export const ModernHold = style({
+  position: 'relative',
+});
+
 export const BubbleBefore = style({
   minWidth: toRem(36),
 });

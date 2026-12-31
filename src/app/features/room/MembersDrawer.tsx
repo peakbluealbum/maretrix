@@ -115,11 +115,11 @@ function ChannelInfoBlock({ room }: { room: Room }) {
         {name}
       </Text>
       {topic && (
-        <Text data-part="channel-topic" size="T200" priority="300">
+        <Text data-part="channel-topic" className={css.ChannelTopic} size="T200" priority="300">
           {topic}
         </Text>
       )}
-      <span data-part="channel-encryption">
+      <span data-part="channel-encryption" className={css.ChannelEncryption}>
         {encrypted ? 'End-to-end encrypted' : 'Unencrypted'}
       </span>
     </Box>
@@ -157,7 +157,11 @@ function PinnedEventRow({
   const evt = useRoomEvent(room, eventId);
 
   if (evt === undefined) {
-    return <p data-part="pin-loading">Loading pinned message…</p>;
+    return (
+      <p data-part="pin-loading" className={css.PinLoading}>
+        Loading pinned message…
+      </p>
+    );
   }
   if (evt === null) return null;
 
@@ -168,13 +172,14 @@ function PinnedEventRow({
   return (
     <Box
       data-part="pin"
+      className={css.Pin}
       as="button"
       type="button"
       direction="Column"
       gap="100"
       onClick={(e) => onOpen(e.currentTarget)}
     >
-      <b data-part="pin-meta">
+      <b data-part="pin-meta" className={css.PinMeta}>
         {senderId ? (getMemberDisplayName(room, senderId) ?? senderId) : ''} ·{' '}
         {new Date(evt.getTs()).toLocaleTimeString([], {
           hour: '2-digit',
@@ -182,7 +187,9 @@ function PinnedEventRow({
           hour12: false,
         })}
       </b>
-      <p data-part="pin-body">{body}</p>
+      <p data-part="pin-body" className={css.PinBody}>
+        {body}
+      </p>
     </Box>
   );
 }
@@ -231,7 +238,9 @@ export function PinnedBlock({ room }: { room: Room }) {
         <Box alignItems="Center" gap="200">
           <span data-part="panel-glyph">{chipIcon(PushPin)}</span>
           <Text size="T200">Pinned</Text>
-          <span data-part="count">{pinnedIds.length}</span>
+          <span data-part="count" className={css.Count}>
+            {pinnedIds.length}
+          </span>
         </Box>
       </Box>
       <ResponsiveMenu
@@ -250,10 +259,17 @@ export function PinnedBlock({ room }: { room: Room }) {
           className={css.SideBlock}
         >
           {!hasPins ? (
-            <p data-part="pin-empty">No pinned messages</p>
+            <p data-part="pin-empty" className={css.SideEmpty}>
+              No pinned messages
+            </p>
           ) : (
             shownIds.map((eventId) => (
-              <PinnedEventRow key={eventId} room={room} eventId={eventId} onOpen={handleOpenPinMenu} />
+              <PinnedEventRow
+                key={eventId}
+                room={room}
+                eventId={eventId}
+                onOpen={handleOpenPinMenu}
+              />
             ))
           )}
         </Box>
@@ -303,7 +319,9 @@ export function CallBlock({ room }: { room: Room }) {
         <Box alignItems="Center" gap="200">
           <span data-part="panel-glyph">{chipIcon(Phone)}</span>
           <Text size="T200">Call</Text>
-          <span data-part="count">{callMembers.length}</span>
+          <span data-part="count" className={css.Count}>
+            {callMembers.length}
+          </span>
         </Box>
       </Box>
       <Box
@@ -314,10 +332,15 @@ export function CallBlock({ room }: { room: Room }) {
         className={css.SideBlock}
       >
         {!hasCall ? (
-          <p data-part="call-empty">No active call</p>
+          <p data-part="call-empty" className={css.SideEmpty}>
+            No active call
+          </p>
         ) : (
           <>
-            <p data-part="call-status">{`${callMembers.length} in call`}</p>
+            <p
+              data-part="call-status"
+              className={css.CallStatus}
+            >{`${callMembers.length} in call`}</p>
             {showJoin && (
               <button
                 type="button"
@@ -462,14 +485,14 @@ export function PanelTitleBlock() {
   const themeName = theme.remoteFullUrl ? 'Custom' : (themeNames[theme.id] ?? theme.id);
 
   return (
-    <Box data-part="titleblock">
-      <div data-part="titleblock-cell">
-        <span>Build</span>
-        <b>{`v${APP_VERSION}`}</b>
+    <Box data-part="titleblock" className={css.TitleBlock}>
+      <div data-part="titleblock-cell" className={css.TitleBlockCell}>
+        <span className={css.TitleBlockLabel}>Build</span>
+        <b className={css.TitleBlockValue}>{`v${APP_VERSION}`}</b>
       </div>
-      <div data-part="titleblock-cell">
-        <span>Theme</span>
-        <b>{themeName}</b>
+      <div data-part="titleblock-cell" className={css.TitleBlockCell}>
+        <span className={css.TitleBlockLabel}>Theme</span>
+        <b className={css.TitleBlockValue}>{themeName}</b>
       </div>
     </Box>
   );
@@ -483,7 +506,9 @@ function MemberDrawerHeader({ room, hideText }: MemberDrawerHeaderProps) {
         {!hideText && (
           <Box grow="Yes" alignItems="Center" gap="200">
             <Text title={`${room.getJoinedMemberCount()} Members`} size="H5" truncate>
-              <span data-part="count">{formatCompactNumber(room.getJoinedMemberCount())}</span>
+              <span data-part="count" className={css.Count}>
+                {formatCompactNumber(room.getJoinedMemberCount())}
+              </span>
               {' Members'}
             </Text>
           </Box>
