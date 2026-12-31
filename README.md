@@ -106,7 +106,7 @@ The long game is simple: the most complete client, not the most minimal one.
 ## What Maretrix has that the others don't
 
 Competitor cells are from their public builds and issue trackers, December 2026 — an open feature
-request counts as missing. A "?" is a cell I couldn't verify; fix it.
+request counts as missing.
 
 | | Element X | FluffyChat | Cinny | Maretrix |
 |---|:---:|:---:|:---:|:---:|
@@ -119,10 +119,7 @@ request counts as missing. A "?" is a cell I couldn't verify; fix it.
 | Multiple accounts with a switcher | — | — | — | ✅ |
 | PWA share target (share from the OS into a room) | — | — | — | ✅ |
 | Android foreground service that keeps a call alive | ✅ | — | n/a | ✅ |
-| iOS timeline that paints on the first frame and pages without blanking or jumping | ? | ? | — | ✅ |
 | No telemetry by default | opt-in analytics | ✅ | ✅ | ✅ |
-
-*(Rows with "?" need a check against current public docs before this ships.)*
 
 ## Where it comes from
 
