@@ -23,31 +23,29 @@ export const MessageForceHover = style({
 });
 
 /**
- * Task 55: the full MXID is rendered inline in the message header, right after the username
- * (same line). It stays in flow and invisible at rest (visibility + opacity) so it keeps its
- * slot and revealing it on message hover never shifts the header — no overlay above the bubble.
- * Hidden in every theme here; only message hover / forced hover / focus-within reveals it.
+ * Task 56: the full MXID is rendered inline in the message header, right after the username
+ * (same line), but it takes NO layout width at rest — `display: none` keeps it out of the flex
+ * row and out of the bubble's intrinsic width, so a short message keeps its natural size
+ * ("Dylan does too" looks like it did before the MXID change). On message hover / forced hover /
+ * focus-within it becomes a flex item again (`display: inline`), so the header widens by the
+ * MXID and the bubble expands to fit it — nothing is overlaid. Hidden in every theme here;
  * Scarlet Register overrides the typography in scarlet-register.css.
  */
 export const HoverMxid = style({
+  display: 'none',
   whiteSpace: 'nowrap',
-  visibility: 'hidden',
-  opacity: 0,
   pointerEvents: 'none',
   fontSize: '0.75rem',
   color: 'var(--mrx-surface-var-on-container)',
   selectors: {
     '[data-part="message"]:hover &': {
-      visibility: 'visible',
-      opacity: 1,
+      display: 'inline',
     },
     '[data-part="message"][data-hover="true"] &': {
-      visibility: 'visible',
-      opacity: 1,
+      display: 'inline',
     },
     '[data-part="message"]:focus-within &': {
-      visibility: 'visible',
-      opacity: 1,
+      display: 'inline',
     },
   },
 });

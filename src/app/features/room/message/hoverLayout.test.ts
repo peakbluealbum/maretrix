@@ -13,19 +13,24 @@ const messageTsx = readFileSync(
 
 const hoverMxidStyle = styles.match(/export const HoverMxid = style\(\{([\s\S]*?)\n\}\);/)?.[1];
 
-describe('hover MXID inline in the message header (1.2.0-55)', () => {
-  it('keeps the MXID in flow and invisible at rest in the base styles', () => {
+describe('hover MXID inline in the message header, no width at rest (1.2.0-55/56)', () => {
+  it('takes no layout width at rest in the base styles (display: none, out of the flex row)', () => {
     expect(hoverMxidStyle).toBeDefined();
-    expect(hoverMxidStyle).toMatch(/visibility: 'hidden'/);
-    expect(hoverMxidStyle).toMatch(/opacity: 0/);
+    expect(hoverMxidStyle).toMatch(/display: 'none'/);
+    expect(hoverMxidStyle).not.toMatch(/visibility:/);
+    expect(hoverMxidStyle).not.toMatch(/opacity:/);
     expect(hoverMxidStyle).not.toMatch(/position: 'absolute'/);
     expect(hoverMxidStyle).not.toMatch(/bottom: '100%'/);
   });
 
-  it('reveals the MXID on message hover, forced hover and focus-within', () => {
-    expect(hoverMxidStyle).toMatch(/'\[data-part="message"\]:hover &'/);
-    expect(hoverMxidStyle).toMatch(/'\[data-part="message"\]\[data-hover="true"\] &'/);
-    expect(hoverMxidStyle).toMatch(/'\[data-part="message"\]:focus-within &'/);
+  it('reveals the MXID on message hover, forced hover and focus-within (bubble expands)', () => {
+    for (const selector of [
+      /'\[data-part="message"\]:hover &': \{\s*display: 'inline'/,
+      /'\[data-part="message"\]\[data-hover="true"\] &': \{\s*display: 'inline'/,
+      /'\[data-part="message"\]:focus-within &': \{\s*display: 'inline'/,
+    ]) {
+      expect(hoverMxidStyle).toMatch(selector);
+    }
   });
 
   it('renders it inline right after the username, desktop only', () => {

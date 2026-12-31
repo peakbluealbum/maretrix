@@ -495,9 +495,10 @@ function MessageInternal(
                 <UsernameBold>{cleanedDisplayName}</UsernameBold>
               </Text>
             </Username>
-            {/* Task 55: the full MXID sits inline next to the username (same line), hidden at rest
-                and revealed on message hover by styles.css.ts. Desktop only — the phone header
-                stays unchanged; continuation rows render no header, so they get no MXID. */}
+            {/* Task 55/56: the full MXID sits inline next to the username (same line). styles.css.ts
+                takes it out of layout at rest (display: none) so it never widens the bubble, and
+                shows it on message hover — the header expands to fit. Desktop only — the phone
+                header stays unchanged; continuation rows render no header, so they get no MXID. */}
             {!isMobileOrTablet() && (
               <span data-part="hover-mxid" className={css.HoverMxid}>
                 {senderId}

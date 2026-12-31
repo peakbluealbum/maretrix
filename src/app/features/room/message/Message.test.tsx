@@ -175,8 +175,9 @@ describe('Message forwarded ref', () => {
     expect(bubble.parentElement).toBe(wrap);
     expect(row.querySelector('[data-part="message-tools"]')).toBeNull();
 
-    // Task 55: the full MXID is inline in the header — right after the username button, same
-    // line, in flow — and present at rest (hidden by styles, revealed on hover).
+    // Task 55/56: the full MXID is inline in the header — right after the username button, same
+    // line — and present in the DOM at rest; styles.css.ts keeps it display:none (no layout
+    // width) and shows it on hover.
     const mxid = row.querySelector('[data-part="hover-mxid"]') as HTMLElement;
     expect(mxid).not.toBeNull();
     expect(mxid.textContent).toBe('@alice:example.com');
